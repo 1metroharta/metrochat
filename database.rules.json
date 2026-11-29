@@ -753,6 +753,15 @@
         ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (auth.uid === $uid && newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'rejected')))",
         ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'links', 'price', 'status', 'at']) && newData.child('links').hasChildren() && newData.child('price').isNumber() && newData.child('status').isString() && newData.child('at').isNumber())"
       }
+    },
+    "fcm_tokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$token": {
+          ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('ua').exists() || newData.child('ua').isString()) && (!newData.child('platform').exists() || newData.child('platform').isString())"
+        }
+      }
     }
   }
 }

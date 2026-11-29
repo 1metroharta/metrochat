@@ -20976,6 +20976,1151 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
   console.info('MetroChat ' + V60 + ' channels/stories module loaded');
 })();
 
+/* ============================================================================
+   MetroChat b6.1 — consolidated UX pass (final layer)
+   Правки главного экрана, «Прочего», личных чатов, профиля, бизнеса,
+   каналов и ботов. Слой подключается последним и переопределяет функции,
+   объявленные выше в этом же модуле.
+   ========================================================================== */
+(function mc61(){
+  'use strict';
+
+  const $1 = id => document.getElementById(id);
+  const E = v => esc(v);
+  const note = (m, i) => { try { toast(m, i); } catch (_) {} };
+  const later = (fn, ms) => setTimeout(fn, ms || 0);
+
+  /* =====================================================================
+     CSS — подключается последним, поэтому перекрывает прошлые слои
+     ===================================================================== */
+  const CSS = `
+/* ---------- 0. Общее: без «моргания» при переходах ---------- */
+.settings-panel > *, #settingsPanel > .settings-wrap { animation: none !important; }
+#settingsPanel .settings-wrap { animation: mc61Fade .16s ease both; }
+.mc9-tile, .mcb51-wide, .mcb51-hero-ai, .mc-ch-card, .mc-ch-tc, .other-hub-card, .gift-shop-item { animation: none !important; }
+@keyframes mc61Fade { from { opacity: 0 } to { opacity: 1 } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- 1. Главный экран ---------- */
+/* Кружок «в сети» больше не срезается круглой маской аватара */
+.avatar { overflow: visible !important; }
+.avatar .online-dot { bottom: 1px !important; right: 1px !important; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--surface, #0b1020); }
+.sb-me-avatar::after { bottom: -2px !important; right: -2px !important; }
+
+/* Нижняя панель — целиком жидкое стекло, а не половина */
+#mobileNav, #mobileNav.mcb51-nav {
+  left: 10px !important; right: 10px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  padding: 0 !important;
+  border-radius: 26px !important;
+  border: 1px solid rgba(148,177,235,.26) !important;
+  background: rgba(16,24,42,.55) !important;
+  box-shadow: 0 18px 46px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+  backdrop-filter: blur(30px) saturate(180%) !important;
+  background-clip: padding-box !important;
+  overflow: hidden !important;
+}
+#mobileNav::before, #mobileNav.mcb51-nav::before { display: none !important; content: none !important; }
+html[data-theme="light"] #mobileNav, html[data-theme="light"] #mobileNav.mcb51-nav {
+  background: rgba(255,255,255,.58) !important;
+  border-color: rgba(120,150,210,.30) !important;
+  box-shadow: 0 16px 38px rgba(30,55,110,.16), inset 0 1px rgba(255,255,255,.9) !important;
+}
+#mobileNav.mcb51-nav .mobile-nav-inner { background: transparent !important; }
+#mobileNav .mobile-nav-item { position: relative; }
+#mobileNav .mobile-nav-item.active { background: rgba(90,140,255,.16) !important; border-radius: 18px !important; }
+html[data-theme="light"] #mobileNav .mobile-nav-item.active { background: rgba(70,110,220,.13) !important; color: #17306b !important; }
+
+/* ---------- 2. «Прочее»: сервисы ---------- */
+.mc61-other-hero { padding: 4px 2px 10px; }
+.mc61-other-hero h2 { font-size: clamp(23px, 5.6vw, 30px); font-weight: 900; letter-spacing: -.03em; line-height: 1.15; margin: 0 0 4px; }
+.mc61-other-hero p { margin: 0; font-size: 13px; color: var(--text-2); }
+.mc61-svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.mc61-svc { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; border: 1px solid var(--mc-line, var(--border)); background: color-mix(in srgb, var(--surface) 72%, transparent); text-align: left; color: var(--text); transition: transform .16s ease, border-color .18s ease; min-width: 0; }
+.mc61-svc:active { transform: scale(.97); }
+.mc61-svc .ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; flex: 0 0 auto; background: linear-gradient(140deg, rgba(39,216,242,.16), rgba(135,88,246,.22)); }
+.mc61-svc .tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mc61-svc b { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc61-svc small { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme="light"] .mc61-svc { background: rgba(255,255,255,.9); border-color: #d8e2f2; }
+html[data-theme="light"] .mc61-svc b { color: #17233d; }
+html[data-theme="light"] .mc61-svc small { color: #5a6a85 !important; }
+
+/* ---------- 3. Личные чаты: шапка и панель ввода ---------- */
+.chat-header {
+  margin: 8px 10px 0 !important;
+  border-radius: 22px !important;
+  background: rgba(16,24,42,.55) !important;
+  border: 1px solid rgba(148,177,235,.22) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.20), inset 0 1px rgba(255,255,255,.08) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+  backdrop-filter: blur(26px) saturate(175%) !important;
+  padding: 8px 10px !important;
+}
+html[data-theme="light"] .chat-header {
+  background: rgba(255,255,255,.62) !important;
+  border-color: rgba(120,150,210,.26) !important;
+  box-shadow: 0 10px 26px rgba(30,55,110,.12) !important;
+}
+.chat-info {
+  border-radius: 999px !important;
+  border: 1px solid rgba(148,177,235,.28) !important;
+  background: rgba(255,255,255,.06) !important;
+  padding: 4px 14px !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  min-width: 0;
+}
+html[data-theme="light"] .chat-info { background: rgba(255,255,255,.7) !important; border-color: rgba(120,150,210,.28) !important; }
+.chat-actions { gap: 6px !important; }
+.chat-actions .chat-icon-btn {
+  width: 38px !important; height: 38px !important; border-radius: 50% !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(148,177,235,.24) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+}
+html[data-theme="light"] .chat-actions .chat-icon-btn { background: rgba(255,255,255,.78) !important; border-color: rgba(120,150,210,.26) !important; }
+
+.chat-input-bar {
+  margin: 6px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+  border-radius: 26px !important;
+  background: rgba(16,24,42,.58) !important;
+  border: 1px solid rgba(148,177,235,.22) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.08) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+  backdrop-filter: blur(30px) saturate(180%) !important;
+  padding: 8px !important;
+  gap: 8px !important;
+}
+html[data-theme="light"] .chat-input-bar {
+  background: rgba(255,255,255,.62) !important;
+  border-color: rgba(120,150,210,.26) !important;
+  box-shadow: 0 12px 30px rgba(30,55,110,.14) !important;
+}
+html[data-theme="light"] .chat-input { background: rgba(240,244,252,.9) !important; color: #16233c !important; }
+html[data-theme="light"] .chat-input::placeholder { color: #6b7b94 !important; }
+.chat-input { background: transparent !important; }
+.chat-input-btn { border-radius: 50% !important; width: 42px !important; height: 42px !important; }
+.chat-input-btn, .chat-send { border-radius: 50% !important; flex: 0 0 auto; }
+.chat-send { width: 46px !important; height: 46px !important; }
+#replyBar { margin: 0 10px !important; border-radius: 18px !important; background: rgba(16,24,42,.6) !important; border: 1px solid rgba(148,177,235,.22) !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+html[data-theme="light"] #replyBar { background: rgba(255,255,255,.72) !important; border-color: rgba(120,150,210,.26) !important; }
+#pinnedBar, #chatSearchBar { margin: 0 10px !important; border-radius: 18px !important; }
+.msg-react-btn svg { width: 15px; height: 15px; display: block; }
+.msg-react-btn { border-radius: 50% !important; width: 26px; height: 26px; padding: 0 !important; }
+
+/* ---------- 4. Профиль ---------- */
+#profileModal .modal {
+  background: rgba(16,24,42,.72) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(148,177,235,.20) !important;
+  max-height: 92dvh; overflow-y: auto;
+}
+html[data-theme="light"] #profileModal .modal { background: rgba(255,255,255,.82) !important; border-color: rgba(120,150,210,.24) !important; }
+.mc61-phead {
+  position: sticky; top: -1px; z-index: 4; display: flex; align-items: center; gap: 10px;
+  margin: -4px -4px 14px; padding: 10px 12px; border-radius: 18px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(148,177,235,.22);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+}
+html[data-theme="light"] .mc61-phead { background: rgba(255,255,255,.82); border-color: rgba(120,150,210,.24); }
+.mc61-pback { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(148,177,235,.25); background: rgba(255,255,255,.06); color: var(--text); font-size: 22px; line-height: 1; display: grid; place-items: center; flex: 0 0 auto; }
+html[data-theme="light"] .mc61-pback { background: #eef3fc; color: #1b3566; border-color: #cfdcf0; }
+.mc61-ptitle { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+#profileModal .mc-qr-corner { top: 14px; right: 14px; z-index: 5; }
+#profileModal .avatar.huge { background-color: var(--surface-2); transition: none !important; }
+#profileAvatar[style*="url("] { opacity: 1; }
+
+/* светлая тема: контраст кнопок */
+html[data-theme="light"] .btn-secondary, html:not([data-theme="dark"]) .btn-secondary {
+  background: #eaf0fb !important; border: 1px solid #c8d6ee !important; color: #17233d !important;
+}
+html[data-theme="light"] .btn-ghost, html:not([data-theme="dark"]) .btn-ghost { color: #3a4a66 !important; }
+html[data-theme="light"] .btn-primary, html:not([data-theme="dark"]) .btn-primary { color: #fff !important; background: linear-gradient(135deg,#1d4ed8,#6d28d9) !important; }
+html[data-theme="light"] .modal .auth-field label, html:not([data-theme="dark"]) .modal .auth-field label { color: #3a4a66 !important; }
+html[data-theme="light"] .modal h3, html:not([data-theme="dark"]) .modal h3 { color: #101c33 !important; }
+html[data-theme="light"] .modal-desc, html:not([data-theme="dark"]) .modal-desc { color: #55657f !important; }
+html[data-theme="light"] .onb-input, html[data-theme="light"] .auth-field input, html[data-theme="light"] .auth-field textarea { background: #f6f9ff !important; color: #16233c !important; border-color: #ccd9ee !important; }
+
+/* действия чата — квадратные карточки */
+.mc61-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+.mc61-cards .set-row.mc61-card {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px;
+  aspect-ratio: 1 / 1; padding: 14px !important; border-radius: 20px !important;
+  border: 1px solid var(--mc-line, var(--border)) !important;
+  background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+  margin: 0 !important;
+}
+.mc61-cards .set-row.mc61-card .set-icon { width: 40px !important; height: 40px !important; border-radius: 13px !important; }
+.mc61-cards .set-row.mc61-card .set-label { font-size: 13px !important; font-weight: 800 !important; line-height: 1.25; }
+.mc61-cards .set-row.mc61-card .set-sub { font-size: 10.5px !important; line-height: 1.3; }
+.mc61-cards .set-row.mc61-card .set-arrow { display: none !important; }
+.mc61-cards .set-row.mc61-card.danger { border-color: color-mix(in srgb, #ef4444 45%, var(--border)) !important; }
+.mc61-cards .set-row.mc61-card.danger .set-label { color: #e5484d !important; }
+html[data-theme="light"] .mc61-cards .set-row.mc61-card { background: #fff !important; border-color: #dbe4f3 !important; }
+
+/* ---------- 5. Каналы ---------- */
+/* верхняя панель канала: без шестерёнки, подарка и буста */
+body.mc61-channel #chatHeader #m60Gear,
+body.mc61-channel #chatHeader #mcChGift,
+body.mc61-channel #chatHeader #mcChBoost { display: none !important; }
+body.mc61-channel .chat-header { border-radius: 22px !important; }
+
+/* профиль канала */
+.mc61-ch-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 12px 0; }
+.mc61-ch-settings button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 14px; border-radius: 18px; text-align: left; color: var(--text);
+  border: 1px solid var(--mc-line, var(--border)); background: color-mix(in srgb, var(--surface) 76%, transparent);
+}
+.mc61-ch-settings button span { font-size: 22px; }
+.mc61-ch-settings button b { font-size: 13px; font-weight: 800; }
+.mc61-ch-settings button small { font-size: 10.5px; color: var(--text-2); line-height: 1.3; }
+html[data-theme="light"] .mc61-ch-settings button { background: #fff; border-color: #dbe4f3; }
+html[data-theme="light"] .mc61-ch-settings button b { color: #16233c; }
+html[data-theme="light"] .mc61-ch-settings button small { color: #5a6a85; }
+
+/* контраст каналов в светлой теме */
+html[data-theme="light"] .mc-ch-card, html[data-theme="light"] .mc-ch-tc, html[data-theme="light"] .mc-ch-hero { color: #14213a; }
+html[data-theme="light"] .mc-ch-card b, html[data-theme="light"] .mc-ch-tc b { color: #14213a !important; }
+html[data-theme="light"] .mc-ch-card small, html[data-theme="light"] .mc-ch-tc small { color: #55657f !important; }
+html[data-theme="light"] .mc-ch-card em, html[data-theme="light"] .mc-ch-meta i { color: #4a5a75 !important; }
+html[data-theme="light"] .mc-ch-join { background: #1d4ed8 !important; color: #fff !important; border-color: transparent !important; }
+html[data-theme="light"] .mc-ch-join.on { background: #e8effc !important; color: #1b3566 !important; border-color: #c6d6ef !important; }
+html[data-theme="light"] .mc60-tabs button { color: #47566f !important; }
+html[data-theme="light"] .mc60-tabs button.on { color: #fff !important; }
+html[data-theme="light"] .mc60-body, html[data-theme="light"] .mc60-sec p, html[data-theme="light"] .mc60-row { color: #21304b; }
+html[data-theme="light"] .mc60-act { background: #fff !important; color: #1a2842 !important; border-color: #dbe4f3 !important; }
+html[data-theme="light"] .mc-sheet { background: #fbfdff !important; }
+html[data-theme="light"] .mc60-lbl, html[data-theme="light"] .mc60-sec h4 { color: #33435e !important; }
+
+/* ---------- 6. Боты ---------- */
+.mc61-bot-head { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 22px; color: #fff; background: linear-gradient(135deg,#6d28d9,#2563eb 55%,#0ea5e9); box-shadow: 0 16px 38px rgba(58,90,220,.28); margin-bottom: 14px; }
+.mc61-bot-head .ic { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.18); flex: 0 0 auto; }
+.mc61-bot-head .tx { min-width: 0; flex: 1; }
+.mc61-bot-head b { display: block; font-size: 16px; font-weight: 850; }
+.mc61-bot-head small { display: block; font-size: 11.5px; opacity: .85; margin-top: 2px; }
+.mc61-bot-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; border: 1px solid var(--mc-line, var(--border)); background: color-mix(in srgb, var(--surface) 78%, transparent); margin-bottom: 9px; }
+.mc61-bot-card .av { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 23px; color: #fff; flex: 0 0 auto; box-shadow: inset 0 1px rgba(255,255,255,.3); }
+.mc61-bot-card .tx { flex: 1; min-width: 0; }
+.mc61-bot-card b { display: block; font-size: 14px; font-weight: 800; }
+.mc61-bot-card small { display: block; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc61-bot-card .go { border: 0; border-radius: 12px; padding: 9px 12px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); flex: 0 0 auto; }
+.mc61-bot-card .mini { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--mc-line, var(--border)); background: transparent; color: var(--text-2); flex: 0 0 auto; }
+html[data-theme="light"] .mc61-bot-card { background: #fff; border-color: #dbe4f3; }
+html[data-theme="light"] .mc61-bot-card b { color: #16233c; }
+html[data-theme="light"] .mc61-bot-card small { color: #5a6a85; }
+html[data-theme="light"] .mc61-bot-card .mini { border-color: #d3dfef; color: #4a5a75; }
+
+.mc61-bs { display: flex; flex-direction: column; gap: 14px; }
+.mc61-bs-card { border: 1px solid var(--mc-line, var(--border)); border-radius: 20px; padding: 14px; background: color-mix(in srgb, var(--surface) 82%, transparent); }
+html[data-theme="light"] .mc61-bs-card { background: #fff; border-color: #dbe4f3; }
+.mc61-bs-card h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); font-weight: 850; }
+.mc61-bs label { display: block; font-size: 11.5px; font-weight: 750; color: var(--text-2); margin: 0 0 5px; }
+.mc61-bs input[type=text], .mc61-bs input[type=number], .mc61-bs textarea, .mc61-bs select {
+  width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 13px; margin-bottom: 10px;
+  border: 1px solid var(--mc-line, var(--border)); background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; outline: none;
+}
+.mc61-bs input:focus, .mc61-bs textarea:focus, .mc61-bs select:focus { border-color: #5b8dff; }
+html[data-theme="light"] .mc61-bs input, html[data-theme="light"] .mc61-bs textarea, html[data-theme="light"] .mc61-bs select { background: #f6f9ff; color: #16233c; border-color: #cfdcef; }
+.mc61-bs-emoji { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mc61-bs-emoji button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--mc-line, var(--border)); background: var(--surface-2); font-size: 20px; }
+.mc61-bs-emoji button.on { border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124,58,237,.25); }
+.mc61-bs-colors { display: flex; gap: 8px; margin-bottom: 10px; }
+.mc61-bs-colors input { flex: 1; height: 44px; padding: 2px; margin: 0; }
+.mc61-bs-preview { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: linear-gradient(140deg, rgba(39,216,242,.1), rgba(135,88,246,.14)); border: 1px solid var(--mc-line, var(--border)); margin-bottom: 10px; }
+.mc61-bs-preview .av { width: 52px; height: 52px; display: grid; place-items: center; font-size: 26px; color: #fff; flex: 0 0 auto; }
+.mc61-bs-preview b { display: block; font-size: 15px; }
+.mc61-bs-preview small { display: block; font-size: 11.5px; color: var(--text-2); }
+.mc61-bs-rules { display: flex; flex-direction: column; gap: 8px; }
+.mc61-bs-rule { display: flex; gap: 6px; align-items: center; }
+.mc61-bs-rule input { margin: 0 !important; }
+.mc61-bs-rule input.q { flex: 0 0 34%; }
+.mc61-bs-rule input.a { flex: 1; }
+.mc61-bs-rule button { width: 34px; height: 38px; border-radius: 11px; border: 1px solid var(--mc-line, var(--border)); background: var(--surface-2); color: #e5484d; flex: 0 0 auto; }
+.mc61-bs-add { width: 100%; padding: 10px; border-radius: 12px; border: 1px dashed var(--mc-line, var(--border)); background: transparent; color: var(--text-2); font-weight: 700; font-size: 12.5px; }
+.mc61-bs-foot { display: flex; gap: 8px; margin-top: 6px; }
+.mc61-bs-foot button { flex: 1; padding: 13px; border-radius: 14px; font-weight: 800; font-size: 14px; border: 1px solid var(--mc-line, var(--border)); background: var(--surface-2); color: var(--text); }
+.mc61-bs-foot button.pri { border: 0; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+.mc61-bs-foot button.del { flex: 0 0 48px; color: #e5484d; }
+html[data-theme="light"] .mc61-bs-foot button { background: #eef3fc; color: #1b3566; }
+html[data-theme="light"] .mc61-bs-foot button.pri { background: linear-gradient(135deg,#1d4ed8,#6d28d9); color: #fff; }
+.mc61-bs-hint { font-size: 11px; line-height: 1.45; color: var(--text-2); margin: 4px 0 0; }
+
+/* ---------- 7. Бизнес: карточка компании в профиле ---------- */
+.mc13-biz { margin: 12px 0; padding: 16px; border-radius: 20px; border: 1px solid rgba(34,197,94,.26); background: linear-gradient(160deg, rgba(34,197,94,.14), rgba(14,165,233,.07)); }
+.mc13-biz h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; margin: 0 0 8px; }
+.mc13-biz p { margin: 4px 0; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.mc13-svc { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 13px; background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border); margin-top: 7px; font-size: 12.5px; }
+.mc41-biz-line { font-size: 13px; font-weight: 750; color: var(--accent); margin-top: 4px; }
+.mc41-biz-hours { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+.mc41-contact { margin: 10px 0; padding: 13px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.mc41-contact b { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
+html[data-theme="light"] .mc13-biz { background: linear-gradient(160deg, rgba(34,197,94,.1), rgba(14,165,233,.06)); }
+html[data-theme="light"] .mc13-biz h3, html[data-theme="light"] .mc41-biz-line { color: #0f5132; }
+html[data-theme="light"] .mc13-biz p, html[data-theme="light"] .mc41-biz-hours { color: #4b5c76 !important; }
+
+/* ---------- 7b. Бизнес: отзывы ---------- */
+.mc61-rev { margin-top: 16px; }
+.mc61-rev-stars { color: #f59e0b; letter-spacing: 2px; font-size: 14px; }
+.mc61-rev-item { padding: 12px 13px; border-radius: 16px; border: 1px solid var(--mc-line, var(--border)); background: color-mix(in srgb, var(--surface) 80%, transparent); margin: 8px 0; }
+.mc61-rev-item .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mc61-rev-item .who { font-size: 12.5px; font-weight: 800; }
+.mc61-rev-item .when { font-size: 10.5px; color: var(--text-2); }
+.mc61-rev-item .txt { font-size: 12.5px; line-height: 1.5; margin-top: 5px; }
+.mc61-rev-empty { font-size: 12.5px; color: var(--text-2); padding: 10px 0; }
+html[data-theme="light"] .mc61-rev-item { background: #fff; border-color: #dbe4f3; }
+.mc61-shop-name-sync { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 13px; background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.28); font-size: 12px; margin-bottom: 12px; }
+html[data-theme="light"] .mc61-shop-name-sync { color: #14532d; }
+`;
+  try {
+    if (!$1('mc61-style')) {
+      const st = document.createElement('style');
+      st.id = 'mc61-style';
+      st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+  } catch (e) { console.warn('mc61 css', e); }
+
+  /* =====================================================================
+     1. ГЛАВНЫЙ ЭКРАН
+     ===================================================================== */
+
+  /* Каналы могут хранить фото под разными ключами — читаем все. */
+  function mc61AvatarOf(obj) {
+    if (!obj) return '';
+    return obj.avatar || obj.photo || obj.photoURL || obj.photoUrl || obj.image || obj.logo || '';
+  }
+
+  const _avatarHTML = avatarHTML;
+  avatarHTML = function (opts) {
+    opts = opts || {};
+    if (!opts.avatar) {
+      const src = mc61AvatarOf(opts);
+      if (src) opts = Object.assign({}, opts, { avatar: src });
+    }
+    return _avatarHTML.call(this, opts);
+  };
+
+  const _getAllChats = getAllChatsList;
+  getAllChatsList = function () {
+    const items = _getAllChats.apply(this, arguments) || [];
+    try {
+      items.forEach(it => {
+        if (!it || it.avatar) return;
+        const src = (it.type === 'channel' ? (state.channels && state.channels[it.id]) : (state.chats && state.chats[it.id])) || {};
+        const av = mc61AvatarOf(src) || mc61AvatarOf(it);
+        if (av) it.avatar = av;
+      });
+    } catch (_) {}
+    return items;
+  };
+
+  /* Список каналов: фото канала, а не заглушка и не инициалы. */
+  renderChannels = function (q = '') {
+    const list = $('sbList'); if (!list) return;
+    const needle = String(q || '').toLowerCase();
+    const allItems = Object.entries(state.channels || {}).filter(([, c]) =>
+      c && (!needle || String(c.name || '').toLowerCase().includes(needle) || String(c.description || '').toLowerCase().includes(needle)));
+    const items = allItems
+      .sort((a, b) => Object.values(b[1].members || {}).filter(Boolean).length - Object.values(a[1].members || {}).filter(Boolean).length || (b[1].createdAt || 0) - (a[1].createdAt || 0))
+      .slice(0, needle ? 30 : 15);
+    if (!items.length) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">📢</div><h3>${needle ? 'Каналы не найдены' : 'Популярные каналы появятся здесь'}</h3><p>${needle ? 'Попробуйте другое название.' : 'Пока нет каналов с подписчиками. Используйте поиск, чтобы найти канал.'}</p></div>`;
+      return;
+    }
+    list.innerHTML = items.map(([id, c]) => {
+      const subscribed = !!(state.chats && state.chats[id]) || !!(c.members && c.members[state.user && state.user.uid]);
+      const role = c.ownerId === (state.user && state.user.uid) ? 'Владелец'
+        : (c.admins && c.admins[state.user && state.user.uid]) ? 'Администратор'
+        : subscribed ? 'Подписка оформлена' : 'Канал';
+      const av = mc61AvatarOf(c);
+      const avatar = av
+        ? `<div class="avatar square" style="background-image:url('${String(av).replace(/'/g, '%27')}');background-size:cover;background-position:center;"></div>`
+        : `<div class="avatar square" style="display:flex;align-items:center;justify-content:center;background:${(typeof mcChCover === 'function' ? mcChCover(id) : 'var(--header-grad)')};color:#fff;font-size:22px;">${E(c.emoji || '📢')}</div>`;
+      return `<div class="list-item" style="align-items:flex-start;" onclick="${subscribed ? `openChat('${id}','channel')` : `joinChannel('${id}')`}">
+      ${avatar}
+      <div class="list-info"><div class="list-name">${E(c.name || 'Канал')}</div><div class="list-last" style="white-space:normal;">${E(c.description || 'Публичный канал')}</div><div class="list-last">${E(role)}</div></div>
+      <div class="list-meta"><button class="btn btn-secondary" style="width:auto;padding:8px 10px;font-size:12px;" onclick="event.stopPropagation();${subscribed ? `openChat('${id}','channel')` : `joinChannel('${id}')`}">${subscribed ? 'Открыть' : 'Подписаться'}</button><button class="btn btn-secondary" style="width:auto;padding:7px 10px;font-size:12px;margin-top:5px;" onclick="event.stopPropagation();copyChannelLink('${id}')">🔗 Ссылка</button></div>
+    </div>`;
+    }).join('');
+  };
+
+  /* =====================================================================
+     2. РАЗДЕЛ «ПРОЧЕЕ»
+     ===================================================================== */
+  const MC61_SERVICES = [
+    { k: 'channels', i: '📡', t: 'Каналы', s: 'Подборки и поиск' },
+    { k: 'gifts', i: '🎁', t: 'Подарки', s: 'Витрина и крафт' },
+    { k: 'bots', i: '🤖', t: 'Боты', s: 'Студия ботов' },
+    { k: 'biz', i: '💼', t: 'Для бизнеса', s: 'Компания и магазин' },
+    { k: 'earn', i: '✦', t: 'Заработать', s: 'Задания дня' },
+    { k: 'favorites', i: '⭐', t: 'Избранное', s: 'Сохранённое' }
+  ];
+
+  function mc61Go(k) {
+    if (k === 'favorites') { try { switchTab('favorites'); } catch (_) {} return; }
+    if (k === 'bots') { try { mcBotsHub(); } catch (_) {} return; }
+    try { mc9Go(k); } catch (_) { note('Раздел недоступен', '⚠'); }
+  }
+
+  renderOtherHome = function () {
+    document.body.classList.remove('mc-ai-open');
+    window.__mcOtherView = 'home';
+    const wrap = $1('settingsPanel'); if (!wrap) return;
+    const p = state.profile || {};
+    const name = p.firstName || String(p.displayName || '').split(' ')[0] || '';
+    let emoji = '';
+    try { emoji = (state.status51 && state.status51[state.user && state.user.uid]) || p.statusEmoji || ''; } catch (_) {}
+    const hour = new Date().getHours();
+    const hi = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+    const tools = (MC9_OTHER && Array.isArray(MC9_OTHER.tools)) ? MC9_OTHER.tools.filter(x => x.k !== 'bots') : [];
+
+    const svcCard = x => `<button type="button" class="mc61-svc" data-go="${E(x.k)}"><span class="ic">${x.i}</span><span class="tx"><b>${E(x.t)}</b><small>${E(x.s)}</small></span></button>`;
+    const tile = x => `<button type="button" class="mc9-tile" data-go="${E(x.k)}"><span>${x.i}</span><b>${E(x.n || x.t || '')}</b></button>`;
+
+    wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="switchTab('chats')">←</button><div class="settings-title">Прочее</div></div>
+      <div class="settings-wrap mcb51-other">
+        <div class="mc61-other-hero"><h2>${E(hi)}${name ? ', ' + E(name) : ''} ${emoji ? `<span style="font-size:.78em">${E(emoji)}</span>` : ''}</h2><p>Сервисы MetroChat в одном месте</p></div>
+        <button type="button" class="mcb51-hero-ai" onclick="mcAIOpen()">
+          <img src="${typeof MC_AI_LOGO !== 'undefined' ? MC_AI_LOGO : ''}" alt="Metro AI"><span class="grow"><b>Metro AI</b><small>Нейросеть-помощник: вопросы, переводы, управление чатами</small></span><span class="arrow">→</span>
+        </button>
+        <div class="mcb51-sec-title">Сервисы</div>
+        <div class="mc61-svc-grid">${MC61_SERVICES.map(svcCard).join('')}</div>
+        <div class="mcb51-sec-title">Инструменты и игры</div>
+        <div class="mc9-grid">${tools.map(tile).join('')}</div>
+      </div>`;
+    wrap.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => mc61Go(b.dataset.go)));
+    later(() => {
+      try {
+        readGiftBalance().then(bal => {
+          const el = $1('mc51Bal', wrap);
+          if (el) el.textContent = Number(bal) || 0;
+        }).catch(() => {});
+      } catch (_) {}
+    }, 320);
+  };
+  try { window.renderOtherHome = renderOtherHome; } catch (_) {}
+
+  /* =====================================================================
+     3. ЛИЧНЫЕ ЧАТЫ
+     ===================================================================== */
+
+  /* Ответ: цитата всегда попадает в плашку, а после отправки плашка гаснет. */
+  const _setReply = setReply;
+  setReply = function (msgId) {
+    const r = _setReply.apply(this, arguments);
+    try {
+      const who = $1('replyWho'), txt = $1('replyText'), bar = $1('replyBar');
+      if (bar) bar.classList.remove('hidden');
+      if (state.replyTo) {
+        if (who) who.textContent = state.replyTo.author || 'Сообщение';
+        if (txt) txt.textContent = state.replyTo.text || 'Вложение';
+      }
+    } catch (_) {}
+    return r;
+  };
+
+  const _sendMessage = sendMessage;
+  sendMessage = async function () {
+    const rp = state.replyTo;
+    let res;
+    try { res = await _sendMessage.apply(this, arguments); } catch (e) { throw e; }
+    try {
+      if (rp && state.replyTo === rp) {
+        state.replyTo = null;
+        $1('replyBar') && $1('replyBar').classList.add('hidden');
+        if ($1('replyWho')) $1('replyWho').textContent = '—';
+        if ($1('replyText')) $1('replyText').textContent = '—';
+      }
+    } catch (_) {}
+    return res;
+  };
+
+  /* Кнопка реакции — контурная иконка (на Apple больше не превращается в эмодзи). */
+  const REACT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M17.5 5.5v3M16 7h3"/></svg>';
+  function mc61PaintReactButtons(root) {
+    const scope = root || document;
+    scope.querySelectorAll('.msg-react-btn').forEach(btn => {
+      if (btn.dataset.mc61) return;
+      btn.dataset.mc61 = '1';
+      btn.innerHTML = REACT_SVG;
+    });
+  }
+  const _renderMessages61 = renderMessages;
+  renderMessages = function () {
+    const r = _renderMessages61.apply(this, arguments);
+    try { mc61PaintReactButtons($1('messages')); } catch (_) {}
+    return r;
+  };
+  try {
+    const box = $1('messages');
+    if (box) {
+      new MutationObserver(() => mc61PaintReactButtons(box)).observe(box, { childList: true, subtree: true });
+      mc61PaintReactButtons(box);
+    }
+  } catch (_) {}
+
+  /* В шапке канала убираем стрелку, шестерёнку и уведомления. */
+  const _renderChatHeader = renderChatHeader;
+  renderChatHeader = function () {
+    const r = _renderChatHeader.apply(this, arguments);
+    try {
+      const c = state.chat;
+      const isChannel = c && c.type === 'channel';
+      document.body.classList.toggle('mc61-channel', !!isChannel);
+      if (isChannel) {
+        const actions = $1('chatActions');
+        if (actions) {
+          actions.querySelectorAll('#m60Gear,#mcChGift,#mcChBoost').forEach(x => x.remove());
+          actions.querySelectorAll('[title="Избранное"]').forEach(x => x.remove());
+          if (!actions.querySelector('[title="Поиск по каналу"]')) {
+            actions.innerHTML = `<button class="chat-icon-btn" onclick="openChatSearch()" title="Поиск по каналу">🔍</button>`;
+          }
+        }
+      }
+    } catch (_) {}
+    return r;
+  };
+
+  /* =====================================================================
+     4. ПРОФИЛЬ
+     ===================================================================== */
+  const ACTION_LABELS = ['Очистить чат', 'Заблокировать', 'Разблокировать', 'Пожаловаться', 'Удалить чат'];
+  function mc61ActionCards(root) {
+    if (!root) return;
+    const rows = [...root.querySelectorAll('.set-row')].filter(r => {
+      if (r.classList.contains('mc61-card')) return false;
+      const t = (r.querySelector('.set-label') || {}).textContent || '';
+      return ACTION_LABELS.some(l => t.trim().startsWith(l));
+    });
+    if (!rows.length) return;
+    let grid = root.querySelector('.mc61-cards');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.className = 'mc61-cards';
+      const anchor = rows[0].parentElement;
+      if (anchor && anchor.classList.contains('modal-actions')) anchor.parentElement.insertBefore(grid, anchor);
+      else if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(grid, anchor.nextSibling);
+      else root.appendChild(grid);
+    }
+    rows.forEach(r => { r.classList.add('mc61-card'); grid.appendChild(r); });
+    // пустые группы после переноса строк больше не нужны
+    const groups = [...root.querySelectorAll('.settings-group')];
+    groups.forEach(g => { if (!g.querySelector('.set-row') && !g.querySelector('input,textarea,button') && g !== grid) g.remove(); });
+  }
+
+  function mc61DedupeMute(root) {
+    if (!root) return;
+    const rows = [...root.querySelectorAll('.mc-mute-row')];
+    if (rows.length > 1) rows.slice(1).forEach(r => { const g = r.closest('.mc-mute-group'); (g && g.querySelectorAll('.mc-mute-row').length <= 1 ? g : r).remove(); });
+    const groups = [...root.querySelectorAll('.settings-group')].filter(g => /^Уведомления/i.test(((g.querySelector('h3') || {}).textContent || '').trim()));
+    groups.slice(1).forEach(g => g.remove());
+  }
+
+  const _openProfileModal = openProfileModal;
+  openProfileModal = function () {
+    const r = _openProfileModal.apply(this, arguments);
+    later(() => {
+      try {
+        const modal = document.querySelector('#profileModal .modal'); if (!modal) return;
+        if (!modal.querySelector('.mc61-phead')) {
+          const h3 = modal.querySelector('h3');
+          const head = document.createElement('div');
+          head.className = 'mc61-phead';
+          head.innerHTML = `<button type="button" class="mc61-pback" aria-label="Назад">‹</button><span class="mc61-ptitle">${E(h3 ? h3.textContent : 'Профиль')}</span>`;
+          head.querySelector('.mc61-pback').onclick = () => { try { closeModal('profileModal'); } catch (_) {} };
+          if (h3) h3.style.display = 'none';
+          modal.insertBefore(head, modal.firstChild);
+        }
+      } catch (_) {}
+    }, 0);
+    return r;
+  };
+
+  /* Профиль другого человека / информация о чате: карточки и без дублей. */
+  const _openChatInfo = openChatInfo;
+  openChatInfo = async function () {
+    const r = await _openChatInfo.apply(this, arguments);
+    later(() => {
+      const content = $1('chatInfoContent');
+      mc61ActionCards(content);
+      mc61DedupeMute(content);
+    }, 30);
+    return r;
+  };
+
+  /* =====================================================================
+     5. КАНАЛЫ
+     ===================================================================== */
+  renderChannelProfile = function () {
+    const c = state.chat;
+    if (!c || c.type !== 'channel') return;
+    const uid = state.user && state.user.uid;
+    const members = (c.members && typeof c.members === 'object') ? c.members : {};
+    const admins = (c.admins && typeof c.admins === 'object') ? c.admins : {};
+    const isOwner = !!uid && c.ownerId === uid;
+    const isAdmin = !!uid && !!admins[uid];
+    const isMember = !!uid && (!!members[uid] || isOwner || isAdmin);
+    const memberCount = Object.values(members).filter(Boolean).length;
+    const adminIds = Object.keys(admins).filter(id => admins[id] && id !== c.ownerId);
+    const url = typeof channelShareUrl === 'function' ? channelShareUrl(c.id) : '';
+    const activeTheme = c.themeId || 'crimson';
+    const manager = isOwner || isAdmin;
+
+    const themeHtml = manager ? `<div class="settings-group"><h3>🎨 Оформление</h3><p class="modal-desc" style="padding:0 20px 10px;">Тема применяется для всех подписчиков.</p><div class="theme-grid">${THEMES.map(t => `<div class="theme-item ${t.id === activeTheme ? 'active' : ''}" data-channel-theme="${E(t.id)}" style="background:var(--surface-2);cursor:pointer;"><div class="theme-preview" style="background:linear-gradient(135deg,${t.grad[0]},${t.grad[1]})">M</div><div class="theme-name">${E(t.name)}</div></div>`).join('')}</div></div>` : '';
+
+    const settingsCard = manager ? `
+      <div class="settings-group">
+        <h3>⚙️ Настройки канала</h3>
+        <p class="modal-desc" style="padding:0 20px 10px;">Видно только владельцу и администраторам.</p>
+        <div class="mc61-ch-settings">
+          <button type="button" onclick="openChannelProfileEditor()"><span>✏️</span><b>Оформление и шапка</b><small>Фото, название, описание, юзернейм</small></button>
+          <button type="button" onclick="manageChannelAdmins()"><span>🛡️</span><b>Права администраторов</b><small>${adminIds.length} ${adminIds.length === 1 ? 'администратор' : 'администраторов'}</small></button>
+          <button type="button" onclick="mcChHub('${c.id}','overview')"><span>📊</span><b>Управление и статистика</b><small>Комментарии, модерация, охваты</small></button>
+          <button type="button" onclick="mcChHub('${c.id}','settings')"><span>🔧</span><b>Правила и приватность</b><small>Медленный режим, приветствие</small></button>
+          ${isOwner ? `<button type="button" onclick="deleteOwnedChannel('${c.id}')" style="border-color:color-mix(in srgb,#ef4444 42%,var(--border))"><span>🗑️</span><b style="color:#e5484d">Удалить канал</b><small>Без возможности восстановить</small></button>` : ''}
+        </div>
+      </div>` : '';
+
+    $1('chatInfoContent').innerHTML = `
+      <div class="group-info-top"><div class="group-info-top-title">Информация о канале</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 22px;">
+        ${channelProfileAvatar(c, 92)}
+        <h3 style="margin:14px 0 5px;overflow-wrap:anywhere;">${E(c.name || 'Канал')}${c.verified ? ' <span class="mc-ch-verif">✓</span>' : ''}</h3>
+        ${c.username ? `<div style="font-weight:700;color:var(--accent);margin:0 0 5px;overflow-wrap:anywhere;">@${E(String(c.username).replace(/^@/, ''))}</div>` : ''}
+        <p class="modal-desc" style="margin:0;">${memberCount} подписчиков</p>
+      </div>
+      ${c.description ? `<div class="settings-group"><h3>Описание</h3><div style="padding:0 20px 16px;white-space:pre-wrap;overflow-wrap:anywhere;">${E(c.description)}</div></div>` : '<div class="settings-group"><h3>Описание</h3><div style="padding:0 20px 16px;color:var(--text-2);">Описание не добавлено</div></div>'}
+      ${settingsCard}
+      ${themeHtml}
+      ${manager ? `<div class="modal-actions"><button class="btn btn-secondary" onclick="copyChannelLink('${c.id}')">Копировать ссылку</button><button class="btn btn-primary" onclick="closeModal('chatInfoModal')">Готово</button></div>`
+        : !isMember ? `<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('chatInfoModal'); joinChannel('${c.id}')">Подписаться на канал</button></div>`
+        : `<div class="modal-actions"><button class="btn btn-secondary" onclick="leaveChannel('${c.id}')">Покинуть канал</button><button class="btn btn-primary" onclick="closeModal('chatInfoModal')">Готово</button></div>`}`;
+    $1('chatInfoContent').querySelectorAll('[data-channel-theme]').forEach(el => el.addEventListener('click', () => selectChannelTheme(el.dataset.channelTheme)));
+  };
+
+  /* =====================================================================
+     6. БИЗНЕС: магазин, товары, отзывы
+     ===================================================================== */
+
+  /* Название магазина = название компании (единый источник правды). */
+  window.mc51BizShopTab = async function (box) {
+    const me = state.user && state.user.uid;
+    if (!me || !box) return;
+    box.innerHTML = '<p class="sub" style="text-align:center;padding:24px 0">Загрузка настроек магазина…</p>';
+    let data = { profile: {}, items: [], cats: [] };
+    let biz = {};
+    try { data = await mc61ShopGet(me); } catch (_) {}
+    try { biz = await window.mc41BizLoad(me); } catch (_) {}
+    const p = data.profile || {};
+    const company = String(biz.n || '').trim();
+    const shopName = String(p.headline || '').trim();
+    const effective = shopName || company;
+
+    box.innerHTML = `
+      <div class="mc51-panel">
+        <h3>🛍️ Настройки магазина</h3>
+        <p class="sub">Магазин показывается в вашем профиле отдельной вкладкой. Покупатель складывает товары в корзину и платит умами.</p>
+        <button type="button" class="mc51-btn g" id="mc51ShopBoard" style="width:100%;margin-bottom:12px">📊 Панель продавца — выручка, заказы, отзывы</button>
+        <div class="mc61-shop-name-sync">🏷️ ${company ? `Название магазина берётся из компании: <b>${E(company)}</b>` : 'Заполните название компании в разделе «Профиль» — оно станет названием магазина.'}</div>
+        <div class="mc51-field" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2)">
+          <div style="flex:1"><b style="font-size:13.5px">Магазин включён</b><div class="sub" style="margin:2px 0 0">Показывать вкладку «Магазин» в профиле</div></div>
+          <button type="button" class="mc-toggle ${p.on !== false ? 'on' : ''}" id="mc51ShopOn"></button>
+        </div>
+        <div class="mc51-field" style="margin-top:12px"><label>Название магазина</label><input class="mc51-input" id="mc51ShopName" maxlength="60" placeholder="Название компании" value="${E(effective)}" ${company ? 'readonly' : ''}></div>
+        <div class="mc51-field"><label>Описание</label><textarea class="mc51-input" id="mc51ShopDesc" rows="3" maxlength="300" placeholder="Что вы продаёте, сроки и условия">${E(p.desc || '')}</textarea></div>
+        <div class="mc51-field"><label>Категории — через запятую</label><input class="mc51-input" id="mc51ShopCats" maxlength="200" placeholder="Напитки, Выпечка, Мерч" value="${E((data.cats || []).join(', '))}"></div>
+        <div class="mc51-field" style="display:flex;gap:8px">
+          <div style="flex:1"><label>Промокод</label><input class="mc51-input" id="mc51ShopPromo" maxlength="24" autocomplete="off" placeholder="SALE10" value="${E(p.promoCode || '')}"></div>
+          <div style="width:120px"><label>Скидка, %</label><input class="mc51-input" id="mc51ShopPromoP" type="number" inputmode="numeric" min="1" max="90" placeholder="10" value="${E(p.promoPercent || '')}"></div>
+        </div>
+        <p class="mc51-hint">Покупатель вводит промокод в корзине — скидка применяется ко всему заказу.</p>
+        <button type="button" class="mc51-btn" id="mc51ShopSave" style="width:100%">Сохранить магазин</button>
+      </div>
+      <div class="mc51-sec"><h3>Заказы магазина</h3></div>
+      <div id="mc51BizOrders"><p class="sub">Загрузка…</p></div>`;
+
+    const boardBtn = $1('mc51ShopBoard');
+    if (boardBtn) boardBtn.onclick = () => window.mc41BizOpen('board');
+    const onBtn = $1('mc51ShopOn');
+    if (onBtn) onBtn.onclick = async () => {
+      const next = !onBtn.classList.contains('on');
+      onBtn.classList.toggle('on', next);
+      try { await mc61ShopSaveProfile(me, { on: next }); note(next ? 'Магазин включён' : 'Магазин выключен', '🛍️'); }
+      catch (_) { note('Не удалось сохранить. Проверьте правила Firebase (shops)', '⚠'); }
+    };
+    $1('mc51ShopSave').onclick = async () => {
+      const cats = ($1('mc51ShopCats').value || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 30);
+      const headline = company || $1('mc51ShopName').value.trim();
+      try {
+        await mc61ShopSaveProfile(me, {
+          on: $1('mc51ShopOn').classList.contains('on'),
+          headline,
+          companyName: company || headline,
+          desc: $1('mc51ShopDesc').value.trim(), cats,
+          promoCode: ($1('mc51ShopPromo').value || '').trim().toUpperCase(),
+          promoPercent: Math.min(90, Math.max(0, Math.round(Number($1('mc51ShopPromoP').value) || 0)))
+        });
+        note('Магазин сохранён', '✓');
+        window.mc51BizShopTab(box);
+      } catch (_) { note('Не удалось сохранить магазин. Проверьте правила Firebase (shops)', '⚠'); }
+    };
+    try {
+      const snap = await get(ref(db, 'shop_orders'));
+      const rows = Object.entries(snap.val() || {}).filter(([, o]) => o && o.seller === me)
+        .map(([id, o]) => Object.assign({ id }, o)).sort((a, b) => (b.at || 0) - (a.at || 0));
+      const host = $1('mc51BizOrders');
+      if (!host) return;
+      host.innerHTML = rows.length ? rows.map(o => `<div class="mc51-order"><div class="grow">
+          <b>${E((o.items || []).map(i => i.name).join(', ') || 'Заказ')}</b>
+          <small>${E(mc61When(o.at))} · ${E(o.buyerName || 'Покупатель')}</small>
+          <small>${Number(o.total || 0).toLocaleString('ru-RU')} УМ</small>
+        </div>${o.status === 'delivered' ? '<span class="status done">выдан</span>' : `<button type="button" class="mc51-btn" data-deliver="${E(o.id)}">Выдать</button>`}</div>`).join('')
+        : '<div class="mc51-empty"><span class="big">🧾</span>Заказов пока нет. Они появятся после оплаты.</div>';
+      host.querySelectorAll('[data-deliver]').forEach(b => b.onclick = async () => {
+        try { await update(ref(db, 'shop_orders/' + b.dataset.deliver), { status: 'delivered', deliveredAt: Date.now() }); note('Товар выдан — покупатель увидит в чеке', '✅'); window.mc51BizShopTab(box); }
+        catch (_) { note('Не удалось обновить заказ', '⚠'); }
+      });
+    } catch (_) {}
+  };
+
+
+  /* Доступ к магазину напрямую по тем же путям, что и у старого модуля. */
+  async function mc61ShopGet(uid) {
+    const snap = await get(ref(db, 'shops/' + uid));
+    const v = snap.val() || {};
+    const profile = Object.assign({}, v.profile || {});
+    const items = Object.entries(v.items || {}).map(([id, it]) => Object.assign({ id }, it || {}))
+      .filter(it => it && it.name && Number(it.price) > 0);
+    items.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+    const cats = [];
+    (Array.isArray(profile.cats) ? profile.cats : []).forEach(c => { const x = String(c || '').trim(); if (x && !cats.includes(x)) cats.push(x); });
+    items.forEach(it => { const x = String(it.cat || '').trim(); if (x && !cats.includes(x)) cats.push(x); });
+    return { profile, items, cats };
+  }
+  async function mc61ShopSaveProfile(uid, patch) {
+    const cur = (await get(ref(db, 'shops/' + uid + '/profile'))).val() || {};
+    const next = Object.assign({}, cur, patch);
+    await set(ref(db, 'shops/' + uid + '/profile'), next);
+    return next;
+  }
+  function mc61PickImage() {
+    return new Promise(resolve => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return resolve(null);
+        if (f.size > 8 * 1024 * 1024) { note('Фото до 8 МБ', '⚠'); return resolve(null); }
+        try { resolve(await compressImage(f, 110 * 1024, 900)); }
+        catch (_) { note('Не удалось прочитать изображение', '⚠'); resolve(null); }
+      };
+      inp.click();
+    });
+  }
+
+  function mc61When(ts) {
+    try { return new Date(Number(ts) || Date.now()).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (_) { return ''; }
+  }
+
+  /* Товары: выбор фото больше не сбрасывает заполненные поля. */
+  window.mc51BizGoodsTab = async function (box) {
+    const me = state.user && state.user.uid;
+    if (!me || !box) return;
+    box.innerHTML = '<p class="sub" style="text-align:center;padding:24px 0">Загрузка товаров…</p>';
+    let data = { items: [], cats: [] };
+    try { data = await mc61ShopGet(me); } catch (_) {}
+
+    let editId = null;
+    let pendingImg = '';
+    // Черновик формы живёт вне DOM — поэтому выбор фото не стирает ввод.
+    const draft = { name: '', price: '', cat: '', desc: '', old: '', stock: '' };
+
+    const snapshotDraft = () => {
+      const g = id => ($1(id) ? $1(id).value : '');
+      draft.name = g('mc51GoodN');
+      draft.price = g('mc51GoodP');
+      draft.cat = g('mc51GoodC');
+      draft.desc = g('mc51GoodD');
+      draft.old = g('mc51GoodOld');
+      draft.stock = g('mc51GoodStock');
+    };
+    const fillDraft = (it) => {
+      draft.name = it.name || '';
+      draft.price = it.price != null ? String(it.price) : '';
+      draft.cat = it.cat || '';
+      draft.desc = it.desc || '';
+      draft.old = Number(it.oldPrice) > Number(it.price) ? String(it.oldPrice) : '';
+      draft.stock = (it.stock === '' || it.stock == null) ? '' : String(it.stock);
+      pendingImg = it.img || '';
+    };
+
+    const draw = () => {
+      box.innerHTML = `
+        <div class="mc51-panel">
+          <h3>📦 Товары</h3>
+          <p class="sub">Добавьте фото, цену в умах и категорию. Фото хранится вместе с товаром.</p>
+          <div class="mc51-field">
+            <label>${editId ? 'Редактирование товара' : 'Новый товар'}</label>
+            <div class="mc51-photo-edit">
+              <div class="mc51-photo-box" id="mc51PhotoBox">${pendingImg ? `<img src="${pendingImg}" alt="">` : '<span>📦</span>'}</div>
+              <div class="mc51-photo-actions">
+                <button type="button" id="mc51PhotoPick">Выбрать фото</button>
+                <button type="button" id="mc51PhotoClear">Убрать</button>
+              </div>
+            </div>
+          </div>
+          <div class="mc51-field"><label>Название</label><input class="mc51-input" id="mc51GoodN" maxlength="50" placeholder="Капучино 300 мл" value="${E(draft.name)}"></div>
+          <div class="mc51-field" style="display:flex;gap:8px">
+            <div style="flex:1"><label>Цена, УМ</label><input class="mc51-input" id="mc51GoodP" type="number" inputmode="numeric" min="1" max="100000" placeholder="50" value="${E(draft.price)}"></div>
+            <div style="flex:1"><label>Категория</label><input class="mc51-input" id="mc51GoodC" maxlength="24" list="mc51CatsList" placeholder="Напитки" value="${E(draft.cat)}">
+              <datalist id="mc51CatsList">${(data.cats || []).map(c => `<option value="${E(c)}">`).join('')}</datalist></div>
+          </div>
+          <div class="mc51-field" style="display:flex;gap:8px">
+            <div style="flex:1"><label>Старая цена, УМ</label><input class="mc51-input" id="mc51GoodOld" type="number" inputmode="numeric" min="0" max="100000" placeholder="для скидки" value="${E(draft.old)}"></div>
+            <div style="flex:1"><label>Остаток, шт.</label><input class="mc51-input" id="mc51GoodStock" type="number" inputmode="numeric" min="0" max="99999" placeholder="без лимита" value="${E(draft.stock)}"></div>
+          </div>
+          <div class="mc51-field"><label>Описание</label><input class="mc51-input" id="mc51GoodD" maxlength="90" placeholder="Коротко о товаре" value="${E(draft.desc)}"></div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="mc51-btn" id="mc51GoodAdd" style="flex:1">${editId ? 'Сохранить товар' : '＋ Добавить товар'}</button>
+            ${editId ? '<button type="button" class="mc51-btn g" id="mc51GoodCancel">Отмена</button>' : ''}
+          </div>
+        </div>
+        <div class="mc51-sec"><h3>В магазине</h3><span class="cnt">${data.items.length} шт.</span></div>
+        <div id="mc51GoodsList">${data.items.length ? data.items.map(it => `
+          <div class="mc51-product"><div class="thumb">${it.img ? `<img src="${it.img}" alt="">` : E(it.emoji || '📦')}</div>
+            <div class="grow"><b>${E(it.name)}</b><small>${Number(it.oldPrice) > Number(it.price) ? `<s>${Number(it.oldPrice).toLocaleString('ru-RU')}</s> ` : ''}${Number(it.price).toLocaleString('ru-RU')} УМ · ${E(it.cat || 'Разное')}${it.stock !== '' && it.stock != null ? ' · остаток ' + Number(it.stock) : ''}</small></div>
+            <button type="button" class="mc51-icon-btn" data-edit="${E(it.id)}">✏️</button>
+            <button type="button" class="mc51-icon-btn" data-del="${E(it.id)}">✕</button>
+          </div>`).join('') : '<div class="mc51-empty"><span class="big">📦</span>Товаров пока нет.</div>'}</div>`;
+
+      $1('mc51PhotoPick').onclick = async () => {
+        snapshotDraft();
+        let img = '';
+        try { img = await mc61PickImage(); } catch (_) {}
+        if (img) { pendingImg = img; draw(); }
+      };
+      $1('mc51PhotoClear').onclick = () => { snapshotDraft(); pendingImg = ''; draw(); };
+      if ($1('mc51GoodCancel')) $1('mc51GoodCancel').onclick = () => {
+        editId = null; pendingImg = '';
+        Object.assign(draft, { name: '', price: '', cat: '', desc: '', old: '', stock: '' });
+        draw();
+      };
+      box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        try { await remove(ref(db, 'shops/' + me + '/items/' + b.dataset.del)); note('Товар удалён', '🗑️'); window.mc51BizGoodsTab(box); }
+        catch (_) { note('Не удалось удалить товар', '⚠'); }
+      });
+      box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+        const it = data.items.find(x => x.id === b.dataset.edit);
+        if (!it) return;
+        editId = it.id;
+        fillDraft(it);
+        draw();
+      });
+      $1('mc51GoodAdd').onclick = async () => {
+        snapshotDraft();
+        const name = String(draft.name || '').trim();
+        const price = Math.round(Number(draft.price) || 0);
+        if (!name) return note('Введите название товара', '⚠');
+        if (!(price > 0)) return note('Цена должна быть больше 0 УМ', '⚠');
+        const id = editId || ('p' + Date.now().toString(36) + Math.floor(Math.random() * 90).toString(36));
+        const oldPrice = Math.round(Number(draft.old) || 0);
+        const stockRaw = String(draft.stock || '').trim();
+        const stock = stockRaw === '' ? null : Math.max(0, Math.round(Number(stockRaw) || 0));
+        const item = { name, price, cat: (String(draft.cat || '').trim() || 'Разное'), desc: String(draft.desc || '').trim(), at: Date.now(), oldPrice: oldPrice > price ? oldPrice : 0, stock };
+        if (pendingImg) item.img = pendingImg;
+        try {
+          const prev = editId ? ((await get(ref(db, 'shops/' + me + '/items/' + id))).val() || {}) : {};
+          await set(ref(db, 'shops/' + me + '/items/' + id), Object.assign({}, prev, item));
+          note(editId ? 'Товар обновлён' : 'Товар добавлен', '✅');
+          editId = null; pendingImg = '';
+          Object.assign(draft, { name: '', price: '', cat: '', desc: '', old: '', stock: '' });
+          window.mc51BizGoodsTab(box);
+        } catch (e) { console.warn('goods save', e); note('Не удалось сохранить товар. Проверьте правила Firebase (shops)', '⚠'); }
+      };
+    };
+    draw();
+  };
+
+  /* Отзывы: в витрине покупателя отдельный раздел со всеми отзывами. */
+  async function mc61ShopReviews(uid) {
+    try {
+      const snap = await get(ref(db, 'shop_reviews'));
+      return Object.values(snap.val() || {})
+        .filter(r => r && r.seller === uid)
+        .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+    } catch (_) { return []; }
+  }
+
+  function mc61Stars(n) {
+    const v = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    return '★'.repeat(v) + '☆'.repeat(5 - v);
+  }
+
+  async function mc61InjectShopReviews() {
+    const ov = document.querySelector('.mc51-ov');
+    if (!ov || ov.dataset.mc61rev) return;
+    const uid = (typeof window.mc51ShopUid === 'function') ? window.mc51ShopUid() : null;
+    if (!uid) return;
+    ov.dataset.mc61rev = '1';
+    const rows = await mc61ShopReviews(uid);
+    const avg = rows.length ? (rows.reduce((s, r) => s + (Number(r.rating) || 0), 0) / rows.length) : 0;
+    const page = ov.querySelector('.mc51-page') || ov;
+    const sec = document.createElement('div');
+    sec.className = 'mc61-rev';
+    sec.innerHTML = `<div class="mc51-sec"><h3>Отзывы</h3><span class="cnt">${rows.length ? `${avg.toFixed(1)} ★ · ${rows.length}` : 'пока нет'}</span></div>
+      ${rows.length ? rows.map(r => `<div class="mc61-rev-item"><div class="top"><span class="who">${E(r.buyerName || 'Покупатель')}</span><span class="when">${E(mc61When(r.at))}</span></div><div class="mc61-rev-stars">${mc61Stars(r.rating)}</div>${r.text ? `<div class="txt">${E(r.text)}</div>` : ''}</div>`).join('')
+        : '<div class="mc61-rev-empty">Отзывов пока нет. Покупатель может оценить заказ звёздами из чека в чате.</div>'}`;
+    page.appendChild(sec);
+  }
+  try {
+    new MutationObserver(() => { if (document.querySelector('.mc51-ov')) later(mc61InjectShopReviews, 120); })
+      .observe(document.body, { childList: true, subtree: true });
+  } catch (_) {}
+
+  /* =====================================================================
+     7. БОТЫ — конструктор с нуля
+     ===================================================================== */
+  const BOT_EMOJI = ['🤖','🦊','🐱','🚀','🎧','📚','💼','🎮','🌈','⚡','🎨','🧠','🍀','🔮','🛠️','🩺'];
+  const BOT_TONES = [['friendly', 'Дружелюбный'], ['business', 'Деловой'], ['fun', 'Весёлый'], ['short', 'Краткий']];
+  const BOT_SHAPES = [['circle', 'Круг'], ['squircle', 'Скруглённый'], ['square', 'Квадрат']];
+
+  function mc61DefaultBot() {
+    return {
+      id: 'cb' + Date.now().toString(36),
+      name: '', e: '🤖', c1: '#3b82f6', c2: '#7c3aed', shape: 'squircle',
+      desc: '', hello: 'Привет! Я ваш бот 🤖 Чем помочь?', fallback: 'Не совсем понял — попробуйте переформулировать.',
+      tone: 'friendly', delay: 600, rules: [{ q: 'привет', a: 'Привет! Рад тебя видеть 👋' }],
+      commands: [{ c: '/start', d: 'Начало' }, { c: '/help', d: 'Помощь' }], cat: 'Мои', custom: true
+    };
+  }
+
+  function mc61NormalizeBot(b) {
+    const o = Object.assign(mc61DefaultBot(), b || {});
+    o.rules = Array.isArray(o.rules) ? o.rules.filter(r => r && String(r.q || '').trim()) : [];
+    o.commands = Array.isArray(o.commands) ? o.commands.filter(c => c && c.c) : (Array.isArray(o.cmds) ? o.cmds.map(([c, d]) => ({ c, d })) : []);
+    o.delay = Math.max(0, Math.min(3000, Number(o.delay) || 0));
+    o.reply = text => ({ text: mc61BotReply(o, text) });
+    return o;
+  }
+
+  function mc61BotReply(b, text) {
+    const t = String(text || '').trim();
+    const low = t.toLowerCase();
+    if (/^\/(start|help|menu|начать|помощь)/i.test(low)) return b.hello || 'Привет!';
+    for (const r of b.rules || []) {
+      const q = String(r.q || '').trim().toLowerCase();
+      if (q && (low === q || low.includes(q))) return r.a || b.fallback;
+    }
+    for (const c of b.commands || []) {
+      if (c.c && low === String(c.c).toLowerCase()) return c.d || b.hello;
+    }
+    return b.fallback || 'Не понял, попробуйте иначе.';
+  }
+
+  /* Регистрируем reply у пользовательских ботов, чтобы чат не падал. */
+  const _botSendText = mcBotSendText;
+  mcBotSendText = async function () {
+    try {
+      const id = MCB && MCB.open;
+      const b = id && MC_BOT_MAP[id];
+      if (b && typeof b.reply !== 'function') b.reply = text => ({ text: mc61BotReply(mc61NormalizeBot(b), text) });
+    } catch (_) {}
+    return _botSendText.apply(this, arguments);
+  };
+
+  mcBotsHub = function () {
+    window.__mcOtherView = 'bots';
+    const wrap = $1('settingsPanel'); if (!wrap) return;
+    let list = [];
+    try { list = (typeof mcCBots === 'function' ? mcCBots() : []) || []; } catch (_) {}
+    list = list.map(mc61NormalizeBot);
+    wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="renderOtherHome()">←</button><div class="settings-title">Боты</div></div>
+      <div class="settings-wrap mc9-wrap">
+        <div class="mc61-bot-head"><span class="ic">🤖</span><span class="tx"><b>Студия ботов</b><small>Создайте помощника: имя, вид, характер и ответы</small></span><button type="button" class="mc11-btn" style="background:#fff;color:#4f46e5;flex:0 0 auto" onclick="mcBotStudio()">＋ Новый</button></div>
+        ${list.length ? list.map(b => `<div class="mc61-bot-card">
+            <span class="av" style="background:linear-gradient(135deg,${E(b.c1)},${E(b.c2)});border-radius:${b.shape === 'square' ? '10px' : b.shape === 'circle' ? '50%' : '15px'}">${E(b.e)}</span>
+            <span class="tx"><b>${E(b.name || 'Без имени')}</b><small>${E(b.desc || (b.rules.length + ' правил · ' + b.commands.length + ' команд'))}</small></span>
+            <button type="button" class="mini" title="Настроить" onclick="mcBotStudio('${b.id}')">✏️</button>
+            <button type="button" class="mini" title="Чат" onclick="mcBotOpen('${b.id}')">💬</button>
+          </div>`).join('')
+          : '<div class="mc9-note" style="text-align:center;margin:26px 0">Пока нет ботов — создайте первого.</div>'}
+      </div>`;
+    try { window.mcBotsHub = mcBotsHub; } catch (_) {}
+  };
+
+  mcBotStudio = function (id) {
+    let list = [];
+    try { list = (typeof mcCBots === 'function' ? mcCBots() : []) || []; } catch (_) {}
+    const existing = id ? list.find(x => x.id === id) : null;
+    const bot = mc61NormalizeBot(existing || Object.assign(mc61DefaultBot(), { id }));
+
+    const ov = document.createElement('div');
+    ov.className = 'mc61-bs-ov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:33000;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,20,.55);backdrop-filter:blur(6px);padding:0;';
+    ov.innerHTML = `<div class="mc61-bs" role="dialog" aria-modal="true" style="width:min(560px,100%);max-height:92dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 60px rgba(0,0,0,.4)">
+      <div style="width:42px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 14px"></div>
+      <h3 style="margin:0 0 4px;font-size:19px">${existing ? 'Настройка бота' : 'Новый бот'}</h3>
+      <p class="mc61-bs-hint" style="margin:0 0 14px">Всё сохраняется на этом устройстве и в вашем аккаунте.</p>
+
+      <div class="mc61-bs-card">
+        <h4>Вид</h4>
+        <div class="mc61-bs-preview" id="bsPrev"></div>
+        <label>Эмодзи</label>
+        <div class="mc61-bs-emoji" id="bsEmoji">${BOT_EMOJI.map(e => `<button type="button" data-e="${e}" class="${e === bot.e ? 'on' : ''}">${e}</button>`).join('')}</div>
+        <label>Цвета</label>
+        <div class="mc61-bs-colors"><input type="color" id="bsC1" value="${E(bot.c1)}"><input type="color" id="bsC2" value="${E(bot.c2)}"></div>
+        <label>Форма аватара</label>
+        <select id="bsShape">${BOT_SHAPES.map(([v, l]) => `<option value="${v}" ${bot.shape === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      </div>
+
+      <div class="mc61-bs-card">
+        <h4>Основное</h4>
+        <label>Имя *</label><input type="text" id="bsName" maxlength="30" value="${E(bot.name)}" placeholder="Например, Помощник" autocomplete="off">
+        <label>Описание</label><input type="text" id="bsDesc" maxlength="80" value="${E(bot.desc)}" placeholder="Что делает бот" autocomplete="off">
+        <label>Характер</label>
+        <select id="bsTone">${BOT_TONES.map(([v, l]) => `<option value="${v}" ${bot.tone === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label>Задержка ответа: <b id="bsDelayVal">${bot.delay}</b> мс</label>
+        <input type="range" id="bsDelay" min="0" max="3000" step="100" value="${bot.delay}" style="width:100%">
+      </div>
+
+      <div class="mc61-bs-card">
+        <h4>Ответы</h4>
+        <label>Приветствие</label><textarea id="bsHello" rows="2" maxlength="300">${E(bot.hello)}</textarea>
+        <label>Если не понял</label><input type="text" id="bsFallback" maxlength="140" value="${E(bot.fallback)}" autocomplete="off">
+        <label>Правила «вопрос → ответ»</label>
+        <div class="mc61-bs-rules" id="bsRules"></div>
+        <button type="button" class="mc61-bs-add" id="bsAddRule">＋ Добавить правило</button>
+      </div>
+
+      <div class="mc61-bs-card">
+        <h4>Команды</h4>
+        <div class="mc61-bs-rules" id="bsCommands"></div>
+        <button type="button" class="mc61-bs-add" id="bsAddCmd">＋ Добавить команду</button>
+      </div>
+
+      <div class="mc61-bs-foot">
+        ${existing ? '<button type="button" class="del" id="bsDel" title="Удалить">🗑</button>' : ''}
+        <button type="button" id="bsCancel">Отмена</button>
+        <button type="button" class="pri" id="bsSave">Сохранить</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+
+    const close = () => { ov.remove(); };
+    const read = () => {
+      bot.name = $1('bsName').value.trim();
+      bot.desc = $1('bsDesc').value.trim();
+      bot.hello = $1('bsHello').value.trim();
+      bot.fallback = $1('bsFallback').value.trim();
+      bot.tone = $1('bsTone').value;
+      bot.delay = Number($1('bsDelay').value) || 0;
+      bot.c1 = $1('bsC1').value;
+      bot.c2 = $1('bsC2').value;
+      bot.shape = $1('bsShape').value;
+      bot.rules = [...ov.querySelectorAll('#bsRules .mc61-bs-rule')].map(row => ({
+        q: row.querySelector('.q').value.trim(),
+        a: row.querySelector('.a').value.trim()
+      })).filter(r => r.q && r.a);
+      bot.commands = [...ov.querySelectorAll('#bsCommands .mc61-bs-rule')].map(row => ({
+        c: row.querySelector('.q').value.trim(),
+        d: row.querySelector('.a').value.trim()
+      })).filter(c => c.c);
+    };
+    const paintPreview = () => {
+      const p = $1('bsPrev');
+      p.innerHTML = `<span class="av" style="background:linear-gradient(135deg,${E(bot.c1)},${E(bot.c2)});border-radius:${bot.shape === 'square' ? '10px' : bot.shape === 'circle' ? '50%' : '15px'}">${E(bot.e)}</span><span><b>${E(bot.name || 'Имя бота')}</b><small>${E(bot.desc || 'Описание бота')}</small></span>`;
+    };
+    const drawRules = () => {
+      const host = $1('bsRules');
+      host.innerHTML = (bot.rules.length ? bot.rules : [{ q: '', a: '' }]).map((r, i) => `<div class="mc61-bs-rule" data-i="${i}"><input class="q" type="text" maxlength="60" placeholder="вопрос" value="${E(r.q)}" autocomplete="off"><input class="a" type="text" maxlength="200" placeholder="ответ" value="${E(r.a)}" autocomplete="off"><button type="button" data-del-rule>✕</button></div>`).join('');
+      host.querySelectorAll('[data-del-rule]').forEach(b => b.onclick = () => { read(); bot.rules.splice(+b.closest('.mc61-bs-rule').dataset.i, 1); drawRules(); });
+    };
+    const drawCommands = () => {
+      const host = $1('bsCommands');
+      host.innerHTML = (bot.commands.length ? bot.commands : [{ c: '', d: '' }]).map((c, i) => `<div class="mc61-bs-rule" data-i="${i}"><input class="q" type="text" maxlength="20" placeholder="/команда" value="${E(c.c)}" autocomplete="off"><input class="a" type="text" maxlength="80" placeholder="что делает" value="${E(c.d)}" autocomplete="off"><button type="button" data-del-cmd>✕</button></div>`).join('');
+      host.querySelectorAll('[data-del-cmd]').forEach(b => b.onclick = () => { read(); bot.commands.splice(+b.closest('.mc61-bs-rule').dataset.i, 1); drawCommands(); });
+    };
+
+    ov.querySelectorAll('#bsEmoji [data-e]').forEach(b => b.onclick = () => {
+      bot.e = b.dataset.e;
+      ov.querySelectorAll('#bsEmoji [data-e]').forEach(x => x.classList.toggle('on', x === b));
+      paintPreview();
+    });
+    ['bsC1', 'bsC2', 'bsShape'].forEach(id2 => $1(id2).addEventListener('input', () => { read(); paintPreview(); }));
+    ['bsName', 'bsDesc'].forEach(id2 => $1(id2).addEventListener('input', () => { read(); paintPreview(); }));
+    $1('bsDelay').addEventListener('input', () => { $1('bsDelayVal').textContent = $1('bsDelay').value; });
+    $1('bsAddRule').onclick = () => { read(); bot.rules.push({ q: '', a: '' }); drawRules(); };
+    $1('bsAddCmd').onclick = () => { read(); bot.commands.push({ c: '', d: '' }); drawCommands(); };
+    $1('bsCancel').onclick = close;
+    if ($1('bsDel')) $1('bsDel').onclick = () => {
+      if (!confirm('Удалить бота?')) return;
+      const all = (mcCBots() || []).filter(x => x.id !== bot.id);
+      try { mcCBotsSave(all); } catch (_) {}
+      close(); mcBotsHub();
+    };
+    $1('bsSave').onclick = () => {
+      read();
+      if (!bot.name) { $1('bsName').focus(); note('Введите имя бота', '⚠'); return; }
+      bot.delay = Math.max(0, Math.min(3000, bot.delay));
+      bot.reply = text => ({ text: mc61BotReply(bot, text) });
+      const all = (mcCBots() || []).map(mc61NormalizeBot);
+      const i = all.findIndex(x => x.id === bot.id);
+      if (i >= 0) all[i] = bot; else all.push(bot);
+      try { mcCBotsSave(all); } catch (e) { note('Не удалось сохранить бота', '⚠'); return; }
+      try { if (typeof mcBotSync === 'function') mcBotSync(); } catch (_) {}
+      try { MC_BOT_MAP[bot.id] = bot; } catch (_) {}
+      close(); mcBotsHub();
+      note('Бот сохранён', '✓');
+    };
+
+    drawRules(); drawCommands(); paintPreview();
+  };
+  try {
+    window.mcBotStudio = mcBotStudio;
+    window.mcBotCreateOpen = mcBotStudio;
+    window.mcBotsHub = mcBotsHub;
+  } catch (_) {}
+
+  /* =====================================================================
+     8. УВЕДОМЛЕНИЯ — регистрация устройства и разрешение
+     ===================================================================== */
+  async function mc61RegisterPush() {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+      const uid = state.user && state.user.uid;
+      if (!uid || !navigator.serviceWorker || !window.isSecureContext) return;
+      const vapid = String(window.MC_FCM_VAPID || localStorage.getItem('mc_fcm_vapid') || '').trim();
+      if (!vapid) { console.info('FCM: укажите VAPID-ключ в window.MC_FCM_VAPID, чтобы включить push'); return; }
+      const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './' });
+      await navigator.serviceWorker.ready;
+      const mod = await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-messaging.js');
+      const messaging = mod.getMessaging(fbApp);
+      const token = await mod.getToken(messaging, { vapidKey: vapid, serviceWorkerRegistration: reg });
+      if (!token) return;
+      await set(ref(db, `fcm_tokens/${uid}/${token}`), { at: Date.now(), ua: navigator.userAgent.slice(0, 180), platform: navigator.platform || '' });
+    } catch (e) { console.warn('push register', e); }
+  }
+  try {
+    window.mc61RegisterPush = mc61RegisterPush;
+    later(mc61RegisterPush, 4000);
+    if (window.isSecureContext && navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', event => {
+        const d = event.data || {};
+        if (d.type === 'open-chat' && d.chatId) { try { openChat(d.chatId); } catch (_) {} }
+      });
+    }
+  } catch (_) {}
+
+  console.info('MetroChat b6.1 UX layer loaded');
+})();
+
 })();
 </script>
 
