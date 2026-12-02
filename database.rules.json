@@ -328,6 +328,15 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid"
       }
+    },
+    "fcm_tokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$token": {
+          ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('ua').exists() || newData.child('ua').isString()) && (!newData.child('platform').exists() || newData.child('platform').isString())"
+        }
+      }
     }
   }
 }
