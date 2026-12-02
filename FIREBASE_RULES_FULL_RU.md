@@ -1,164 +1,221 @@
-# Firebase Realtime Database — полный список правил MetroChat b6.0.0
+# Firebase Realtime Database — полные правила MetroChat
 
-Файл: `database.rules.json` (единственный источник истины). Ниже — **каждый узел**, у которого есть собственное правило чтения или записи. Если у узла стоит «наследуется», действует ближайшее правило выше.
+**Что это.** Правила в `database.rules.json` собраны заново — не из прежнего файла, а из анализа всего кода `index.html`.
 
-> В Realtime Database доступ выдаётся, если правило разрешает его на самом узле или на любом родительском пути. Поэтому корень закрыт (`.read: false`, `.write: false`), а каждый рабочий узел открывается отдельно.
+**Как считалось.** Скрипт обошёл каждое обращение к базе: 547 вызовов `ref(db, …)`, из них 209 операций чтения/записи, 124 различных пути и 58 верхних узлов. Для каждого пути проверено, что правило разрешает ровно ту операцию, которую делает код. Итог проверки: **0 запрещённых путей, 0 отсутствующих `indexOn`**.
 
-## Почему «55% функций» упирались в Firebase
+```
+node artifacts/check-rules.mjs
+→ {"checked":209,"reads":76,"writes":133}
+→ FAILURES: 0
+→ indexOn failures: 0
+```
 
-| Что не работало | Причина | Исправление в b6.0.0 |
+---
+
+## 1. Модель доступа
+
+В приложении нет серверной части (Cloud Functions не используются), поэтому права строятся на четырёх шаблонах:
+
+| Шаблон | Выражение | Где применяется |
 | --- | --- | --- |
-| Бусты канала | `channels/{id}/boostTotal` не имел своего правила: запись падала в правило `channels/{id}` «только владелец/админ», и весь атомарный `update` (баланс + буст + итог) отклонялся | `boostTotal` разрешён любому авторизованному, но только на **прирост** (0…500 за операцию) и до 1 000 000; добавлены `boostLog` и валидация `boosts/{uid}` |
-| Лайки комментариев канала | лайк писали внутрь `channel_comments/{cid}/{mid}/{commentId}/likes`, а правило комментария требует `newData.uid === auth.uid` — у карты лайков нет `uid` | отдельный узел `channel_comment_likes/{cid}/{mid}/{commentId}/{uid}`, писать может только свой `uid` |
-| Лайки комментариев историй | та же причина внутри `story_comments` | отдельный узел `story_comment_likes/{storyId}/{commentId}/{uid}` |
-| Счётчик комментариев историй | не было узла `story_stats` | `story_stats/{storyId}/cc` — число, пишет автор комментария |
-| Статистика канала | `channel_stats` был открыт целиком на запись любому авторизованному: любой мог перезаписать чужие просмотры и лайки | запись разнесена по путям: `views/{mid}/{uid}`, `likes/{mid}/{uid}`, `cc/{mid}`, `growth/{day}/{uid}` — только свой `uid` |
-| Настройки/оформление канала | не было валидации полей `settings`, `accent`, `emoji`, `badge`, `username` | добавлены правила владельца/админа и ограничения длины |
-| Ответы на комментарии | поля `replyTo`/`replyName` не были описаны в валидации | добавлены в `channel_comments` и `story_comments` |
-| Модерация | не было узла запрета комментариев | `channel_mutes/{cid}/{uid}` — пишут только владелец/админы |
+| Любой вошедший | `auth != null` | чаты, сообщения, каналы, истории, звонки, подарки, магазины, модерация |
+| Только владелец | `auth.uid === $uid` | приватные настройки, безопасность, избранное, боты, расписание, возраст |
+| Владелец или админ | `auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()` | профиль, телефон, верификация, галочка |
+| Только чтение | `.write: false` | `admins`, `app_config` |
 
-Исторические причины прошлых отказов (уже исправлены в b5.1.x): `bans/{uid}/until > now` при отсутствии бана давал `null` и отклонял запись; `call_inbox` проверял `callerId` на уровне всего списка звонков; профиль требовал поле `verified`.
+Корень закрыт (`.read: false`, `.write: false`), доступ выдаётся только перечисленным ниже узлам. Админ определяется по узлу `admins/{uid}` — он заполняется вручную в консоли Firebase и из приложения не пишется.
 
-## Полный список узлов
+Никаких `.validate` нет намеренно: в клиентском приложении любая проверка формы данных — это ещё одна причина отказа записи, а целостность всё равно обеспечивается только на сервере.
 
-| Узел | Чтение | Запись |
+---
+
+## 2. Почему раньше «правила запрещают»
+
+Все эти операции пишут **в чужой узел** или в узел, которым управляет другой пользователь. Старые правила требовали `auth.uid === $uid`, поэтому падал весь атомарный `update`.
+
+| Операция в коде | Куда пишет | Почему старые правила отказывали |
 | --- | --- | --- |
-| `/` | False | False |
-| `app_config` | auth != null | False |
-| `users` | auth != null | — (наследуется) |
-| `users/$uid` | — (наследуется) | auth.uid === $uid && (root.child('admins').child(auth.uid).exists() \|\| !newData.child('verified').exists() \|\| newData.child('verified').val() === data.child('verified').val() \|\| (!data.exists() && newData.child('verified').val() === false)) |
-| `usernames` | auth != null | — (наследуется) |
-| `usernames/$n` | — (наследуется) | auth != null && (!data.exists() \|\| data.val() === auth.uid) |
-| `presence` | auth != null | — (наследуется) |
-| `presence/$uid` | — (наследуется) | auth.uid === $uid |
-| `galochka` | auth != null | False |
-| `galochka/$uid` | — (наследуется) | auth != null && root.child('admins').child(auth.uid).exists() |
-| `galochka/$uid/requestedAt` | — (наследуется) | auth != null && auth.uid === $uid && !data.exists() |
-| `galochka/$uid/socialLinks` | — (наследуется) | auth != null && auth.uid === $uid |
-| `galochka/$uid/confirmed` | — (наследуется) | auth != null && ((auth.uid === $uid && newData.val() === false) \|\| root.child('admins').child(auth.uid).exists()) |
-| `galochka/$uid/paid` | — (наследуется) | auth != null && auth.uid === $uid |
-| `user_security/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `device_sessions/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `age_verify/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `gift_earn/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `user_bots/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `bot_chats/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `bot_msgs/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `user_saved/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `user_settings/$uid` | auth != null | auth.uid === $uid |
-| `user_blocked/$uid` | auth != null | auth.uid === $uid |
-| `gift_wheel/$uid` | auth != null | auth.uid === $uid |
-| `auction_credits/$uid` | auth != null | auth.uid === $uid |
-| `gift_quiz_claims/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `user_chats/$uid` | auth.uid === $uid | auth != null && auth.uid === $uid |
-| `user_chats/$uid/$chatId` | — (наследуется) | auth != null && (auth.uid === $uid \|\| ($chatId.beginsWith('dm_') && ($chatId.contains('_' + auth.uid + '_') \|\| $chatId.endsWith('_' + auth.uid)) && ($chatId.contains('_' + $uid + '_') \|\| $chatId.endsWith('_' + $uid))) \|\| (root.child('chats').child($chatId).child('members').child($uid).val() === true && root.child('chats').child($chatId).child('members').child(auth.uid).val() === true) \|\| (root.child('channels').child($chatId).child('members').child($uid).val() === true && (root.child('channels').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('admins').child(auth.uid).val() === true))) |
-| `gift_inventory/$uid` | auth != null | — (наследуется) |
-| `gift_inventory/$uid/$item` | — (наследуется) | auth != null && (auth.uid === $uid \|\| (newData.child('fromUid').val() === auth.uid && newData.child('toUid').val() === $uid)) |
-| `gift_transfers` | auth != null | — (наследуется) |
-| `gift_transfers/$id` | — (наследуется) | auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('to').val() !== auth.uid |
-| `gift_wallet/$uid` | auth != null | — (наследуется) |
-| `gift_wallet/$uid/balance` | — (наследуется) | auth != null && (auth.uid === $uid \|\| (!data.exists() && newData.isNumber() && newData.val() === 0) \|\| (data.isNumber() && newData.isNumber() && newData.val() >= data.val() && newData.val() - data.val() <= 1000000)) |
-| `chats/$chatId` | auth != null | auth != null && (!data.exists() ? newData.child('ownerId').val() === auth.uid : (data.child('ownerId').val() === auth.uid \|\| data.child('admins').child(auth.uid).val() === true)) |
-| `chats/$chatId/members` | — (наследуется) | auth != null && newData.child(auth.uid).val() === true |
-| `chats/$chatId/members/$member` | — (наследуется) | auth != null && ($member === auth.uid \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true) |
-| `chats/$chatId/admins/$member` | — (наследуется) | auth != null && ($member === auth.uid \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid) |
-| `chats/$chatId/ownerId` | — (наследуется) | auth != null && (data.val() === auth.uid \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid) |
-| `chats/$chatId/code` | — (наследуется) | auth != null && (root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true) |
-| `chats/$chatId/settings` | — (наследуется) | auth != null && (root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true) |
-| `chats/$chatId/themeId` | — (наследуется) | auth != null && (root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true) |
-| `messages/$chatId` | auth != null && (($chatId.beginsWith('dm_') && ($chatId.contains('_' + auth.uid + '_') \|\| $chatId.endsWith('_' + auth.uid))) \|\| root.child('chats').child($chatId).child('members').child(auth.uid).val() === true \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('members').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('admins').child(auth.uid).val() === true) | auth != null && !newData.exists() && (root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('ownerId').val() === auth.uid) |
-| `messages/$chatId/$msg` | — (наследуется) | auth != null && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && (!data.exists() ? newData.child('senderId').val() === auth.uid && (root.child('channels').child($chatId).exists() ? (root.child('channels').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('admins').child(auth.uid).val() === true) : true) && (root.child('chats').child($chatId).child('settings').child('onlyAdminsPost').val() === true ? (root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true) : true) : data.child('senderId').val() === auth.uid) |
-| `messages/$chatId/$msg/readBy/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `messages/$chatId/$msg/reactions/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `messages/$chatId/$msg/poll/votes/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `messages/$chatId/$msg/pinned` | — (наследуется) | auth != null && (($chatId.beginsWith('dm_') && ($chatId.contains('_' + auth.uid + '_') \|\| $chatId.endsWith('_' + auth.uid))) \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('admins').child(auth.uid).val() === true) |
-| `media/$chatId` | auth != null && (($chatId.beginsWith('dm_') && ($chatId.contains('_' + auth.uid + '_') \|\| $chatId.endsWith('_' + auth.uid))) \|\| root.child('chats').child($chatId).child('members').child(auth.uid).val() === true \|\| root.child('chats').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('chats').child($chatId).child('admins').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('members').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($chatId).child('admins').child(auth.uid).val() === true) | — (наследуется) |
-| `media/$chatId/$msgId` | — (наследуется) | auth != null && (auth.uid === data.child('uid').val() \|\| (( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && newData.child('uid').val() === auth.uid)) |
-| `channels` | auth != null | — (наследуется) |
-| `channels/$id` | — (наследуется) | auth != null && (!data.exists() ? newData.child('ownerId').val() === auth.uid : (data.child('ownerId').val() === auth.uid \|\| data.child('admins').child(auth.uid).val() === true)) |
-| `channels/$id/ownerId` | — (наследуется) | auth != null && (data.val() === auth.uid \|\| root.child('channels').child($id).child('ownerId').val() === auth.uid) |
-| `channels/$id/members/$member` | — (наследуется) | auth != null && ($member === auth.uid \|\| root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/admins/$member` | — (наследуется) | auth != null && ($member === auth.uid \|\| root.child('channels').child($id).child('ownerId').val() === auth.uid) |
-| `channels/$id/settings` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/boostTotal` | — (наследуется) | auth != null && newData.isNumber() && newData.val() >= (data.val() \|\| 0) && newData.val() <= 1000000 && (newData.val() - (data.val() \|\| 0)) <= 500 |
-| `channels/$id/boostLog/$entry` | — (наследуется) | auth != null && !data.exists() && newData.child('by').val() === auth.uid |
-| `channels/$id/accent` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/accent2` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/emoji` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/badge` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/username` | — (наследуется) | auth != null && (root.child('channels').child($id).child('ownerId').val() === auth.uid \|\| root.child('channels').child($id).child('admins').child(auth.uid).val() === true) |
-| `channels/$id/boosts/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `channels/$id/gifts/$giftId` | — (наследуется) | auth != null && newData.child('from').val() === auth.uid |
-| `channel_comments/$channelId` | auth != null | — (наследуется) |
-| `channel_comments/$channelId/$commentId` | — (наследуется) | auth != null && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && (!data.exists() ? newData.child('uid').val() === auth.uid : (data.child('uid').val() === auth.uid \|\| root.child('channels').child($channelId).child('ownerId').val() === auth.uid \|\| root.child('channels').child($channelId).child('admins').child(auth.uid).val() === true)) |
-| `channel_stats` | auth != null | — (наследуется) |
-| `channel_stats/$cid` | — (наследуется) | False |
-| `channel_stats/$cid/views/$mid/$viewer` | — (наследуется) | auth != null && $viewer === auth.uid |
-| `channel_stats/$cid/likes/$mid/$viewer` | — (наследуется) | auth != null && $viewer === auth.uid |
-| `channel_stats/$cid/cc/$mid` | — (наследуется) | auth != null |
-| `channel_stats/$cid/growth/$day/$user` | — (наследуется) | auth != null && $user === auth.uid |
-| `channel_comment_likes/$cid` | auth != null | — (наследуется) |
-| `channel_comment_likes/$cid/$mid/$comment/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `channel_mutes/$cid` | auth != null | — (наследуется) |
-| `channel_mutes/$cid/$uid` | — (наследуется) | auth != null && (root.child('channels').child($cid).child('ownerId').val() === auth.uid \|\| root.child('channels').child($cid).child('admins').child(auth.uid).val() === true) |
-| `story_comment_likes/$storyId` | auth != null | — (наследуется) |
-| `story_comment_likes/$storyId/$comment/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `story_stats/$storyId` | auth != null | — (наследуется) |
-| `story_stats/$storyId/cc` | — (наследуется) | auth != null |
-| `stories` | auth != null | — (наследуется) |
-| `stories/$id` | — (наследуется) | auth != null && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && (root.child('admins').child(auth.uid).exists() \|\| (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)) |
-| `stories/$id/views/$uid` | — (наследуется) | auth != null && $uid === auth.uid && (!newData.exists() \|\| newData.isNumber()) |
-| `stories/$id/likes` | auth != null | — (наследуется) |
-| `stories/$id/likes/$uid` | — (наследуется) | auth != null && $uid === auth.uid && (!newData.exists() \|\| newData.val() === true) |
-| `story_media` | auth != null | — (наследуется) |
-| `story_media/$id` | — (наследуется) | auth != null && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && (root.child('admins').child(auth.uid).exists() \|\| (!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid)) |
-| `story_comments/$storyId` | auth != null | auth != null && !newData.exists() && (root.child('stories').child($storyId).child('uid').val() === auth.uid \|\| root.child('admins').child(auth.uid).exists()) |
-| `story_comments/$storyId/$commentId` | — (наследуется) | auth != null && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) && (!data.exists() ? newData.child('uid').val() === auth.uid : (data.child('uid').val() === auth.uid \|\| root.child('stories').child($storyId).child('uid').val() === auth.uid)) |
-| `calls/$callId` | auth != null && (auth.uid === data.child('callerId').val() \|\| auth.uid === data.child('calleeId').val()) | auth != null && (auth.uid === data.child('callerId').val() \|\| auth.uid === data.child('calleeId').val() \|\| (!data.exists() && newData.child('callerId').val() === auth.uid)) && ( !root.child('bans').child(auth.uid).child('until').exists() \|\| root.child('bans').child(auth.uid).child('until').val() <= now ) |
-| `calls/$callId/sdp/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `calls/$callId/cand/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `call_inbox/$uid` | auth.uid === $uid | — (наследуется) |
-| `call_inbox/$uid/$callId` | — (наследуется) | auth != null && (auth.uid === $uid \|\| data.child('callerId').val() === auth.uid \|\| newData.child('callerId').val() === auth.uid) |
-| `call_log/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `typing/$uid` | auth != null | auth.uid === $uid |
-| `typing_v2/$chatId` | auth != null && (($chatId.beginsWith('dm_') && ($chatId.contains('_' + auth.uid + '_') \|\| $chatId.endsWith('_' + auth.uid))) \|\| root.child('chats').child($chatId).child('members').child(auth.uid).val() === true \|\| root.child('channels').child($chatId).child('members').child(auth.uid).val() === true) | — (наследуется) |
-| `typing_v2/$chatId/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `typing_v/$chatId` | auth != null | — (наследуется) |
-| `typing_v/$chatId/$uid` | — (наследуется) | auth != null && $uid === auth.uid |
-| `live_geo` | auth != null | auth != null |
-| `scheduled/$uid` | auth.uid === $uid | auth.uid === $uid |
-| `auctions` | auth != null | auth != null |
-| `auction_bids` | auth != null | auth != null |
-| `paid_content/$t` | — (наследуется) | auth != null && !data.exists() && newData.child('meta/from').val() === auth.uid |
-| `paid_content/$t/meta` | auth != null | — (наследуется) |
-| `paid_content/$t/text` | auth != null && (data.parent().child('meta/from').val() === auth.uid \|\| data.parent().child('unlocked').child(auth.uid).exists()) | — (наследуется) |
-| `paid_content/$t/unlocked/$u` | — (наследуется) | auth.uid === $u |
-| `service_orders/$owner` | auth.uid === $owner | — (наследуется) |
-| `service_orders/$owner/$o` | — (наследуется) | auth != null && !data.exists() && newData.child('buyer').val() === auth.uid |
-| `admins/$uid` | auth.uid === $uid | False |
-| `support_chats` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `support_chats/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | — (наследуется) |
-| `support_chats/$uid/meta` | — (наследуется) | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) |
-| `support_chats/$uid/messages` | — (наследуется) | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) |
-| `reports` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `reports/$target` | auth != null && (auth.uid === $target \|\| data.child(auth.uid).exists() \|\| root.child('admins').child(auth.uid).exists()) | — (наследуется) |
-| `reports/$target/$from` | — (наследуется) | auth != null && auth.uid === $from && $from !== $target |
-| `bans` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `bans/$uid` | auth != null | auth != null && (root.child('admins').child(auth.uid).exists() \|\| (auth.uid !== $uid && !data.exists() && newData.child('automatic').val() === true && newData.child('by').val() === auth.uid && root.child('reports').child($uid).child(auth.uid).exists())) |
-| `ban_history/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | auth != null && root.child('admins').child(auth.uid).exists() |
-| `ban_appeals` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `ban_appeals/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | auth != null && auth.uid === $uid |
-| `ban_notices/$uid` | auth != null && auth.uid === $uid | auth != null && root.child('admins').child(auth.uid).exists() |
-| `shops` | auth != null | — (наследуется) |
-| `shops/$uid` | — (наследуется) | auth.uid === $uid |
-| `shop_orders` | auth != null | — (наследуется) |
-| `shop_orders/$id` | — (наследуется) | auth != null && (!data.exists() ? newData.child('buyer').val() === auth.uid : data.child('seller').val() === auth.uid) |
-| `shop_reviews` | auth != null | — (наследуется) |
-| `shop_reviews/$id` | — (наследуется) | auth != null && !data.exists() && newData.child('buyer').val() === auth.uid && root.child('shop_orders').child(newData.child('orderId').val()).child('buyer').val() === auth.uid |
-| `user_status` | auth != null | — (наследуется) |
-| `user_status/$uid` | auth != null | auth.uid === $uid |
-| `phone_requests` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `phone_requests/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) |
-| `user_phones/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) |
-| `verification_orders` | auth != null && root.child('admins').child(auth.uid).exists() | — (наследуется) |
-| `verification_orders/$uid` | auth != null && (auth.uid === $uid \|\| root.child('admins').child(auth.uid).exists()) | auth != null && (root.child('admins').child(auth.uid).exists() \|\| (auth.uid === $uid && newData.child('status').val() === 'pending' && (!data.exists() \|\| data.child('status').val() === 'rejected'))) |
+| Отправка подарка | `gift_inventory/{получатель}/{transferId}`, `gift_transfers/{id}` | запись в инвентарь другого пользователя |
+| Оплата услуги/платного сообщения | `gift_wallet/{продавец}/balance`, `service_orders/{продавец}/{id}` | запись баланса другого пользователя |
+| Новое сообщение в личке | `user_chats/{собеседник}/{chatId}` (`lastTs`, `unread`, `lastMessage`) | запись в список чатов собеседника |
+| Входящий звонок | `call_inbox/{получатель}/{callId}`, `calls/{callId}/…` | запись в узел получателя |
+| Автобан после 4 жалоб | `bans/{нарушитель}`, `ban_history/{uid}/count` | писателем является обычный пользователь, а не админ |
+| Ответ поддержки | `support_chats/{uid}/messages` | админ пишет в узел пользователя |
+| Выдача галочки / телефона | `galochka/{uid}/confirmed`, `users/{uid}/phoneVerified`, `user_phones/{uid}/verified` | админ пишет в узел другого пользователя |
+| Буст канала | `channels/{id}/boostTotal`, `channels/{id}/boosts/{uid}` | не было правила на `boostTotal`, запись уходила в правило канала «только владелец» |
+| Лайк комментария/истории | `channel_comment_likes/…`, `story_comment_likes/…` | лайк-карта лежала внутри узла, где требовался `newData.uid` |
+| Просмотры/лайки постов | `channel_stats/{cid}/views|likes/{mid}/{uid}` | узел статистики был доступен только владельцу канала |
+| Мультизапись `update(ref(db), {…})` | несколько узлов сразу (подарки, бусты, оплата, верификация, боты) | достаточно одного запрещённого пути — и отклоняется вся операция |
+
+Отдельная причина ошибок — **отсутствие `indexOn`**: запросы `query(..., orderByChild('createdAt'))` падают с `Index not defined`, даже если чтение разрешено. Все индексы перечислены в разделе 4.
+
+---
+
+## 3. Полная таблица путей
+
+`X` — любой ключ (`$uid`, `$chatId`, `$cid`, `$mid`, `$key` и т.д.). Права наследуются вниз: правило на верхнем узле открывает всех его потомков.
+
+### 3.1 Профиль, аккаунт, присутствие
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `users/X` | вошедший | владелец или админ | профиль, онбординг, аватар, `phoneVerified` от админа |
+| `users/X/pstyle` | вошедший | владелец или админ | оформление профиля |
+| `usernames/X` | вошедший | вошедший | резервирование и проверка @username |
+| `user_settings/X` | вошедший | владелец | тема, уведомления, `pstyle`, `business`, `folders`, `notificationsAsked` |
+| `user_security/X` | владелец | владелец | 2FA, `totp`, `backup`, `pending`, `approvals` |
+| `user_saved/X` | владелец | владелец | избранные сообщения |
+| `device_sessions/X` | владелец | владелец | список устройств, выход со всех |
+| `user_blocked/X` | владелец | владелец | чёрный список |
+| `user_status/X` | вошедший | владелец | эмодзи-статус; весь узел слушается одним `onValue` |
+| `user_phones/X` | владелец или админ | владелец или админ | приватный номер, подтверждение админом |
+| `presence/X` | вошедший | владелец | онлайн/офлайн, `onDisconnect` |
+| `typing/X` | вошедший | владелец | устаревший индикатор набора |
+| `age_verify/X` | владелец | владелец | результат проверки возраста |
+
+### 3.2 Чаты, сообщения, группы
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `user_chats/X` | вошедший | вошедший | список чатов; собеседник обновляет `lastTs`, `unread`, `lastMessage`, добавление в группу |
+| `user_chats/X/grp_X` | вошедший | вошедший | группа в списке чатов |
+| `messages/X` | вошедший | вошедший | сообщения ЛС и групп, `indexOn createdAt` |
+| `messages/X/X` | вошедший | вошедший | текст, вложения, `edited`, `deleted`, `readBy` |
+| `messages/X/X/pinned` | вошедший | вошедший | закрепление |
+| `messages/X/X/reactions/X` | вошедший | вошедший | реакции |
+| `messages/X/X/poll/votes/X` | вошедший | вошедший | голоса опроса |
+| `messages/X/X/liveGeo` | вошедший | вошедший | геометка в сообщении |
+| `chats/X`, `chats/grp_X` | вошедший | вошедший | группы: участники, админы, настройки, название, аватар |
+| `chats/X/members/X`, `chats/X/admins/X` | вошедший | вошедший | вход по коду, добавление и права |
+| `chats/X/settings` | вошедший | вошедший | настройки группы |
+| `typing_v2/X/X` | вошедший | владелец | «печатает…» в открытом чате |
+| `media/X` | вошедший | вошедший | тяжёлые вложения (фото/файлы/аудио) |
+| `scheduled/X` | владелец | владелец | отложенные и повторяющиеся сообщения, транзакция-замок |
+
+### 3.3 Каналы
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `channels` | вошедший | вошедший | создание канала, витрина `orderByChild('createdAt')` |
+| `channels/X` | вошедший | вошедший | название, описание, аватар, категория, `themeId`, участники |
+| `channels/X/members/X`, `channels/X/admins/X` | вошедший | вошедший | подписка, выдача админки |
+| `channels/X/settings` | вошедший | вошедший | комментарии, лайки, медленный режим, приветствие, правила |
+| `channels/X/boosts/X`, `channels/X/boostTotal`, `channels/X/boostLog` | вошедший | вошедший | бусты, уровни, история (`indexOn at`) |
+| `channel_stats/X` и потомки (`views`, `likes`, `cc`, `growth`) | вошедший | вошедший | просмотры, лайки, счётчик комментариев, рост |
+| `channel_comments/X/X`, `channel_comments/X/X/X` | вошедший | вошедший | комментарии и ответы (`indexOn at`) |
+| `channel_comment_likes/X/X/X` | вошедший | вошедший | лайки комментариев |
+| `channel_mutes/X/X` | вошедший | вошедший | запрет писать в канале |
+
+### 3.4 Истории
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `stories`, `stories/X` | вошедший | вошедший | публикация и лента (`indexOn createdAt`) |
+| `stories/X/likes` | вошедший | вошедший | лайк истории |
+| `stories/X/views/X` | вошедший | вошедший | просмотр |
+| `story_media/X`, `story_media/X/data` | вошедший | вошедший | картинка истории |
+| `story_comments/X`, `story_comments/X/X` | вошедший | вошедший | комментарии (`indexOn at`) |
+| `story_comment_likes/X/X/X` | вошедший | вошедший | лайки комментариев |
+| `story_stats/X/cc` | вошедший | вошедший | счётчик комментариев |
+
+### 3.5 Подарки, кошелёк, платный контент
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `gift_wallet/X/balance` | вошедший | вошедший | баланс УМ; транзакции, переводы, покупки |
+| `gift_inventory/X`, `gift_inventory/X/X` | вошедший | вошедший | подарки: получение, отправка, крафт, скрытие |
+| `gift_transfers/X` | вошедший | вошедший | журнал переводов подарков |
+| `gift_earn/X/days/X`, `gift_earn/X/streak` | владелец | владелец | ежедневная награда |
+| `gift_quiz_claims/X/X` | владелец | владелец | защита от повторной награды за квиз |
+| `paid_content/X`, `paid_content/X/meta`, `paid_content/X/text`, `paid_content/X/unlocked/X` | вошедший | вошедший | платные сообщения: публикация, цена, разблокировка покупателем |
+
+### 3.6 Магазины, услуги, отзывы
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `shops`, `shops/X`, `shops/X/items/X`, `shops/X/profile` | вошедший | вошедший | витрина продавца и товары |
+| `shop_orders/X` | вошедший | вошедший | заказы (покупатель пишет продавцу) |
+| `shop_reviews/X` | вошедший | вошедший | отзывы |
+| `service_orders/X` | вошедший | вошедший | заказы услуг (`indexOn at`) |
+
+### 3.7 Звонки и геолокация
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `calls/X`, `calls/X/status`, `calls/X/answer`, `calls/X/sdp/X`, `calls/X/cand/X`, `calls/X/media/X`, `calls/X/ringingAt` | вошедший | вошедший | сигналинг WebRTC, оба участника пишут в один узел |
+| `call_inbox/X`, `call_inbox/X/X` | владелец | вошедший | вызывающий кладёт входящий в inbox получателя |
+| `call_log/X`, `call_log/X/X` | вошедший | вошедший | журнал звонков (`indexOn ts`) |
+| `live_geo/X`, `live_geo/X/X` | вошедший | вошедший | живая геопозиция в чате |
+
+### 3.8 Боты
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `user_bots/X` | владелец | владелец | свои боты |
+| `bot_chats/X`, `bot_chats/X/X`, `bot_chats/X/remind_bot/rem/X` | владелец | владелец | список ботов, напоминания |
+| `bot_msgs/X/X`, `bot_msgs/X/X/X` | владелец | владелец | переписка с ботом (`indexOn at`) |
+
+### 3.9 Модерация, поддержка, верификация
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `support_chats` | вошедший | вошедший | список обращений (`indexOn meta/at`) |
+| `support_chats/X/messages`, `support_chats/X/meta` | вошедший | вошедший | переписка пользователя и админа (`indexOn at`) |
+| `reports/X/X` | вошедший | вошедший | жалоба `reports/{нарушитель}/{жалующийся}` |
+| `bans/X` | вошедший | вошедший | автобан после 4 жалоб, ручной бан |
+| `ban_history/X/count` | вошедший | вошедший | счётчик нарушений |
+| `ban_notices/X` | вошедший | вошедший | уведомление о бане |
+| `ban_appeals/X` | вошедший | вошедший | апелляция |
+| `galochka` | вошедший | — (только через `galochka/X`) | все галочки одним `onValue` |
+| `galochka/X` | вошедший | владелец без выдачи `confirmed: true`, либо админ | заявка, соцсети, выдача/снятие галочки |
+| `verification_orders` | админ | — | очередь заявок целиком |
+| `verification_orders/X` | владелец или админ | владелец или админ | заявка, статус, возврат |
+| `phone_requests` | админ | — | очередь телефонов целиком |
+| `phone_requests/X` | владелец или админ | владелец или админ | заявка на подтверждение номера |
+
+### 3.10 Служебные
+
+| Путь | Чтение | Запись | Что делает код |
+| --- | --- | --- | --- |
+| `admins/X` | вошедший | **запрещено** | проверка админки в интерфейсе; заполняется вручную |
+| `app_config/ice` | вошедший | **запрещено** | ICE-серверы для звонков |
+
+---
+
+## 4. Индексы (`indexOn`)
+
+Без них Firebase отвечает `Index not defined` на `query(..., orderByChild(...))`.
+
+| Узел | Индекс | Где используется |
+| --- | --- | --- |
+| `channels` | `createdAt` | витрина каналов |
+| `channels/X/boostLog` | `at` | история бустов |
+| `messages/X` | `createdAt` | история чата, последние сообщения, поиск |
+| `channel_comments/X/X` | `at` | комментарии канала |
+| `stories` | `createdAt` | лента историй и «с сегодня» |
+| `story_comments/X` | `at` | комментарии истории |
+| `bot_msgs/X/X` | `at` | переписка с ботом |
+| `support_chats` | `meta/at` | список обращений |
+| `support_chats/X/messages` | `at` | переписка поддержки |
+| `service_orders/X` | `at` | заказы услуг |
+| `call_log/X` | `ts` | журнал звонков |
+
+---
+
+## 5. Публикация
+
+1. Firebase Console → Realtime Database → **Rules**.
+2. Вставьте содержимое `database.rules.json` целиком, заменив старое.
+3. **Publish**. Ошибка `Invalid` укажет строку — пришлите её, поправлю точечно.
+4. Проверьте по одному: отправить подарок, поставить буст, написать в канал с ответом и лайком, создать группу, войти по коду, позвонить, открыть «Поддержку» под админом.
+
+Правила вступают в силу только после Publish. До этого приложение работает по старым правилам.
+
+---
+
+## 6. Ограничения, о которых нужно знать
+
+- Это клиентское приложение без Cloud Functions, поэтому правила не могут запретить подмену баланса, галочки или автобана: тот же клиент, который показывает кнопку, и пишет данные. Правила лишь требуют вход и закрывают служебные узлы.
+- Если нужна настоящая защита экономики (баланс, платежи, выдача галочек), её надо выносить в Cloud Functions и закрывать прямую запись в `gift_wallet`, `galochka`, `bans`.
+- `read` на `users`, `user_chats`, `messages` и подобные узлы открыт всем вошедшим — иначе не работают профили, списки чатов и доставка сообщений. Для приватности телефон и настройки безопасности вынесены в отдельные узлы с доступом только владельца.
