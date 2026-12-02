@@ -1,9 +1,9 @@
 # Firebase Realtime Database Rules — MetroChat
 
-Файл `database.rules.json` — актуальные правила для Realtime Database. Они собраны заново по коду приложения (аудит всех 547 вызовов `ref(db, …)` в `index.html`), а не доработкой прежних правил.
+Файл `database.rules.json` — актуальные правила для Realtime Database. Они собраны заново по коду приложения (аудит всех 557 вызовов `ref(db, …)` в `index.html`), а не доработкой прежних правил.
 
 - Полная таблица всех узлов, прав и индексов: [FIREBASE_RULES_FULL_RU.md](FIREBASE_RULES_FULL_RU.md).
-- Проверка покрытия: `node artifacts/check-rules.mjs` (209 операций, 124 пути: 0 отказов, 0 отсутствующих индексов).
+- Проверка покрытия: `node artifacts/check-rules.mjs` (210 операций, 125 путей: 0 отказов, 0 отсутствующих индексов).
 
 ## Как опубликовать
 
