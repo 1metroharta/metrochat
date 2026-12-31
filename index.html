@@ -2695,7 +2695,7 @@ try{localStorage.removeItem('mc_splash_bg_once');}catch(_){}
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createStoryModal')">Отмена</button><button class="btn btn-primary" id="publishStoryBtn" onclick="publishStory()">Опубликовать</button></div></div></div>
 <div class="modal-overlay hidden" id="viewStoryModal"><div class="modal story-view-modal"><div id="storyViewContent"></div></div></div>
 <div class="modal-overlay hidden" id="storyCommentsModal"><div class="modal"><h3>Комментарии</h3><div id="storyCommentsList" class="story-comments-list"></div><div class="story-comment-compose"><input id="storyCommentInput" class="onb-input" maxlength="300" placeholder="Написать комментарий…"><button class="btn btn-primary" onclick="sendStoryComment()">Отправить</button></div><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('storyCommentsModal')">Закрыть</button></div></div></div>
-<div class="modal-overlay hidden" id="createChannelModal"><div class="modal"><h3>Создать канал</h3><p class="modal-desc">В канале публикуют владелец и администраторы. Фото можно добавить сразу или позже.</p><label class="mc-channel-photo-pick" for="newChannelAvatarInput"><span id="newChannelAvatarPreview">📢</span><b>Фото канала (необязательно)</b><small>Если фото не поставить, на аватарке будет громкоговоритель</small></label><input type="file" id="newChannelAvatarInput" accept="image/*" hidden><input type="text" class="onb-input" id="newChannelName" placeholder="Название канала" maxlength="60"><textarea class="onb-input" id="newChannelDescription" placeholder="Описание (необязательно)" maxlength="300" rows="3" style="resize:vertical;"></textarea><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createChannelModal')">Отмена</button><button class="btn btn-primary" id="createChannelSubmit" onclick="createChannel()">Создать</button></div></div></div>
+<div class="modal-overlay hidden" id="createChannelModal"><div class="modal"><h3>Создать канал</h3><p class="modal-desc">В канале публикуют владелец и администраторы. Фото можно добавить сразу или позже.</p><label class="mc-channel-photo-pick" for="newChannelAvatarInput" onclick="document.getElementById('newChannelAvatarInput')?.click();return false;"><span id="newChannelAvatarPreview">📢</span><b>Фото канала (необязательно)</b><small>Если фото не поставить, на аватарке будет громкоговоритель</small></label><input type="file" id="newChannelAvatarInput" accept="image/*" hidden><input type="text" class="onb-input" id="newChannelName" placeholder="Название канала" maxlength="60"><textarea class="onb-input" id="newChannelDescription" placeholder="Описание (необязательно)" maxlength="300" rows="3" style="resize:vertical;"></textarea><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createChannelModal')">Отмена</button><button class="btn btn-primary" id="createChannelSubmit" onclick="createChannel()">Создать</button></div></div></div>
 <div class="modal-overlay hidden" id="createGroupModal"><div class="modal"><h3>Создать группу</h3><p class="modal-desc">Введите название.</p><input type="text" class="onb-input" id="newGroupName" placeholder="Название" maxlength="50" style="margin-bottom: 0;"><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createGroupModal')">Отмена</button><button class="btn btn-primary" onclick="createGroup()">Создать</button></div></div></div>
 <div class="modal-overlay hidden" id="joinGroupModal"><div class="modal"><h3>Войти по коду</h3><p class="modal-desc">Введите 8-значный код.</p><input type="text" class="onb-input code-input" id="joinCode" placeholder="00000000" maxlength="8" inputmode="numeric" style="margin-bottom: 0;"><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('joinGroupModal')">Отмена</button><button class="btn btn-primary" onclick="joinByCode()">Войти</button></div></div></div>
 <div class="modal-overlay hidden" id="groupCreatedModal"><div class="modal"><h3>Группа создана 🎉</h3><p class="modal-desc">Код:</p><div class="code-box"><div class="code" id="createdGroupCode">00000000</div><button class="btn btn-secondary" onclick="copyCreatedCode()">📋 Скопировать</button></div><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('groupCreatedModal'); openChat(window.createdGroupId, 'group')">В чат</button></div></div></div>
@@ -4854,6 +4854,15 @@ function showMsgCtx(e, msgId) {
   if (canForward) items.push({ icon: '↪️', text: 'Переслать', fn: () => forwardMsg(msgId) });
   if (canPin) items.push({ icon: '📌', text: m.pinned ? 'Открепить' : 'Закрепить', fn: () => togglePin(msgId) });
   items.push({ icon: '⭐', text: 'В избранное', fn: () => saveMsg(msgId) });
+  if (m && m.type === 'image' && m.imageData) items.push({ icon: '😀', text: 'На статус', fn: async () => {
+    const me = (typeof uid70 === 'function') ? uid70() : (state.user && state.user.uid);
+    if (!me) return toast('Войдите в аккаунт', '⚠');
+    try {
+      await set(ref(db, 'user_status/' + me), { emoji: 'mcce:' + m.imageData, at: now() });
+      state.status51 = state.status51 || {}; state.status51[me] = 'mcce:' + m.imageData;
+      toast('Статус обновлён', '😀');
+    } catch (e) { toast('Не удалось сохранить статус', '⚠'); }
+  } });
   items.push({ type: 'divider' });
   items.push({ icon: '🗑️', text: 'Удалить у себя', danger: true, fn: () => deleteMsg(msgId, false) });
   if (canDeleteForAll) items.push({ icon: '🗑️', text: 'Удалить у всех', danger: true, fn: () => deleteMsg(msgId, true) });
@@ -13583,9 +13592,6 @@ const MC9_OTHER = {
   ],
   tools: [
     { k: 'weather', i: '🌤️', t: 'Погода' },
-    { k: 'app:currency', i: '💱', t: 'Курсы' },
-    { k: 'app:todo', i: '✅', t: 'Задачи' },
-    { k: 'app:timer', i: '⏱️', t: 'Таймер' },
     { k: 'notes', i: '📝', t: 'Заметки' },
     { k: 'calculator', i: '🧮', t: 'Калькулятор' },
     { k: 'app:units', i: '📏', t: 'Конвертер' },
@@ -19668,7 +19674,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
     const tile = (x, n) => `<button type="button" class="mc9-tile" data-go="${esc51(x.k)}" style="animation:mc9In .3s cubic-bezier(.16,1,.3,1) both;animation-delay:${Math.min(n * 16, 240)}ms"><span>${x.i}</span><b>${esc51(x.n || x.t || '')}</b></button>`;
     wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="switchTab('chats')">←</button><div class="settings-title">Прочее</div></div>
       <div class="settings-wrap mcb51-other">
-        <div class="mcb51-hello">${esc51(hour51())}${name ? ', ' + esc51(name) : ''} ${emoji ? `<span style="font-size:.8em">${esc51(emoji)}</span>` : ''}</div>
+        <div class="mcb51-hello">${esc51(hour51())}${name ? ', ' + esc51(name) : ''} ${emoji ? (String(emoji).startsWith('mcce:') ? `<img src="${esc51(emoji.slice(5))}" alt="" style="width:1.1em;height:1.1em;vertical-align:-.2em;border-radius:4px">` : `<span style="font-size:.8em">${esc51(emoji)}</span>`) : ''}</div>
         <div class="mcb51-hello-sub">MetroChat ${esc51(V51)} · всё под рукой</div>
         <button type="button" class="mcb51-hero-ai" onclick="mcAIOpen()">
           <img src="${typeof MC_AI_LOGO !== 'undefined' ? MC_AI_LOGO : ''}" alt="Metro AI"><span class="grow"><b>Metro AI</b><small>Нейросеть-помощник: вопросы, переводы, управление чатами</small></span><span class="arrow">→</span>
@@ -21391,7 +21397,7 @@ html[data-theme="light"] .mc61-shop-name-sync { color: #14532d; }
 
     wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="switchTab('chats')">←</button><div class="settings-title">Прочее</div></div>
       <div class="settings-wrap mcb51-other">
-        <div class="mc61-other-hero"><h2>${E(hi)}${name ? ', ' + E(name) : ''} ${emoji ? `<span style="font-size:.78em">${E(emoji)}</span>` : ''}</h2><p>Сервисы MetroChat в одном месте</p></div>
+        <div class="mc61-other-hero"><h2>${E(hi)}${name ? ', ' + E(name) : ''} ${emoji ? (String(emoji).startsWith('mcce:') ? `<img src="${E(emoji.slice(5))}" alt="" style="width:1.1em;height:1.1em;vertical-align:-.2em;border-radius:4px">` : `<span style="font-size:.78em">${E(emoji)}</span>`) : ''}</h2><p>Сервисы MetroChat в одном месте</p></div>
         <button type="button" class="mcb51-hero-ai" onclick="mcAIOpen()">
           <img src="${typeof MC_AI_LOGO !== 'undefined' ? MC_AI_LOGO : ''}" alt="Metro AI"><span class="grow"><b>Metro AI</b><small>Нейросеть-помощник: вопросы, переводы, управление чатами</small></span><span class="arrow">→</span>
         </button>
@@ -22626,8 +22632,8 @@ html[data-glass="off"] .mobile-nav-inner { background: var(--surface) !important
 @keyframes mc70Float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 /* ---------- Снег ---------- */
-#mc70Snow { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; display: none; }
-body.mc70-snow #mc70Snow { display: block; }
+#mc70Snow { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; display: none; opacity: 0; transition: opacity .8s ease; }
+body.mc70-snow #mc70Snow { display: block; opacity: 1; }
 #mc70Snow i { position: absolute; top: -12px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 8px rgba(210,235,255,.8); animation: mc70SnowFall linear infinite; }
 @keyframes mc70SnowFall { from { transform: translate3d(0,-10vh,0) rotate(0deg); } to { transform: translate3d(var(--dx, 24px), 112vh, 0) rotate(420deg); } }
 @media (prefers-reduced-motion: reduce) { #mc70Snow { display: none !important; } }
@@ -22642,6 +22648,10 @@ body.mc70-snow #mc70Snow { display: block; }
 .mc70-ny-gift { position: relative; }
 .mc70-ny-gift::after { content: '❄'; position: absolute; top: 4px; right: 6px; font-size: 10px; opacity: .8; }
 
+/* ---------- Новогодняя тема: лёд и мишура ---------- */
+html[data-theme="newyear"] body, html[data-theme="newyear"] #app { background: linear-gradient(180deg,#04102a 0%,#071a3a 45%,#0a2348 100%) !important; }
+html[data-theme="newyear"] .chat-header, html[data-theme="newyear"] .mobile-nav-inner, html[data-theme="newyear"] .modal { border-color: rgba(147,197,253,.35) !important; box-shadow: 0 12px 40px rgba(56,189,248,.18) !important; }
+html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,189,248,.18) !important; border-color: rgba(147,197,253,.4) !important; }
 /* ---------- Подарки каналу ---------- */
 .mc70-chg-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 14px; }
 .mc70-chg-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
@@ -23365,7 +23375,7 @@ body.mc70-snow #mc70Snow { display: block; }
   };
   window.mc70EmojiSend = function () {
     const url = window.__mc70EmoCur; if (!url) return;
-    if (!state.chat || !state.user) return T70('Сначала откройте чат', '⚠');
+    if (!state.chat || !state.user) { try { switchTab('chats'); } catch (_) {} return T70('Сначала откройте чат', '⚠'); }
     try { mcCloseSheet('mc70EmojiSheet'); } catch (_) {}
     state.pendingAttachment = { type: 'image', imageData: url };
     try { sendMessage(); } catch (e) { T70('Не удалось отправить смайлик', '⚠'); }
@@ -23494,12 +23504,22 @@ body.mc70-snow #mc70Snow { display: block; }
       try {
         const wrap = $70('settingsPanel'); if (!wrap) return r;
         if (wrap.querySelector('#mc70EmojiEntry')) return r;
-        const anchor = wrap.querySelector('.mc10-bots') || wrap.querySelector('.mc9-grid') || wrap.querySelector('.settings-wrap');
-        if (!anchor) return r;
-        const b = document.createElement('button'); b.id = 'mc70EmojiEntry'; b.type = 'button'; b.className = 'mc10-bots mc10-glass';
-        b.innerHTML = '<span>😀</span><div><b>Создать Emoji</b><small>Свои смайлики и наборы: статус, реакции, отправка</small></div>';
-        b.addEventListener('click', () => mc70EmojiHub());
-        anchor.parentNode.insertBefore(b, anchor.nextSibling);
+        const grid = wrap.querySelector('.mc61-svc-grid') || wrap.querySelector('.mc9-grid');
+        if (grid && !grid.querySelector('#mc70EmojiEntry')) {
+          const b = document.createElement('button'); b.id = 'mc70EmojiEntry'; b.type = 'button';
+          if (grid.classList.contains('mc61-svc-grid')) { b.className = 'mc61-svc'; b.innerHTML = '<span class="ic">😀</span><span class="tx"><b>Создать Emoji</b><small>Свои смайлики и наборы</small></span>'; }
+          else { b.className = 'mc9-tile'; b.innerHTML = '<span>😀</span><b>Создать Emoji</b>'; }
+          b.addEventListener('click', () => mc70EmojiHub());
+          grid.appendChild(b);
+        }
+        const grid2 = wrap.querySelector('.mc61-svc-grid') || wrap.querySelector('.mc9-grid');
+        if (grid2 && !grid2.querySelector('#mc70FavEntry')) {
+          const b = document.createElement('button'); b.id = 'mc70FavEntry'; b.type = 'button';
+          if (grid2.classList.contains('mc61-svc-grid')) { b.className = 'mc61-svc'; b.innerHTML = '<span class="ic">⭐</span><span class="tx"><b>Избранное</b><small>Свои сообщения и GIF</small></span>'; }
+          else { b.className = 'mc9-tile'; b.innerHTML = '<span>⭐</span><b>Избранное</b>'; }
+          b.addEventListener('click', () => { try { switchTab('favorites'); } catch (_) {} });
+          grid2.appendChild(b);
+        }
       } catch (_) {}
       return r;
     }
@@ -23747,6 +23767,21 @@ body.mc70-snow #mc70Snow { display: block; }
     } catch (_) {}
   }
   window.mc70NavSync = mc70NavSync;
+  try {
+    const _mc70SwitchTab = (typeof switchTab === 'function') ? switchTab : window.switchTab;
+    if (typeof _mc70SwitchTab === 'function') {
+      switchTab = function (tab, ...a) { const r = _mc70SwitchTab.apply(this, arguments); try { setTimeout(mc70NavSync, 0); } catch (_) {} return r; };
+      window.switchTab = switchTab;
+    }
+  } catch (_) {}
+  try {
+    document.addEventListener('pointerdown', (e) => {
+      const menu = document.getElementById('ctxMenu');
+      if (menu && !menu.contains(e.target)) { try { menu.remove(); } catch (_) {} }
+      const rp = document.getElementById('reactionPicker');
+      if (rp && !rp.contains(e.target)) { try { rp.remove(); } catch (_) {} }
+    }, true);
+  } catch (_) {}
   window.mc70NavInit = mc70NavInit;
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mc70NavInit); else mc70NavInit(); } catch (_) {}
 
