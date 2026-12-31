@@ -1,0 +1,342 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "app_config": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "admins": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "usernames": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "user_settings": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_security": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_saved": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_blocked": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_status": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_phones": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "device_sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "typing": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "typing_v2": {
+      ".read": "auth != null",
+      "$chatId": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "user_chats": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "messages": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$chatId": {
+        ".indexOn": [
+          "createdAt"
+        ]
+      }
+    },
+    "chats": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "channels": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$cid": {
+        "boostLog": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "channel_stats": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "channel_comments": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$cid": {
+        "$mid": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "channel_comment_likes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "channel_mutes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "stories": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": [
+        "createdAt"
+      ]
+    },
+    "story_media": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "story_comments": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$storyId": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "story_comment_likes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "story_stats": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "media": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gift_wallet": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gift_inventory": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gift_transfers": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "gift_earn": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "gift_quiz_claims": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "paid_content": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "service_orders": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$sellerUid": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "shops": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "shop_orders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "shop_reviews": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "calls": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "call_inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "call_log": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".indexOn": [
+          "ts"
+        ]
+      }
+    },
+    "live_geo": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "scheduled": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "user_bots": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "bot_chats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "bot_msgs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$botId": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "support_chats": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": [
+        "meta/at"
+      ],
+      "$uid": {
+        "messages": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "bans": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "ban_history": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "ban_notices": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "ban_appeals": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "galochka": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && ((auth.uid === $uid && (!newData.child('confirmed').exists() || newData.child('confirmed').val() !== true)) || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "verification_orders": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "phone_requests": {
+      ".read": "root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "age_verify": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "fcm_tokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$token": {
+          ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('ua').exists() || newData.child('ua').isString()) && (!newData.child('platform').exists() || newData.child('platform').isString())"
+        }
+      }
+    }
+  }
+}

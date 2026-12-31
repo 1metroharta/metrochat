@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MetroChat">
-<title>MetroChat b6.0.0</title>
+<title>MetroChat b6.2.0</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -4922,13 +4922,16 @@ async function startEditMsg(msgId) {
   update(ref(db, 'messages/' + state.chat.id + '/' + msgId), { text: t.trim(), edited: true }).catch(()=>{});
 }
 function deleteMsg(msgId, forAll) {
-  showConfirm(forAll ? 'Удалить у всех?' : 'Удалить у себя?', forAll ? 'Сообщение исчезнет у всех' : 'Сообщение исчезнет только у вас', async () => {
+  showConfirm(forAll ? 'Удалить у всех?' : 'Удалить у себя?', forAll ? 'Сообщение исчезнет у всех' : 'Сообщение исчезнет только у вас — собеседник его не потеряет', async () => {
     try {
       if (forAll) {
         await remove(ref(db, 'messages/' + state.chat.id + '/' + msgId));
         setTimeout(() => refreshChatPreview(state.chat.id), 300);
       } else {
-        await update(ref(db, 'messages/' + state.chat.id + '/' + msgId), { deleted: true });
+        /* b6.2.0: «у себя» — только локально. Раньше deleted:true писалось в общую базу,
+           и сообщение исчезало у всех участников чата. */
+        mc62HideMsg(state.user && state.user.uid, msgId);
+        try { renderMessages(); } catch (_) {}
       }
       toast('Удалено', '🗑️');
     } catch(e) { toast('Ошибка', '⚠'); }
@@ -9039,7 +9042,7 @@ async function mcOpenTableViewer(msgId) {
 // Round 3 · Поддержка на входе, обои тем, музыка в историях,
 // «Что нового» от MetroChat
 // =====================================================================
-const MC_VERSION = 'b6.0.0';
+const MC_VERSION = 'b6.2.0';
 
 /* b5.0.3: единый экран ошибки вместо молчания. Показываем только неожиданные сбои,
    сетевые и permission-ошибки Firebase остаются в консоли и обрабатываются точечно. */
@@ -19981,6 +19984,8 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
       el.style.opacity = '0'; el.style.transform = 'scale(1.03)';
       setTimeout(() => el.remove(), 460);
     };
+    /* b6.2.0: заставка закрывается сама, даже если пользователь ничего не нажал */
+    setTimeout(() => { if ($i('mc51Intro')) { try { $i('mc51IntroGo').click(); } catch (_) {} } }, 9000);
   }
   window.mc51Intro = mc51Intro;
 
@@ -20106,8 +20111,11 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
       if (name) save51('mc_last_name', name);
       // одноразовая анимация обновления (номер телефона больше не спрашиваем)
       const introKey = 'mc51_intro_seen';
-      if (localStorage.getItem(introKey) !== '1') {
-        setTimeout(() => mc51Intro(), 500);
+      let introSeen = '';
+      try { introSeen = localStorage.getItem(introKey) || ''; } catch (_) {}
+      if (introSeen !== '1') {
+        try { localStorage.setItem(introKey, '1'); } catch (_) {}
+        setTimeout(() => mc51Intro(true), 500);
       }
     }
   }
@@ -20956,7 +20964,8 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
         { title: 'Бусты, которые видно', text: 'Уровни с бонусами, пакеты бустов, история, топ бустеров, анонимность и оформление канала за уровни.', emoji: '🚀', bg: 'linear-gradient(160deg,#f59e0b,#ec4899 60%,#7c3aed)' },
         { title: 'Истории: комментарии и лайки', text: 'Комментарии к историям с ответами и лайками, список тех, кому понравилось, и живое сердечко без перезагрузки.', emoji: '❤️', bg: 'linear-gradient(160deg,#f472b6,#be185d 60%,#831843)' }
       ];
-      try { localStorage.setItem('mc_pending_changelog', '1'); } catch (_) {}
+      /* b6.2.0: раньше флаг «Что нового» ставился при каждом запуске и окно
+         выскакивало на каждом входе. Теперь его ставит только смена версии. */
     }
     if (typeof MC_FAQ !== 'undefined' && Array.isArray(MC_FAQ)) {
       const ch = MC_FAQ.find(x => x && x.cat === 'Чаты, истории и подарки');
@@ -22122,6 +22131,384 @@ html[data-theme="light"] .mc61-shop-name-sync { color: #14532d; }
 })();
 
 })();
+/* ============================================================================
+   MetroChat b6.2.0 — «Престиж»: исправления, новые функции и финальная полировка.
+   Слой подключается последним в основном модуле и переопределяет функции,
+   объявленные выше. Все изменения обратно совместимы с Firebase-правилами:
+   новые функции работают локально (localStorage) и не требуют новых узлов БД.
+   ========================================================================== */
+function mc62HiddenSet(uid) {
+  try {
+    const raw = localStorage.getItem('mc_hidden_msgs_' + uid);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.slice(-2000) : []);
+  } catch (_) { return new Set(); }
+}
+function mc62HiddenSave(uid, set) {
+  try { localStorage.setItem('mc_hidden_msgs_' + uid, JSON.stringify([...set].slice(-2000))); } catch (_) {}
+}
+function mc62HideMsg(uid, id) {
+  if (!uid || !id) return;
+  const set = mc62HiddenSet(uid);
+  set.add(String(id));
+  mc62HiddenSave(uid, set);
+}
+
+(function mc62(){
+  'use strict';
+  const V62 = 'b6.2.0';
+  const $2 = id => document.getElementById(id);
+  const E2 = v => { try { if (typeof esc === 'function') return esc(v); } catch (_) {} return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
+
+  /* =====================================================================
+     0. CSS — подключается последним и перекрывает прошлые слои
+     ===================================================================== */
+  const CSS62 = `
+/* ==== MetroChat b6.2.0 — «Престиж»: анимации, кнопки, читаемость ==== */
+@keyframes mc62MsgIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes mc62Spring { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mc62FadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes mc62Pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes mc62Float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes mc62Aurora { 0%,100% { transform: translate3d(0,0,0) scale(1); opacity: .55; } 50% { transform: translate3d(18px,-14px,0) scale(1.08); opacity: .85; } }
+@keyframes mc62BadgePop { from { transform: scale(.6); } to { transform: scale(1); } }
+
+/* ---------- кнопки: контраст и отклик ---------- */
+.chat-icon-btn, .sb-icon-btn:not(.primary), .settings-back-btn {
+  border: 1px solid rgba(148,177,235,.26);
+  background: rgba(120,150,210,.14);
+  color: var(--text);
+}
+html:not([data-theme="dark"]) .chat-icon-btn,
+html:not([data-theme="dark"]) .sb-icon-btn:not(.primary),
+html:not([data-theme="dark"]) .settings-back-btn {
+  background: #eaf1fb; color: #1b2f55; border-color: #cdd9ec;
+}
+.btn, .btn-primary, .btn-secondary, .btn-ghost, .chat-send, .chat-input-btn, .sb-icon-btn, .chat-icon-btn, .settings-back-btn, .mc61-pback, .mc61-svc, .mc61-card, .mc-ch-join, .mc61-bs-foot button {
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1), background .2s ease, box-shadow .2s ease, border-color .2s ease, filter .2s ease;
+}
+.btn:hover, .chat-send:hover, .sb-icon-btn:hover, .chat-icon-btn:hover, .mc61-pback:hover { filter: brightness(1.07); }
+.btn:active, .btn-primary:active, .btn-secondary:active, .sb-icon-btn:active, .chat-icon-btn:active, .mc61-pback:active, .mc61-svc:active { transform: scale(.96); }
+.chat-send.dim { background: rgba(120,150,210,.22) !important; color: rgba(230,238,255,.78) !important; box-shadow: none !important; }
+html:not([data-theme="dark"]) .chat-send.dim { background: #dbe5f5 !important; color: #5a6b88 !important; }
+button:focus-visible, .list-item:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #5b8dff; outline-offset: 2px; border-radius: 12px; }
+
+/* ---------- сообщения ---------- */
+.msg.mc62-fresh { animation: mc62MsgIn .26s cubic-bezier(.2,.9,.3,1) both; }
+.msg { transition: box-shadow .2s ease; }
+.msg.out:hover, .msg.in:hover { box-shadow: 0 10px 26px rgba(0,0,0,.22); }
+
+/* ---------- разделитель «Новые сообщения» ---------- */
+.mc62-unread { display: flex; align-items: center; gap: 10px; margin: 10px 2px 6px; color: #7ea6ff; font-size: 11.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; animation: mc62FadeUp .25s ease both; }
+.mc62-unread::before, .mc62-unread::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(110,150,255,.55), transparent); }
+.mc62-unread span { padding: 4px 12px; border-radius: 999px; background: rgba(80,125,255,.14); border: 1px solid rgba(110,150,255,.28); white-space: nowrap; }
+html:not([data-theme="dark"]) .mc62-unread { color: #2f5fd0; }
+html:not([data-theme="dark"]) .mc62-unread span { background: rgba(70,110,220,.10); border-color: rgba(70,110,220,.22); }
+
+/* ---------- кнопка «вниз» со счётчиком ---------- */
+#mc62Down { position: absolute; right: 18px; bottom: 108px; z-index: 45; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(148,177,235,.35); background: linear-gradient(135deg,#27d8f2,#397cff 55%,#8758f6); color: #fff; font-size: 21px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(40,90,220,.38); opacity: 0; pointer-events: none; transform: translateY(12px) scale(.9); transition: opacity .2s ease, transform .28s cubic-bezier(.34,1.56,.64,1); }
+#mc62Down.show { opacity: 1; pointer-events: auto; transform: none; }
+#mc62Down:active { transform: scale(.92); }
+#mc62Down .mc62-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,.3); animation: mc62BadgePop .22s ease both; }
+#mc62Down.has-new .mc62-badge { display: flex; }
+
+/* ---------- черновик в списке чатов ---------- */
+.mc62-draft { color: #d97706 !important; font-weight: 650; }
+html[data-theme="dark"] .mc62-draft { color: #ffb45c !important; }
+
+/* ---------- плашка «нет сети» ---------- */
+#mc62Net { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -24px); z-index: 9997; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 750; color: #fff; background: linear-gradient(135deg,#b45309,#dc2626); box-shadow: 0 12px 30px rgba(180,60,20,.35); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .3s cubic-bezier(.2,.9,.3,1.1); white-space: nowrap; }
+#mc62Net.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- вход и заставка ---------- */
+.auth-card { animation: mc62Spring .36s cubic-bezier(.2,.9,.3,1.05) both; }
+.auth-logo-mark, .chat-empty-logo { animation: mc62Float 5.5s ease-in-out infinite; }
+.splash { animation: mc62FadeUp .5s ease both; }
+
+/* ---------- главный экран: мягкое свечение и отклик ---------- */
+.sidebar { position: relative; }
+.sidebar::before { content: ''; position: absolute; inset: -40% -30% auto -30%; height: 60%; pointer-events: none; z-index: 0; background: radial-gradient(ellipse at 30% 30%, rgba(39,216,242,.16), transparent 60%), radial-gradient(ellipse at 75% 20%, rgba(135,88,246,.16), transparent 62%); filter: blur(18px); animation: mc62Aurora 11s ease-in-out infinite; }
+.sidebar > * { position: relative; z-index: 1; }
+.sb-search input { transition: box-shadow .2s ease, border-color .2s ease, background .2s ease; }
+.sb-search input:focus { box-shadow: 0 0 0 4px rgba(91,140,255,.14); }
+#storiesPanel:not(.hidden) { animation: mc62FadeUp .28s cubic-bezier(.2,.9,.3,1) both; }
+.story-ring { transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease; }
+.story-chip:hover .story-ring, .story-chip:active .story-ring { transform: scale(1.07); box-shadow: 0 0 24px rgba(91,140,255,.45); }
+.list-item { will-change: transform; }
+.list-item:active { transform: scale(.985); }
+.list-item.active { box-shadow: inset 3px 0 0 var(--accent, #4f8cff); }
+.list-unread, .nav-count { animation: mc62BadgePop .26s cubic-bezier(.34,1.56,.64,1) both; box-shadow: 0 4px 12px rgba(70,110,255,.35); }
+.sb-tab.active, .mobile-nav-item.active { transition: color .2s ease, background .25s ease; }
+.mobile-nav-item:active { transform: scale(.94); }
+.mobile-nav-item.active .mobile-nav-icon { animation: mc62Pop .3s cubic-bezier(.34,1.56,.64,1) both; }
+.mc61-svc:hover, .mc61-card:hover, .mc-home-tile:hover, .mc-home-card:hover { transform: translateY(-2px); border-color: rgba(91,140,255,.45) !important; }
+
+/* ---------- модальные окна, листы, меню ---------- */
+.modal-overlay:not(.hidden) > .modal { animation: mc62Spring .26s cubic-bezier(.2,.9,.3,1.05) both; }
+.ctx-menu, .reaction-picker, .sticker-picker, .mc-sheet { animation: mc62Spring .2s cubic-bezier(.2,.9,.3,1.05) both; }
+.toast { transition: opacity .22s ease, transform .3s cubic-bezier(.2,.9,.3,1.2) !important; }
+
+/* ---------- уважение к настройкам движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar::before, .auth-logo-mark, .chat-empty-logo, .splash { animation: none !important; }
+  .msg.mc62-fresh, .modal-overlay:not(.hidden) > .modal, .ctx-menu, .reaction-picker, .mc-sheet, .auth-card { animation: none !important; }
+  #mc62Down, #mc62Net { transition: opacity .15s ease !important; }
+}
+`;
+  try {
+    if (!document.getElementById('mc62-polish')) {
+      const st = document.createElement('style');
+      st.id = 'mc62-polish';
+      st.textContent = CSS62;
+      document.head.appendChild(st);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     1. Версия, заголовок и «Что нового» (показывается один раз на версию)
+     ===================================================================== */
+  try {
+    document.title = 'MetroChat ' + V62;
+    const t = document.querySelector('title');
+    if (t) t.textContent = 'MetroChat ' + V62;
+    if (typeof MC_WHATSNEW === 'object' && MC_WHATSNEW) {
+      MC_WHATSNEW.version = V62;
+      MC_WHATSNEW.slides = [
+        { title: 'MetroChat ' + V62, text: 'Финальная полировка: плавные анимации, аккуратные кнопки, читаемый контраст в светлой и тёмной темах.', emoji: '✨', bg: 'linear-gradient(160deg,#27d8f2,#397cff 55%,#8758f6)' },
+        { title: 'Окно обновления больше не зацикливается', text: 'Плашка «Что нового» показывается один раз после обновления версии. Одноразовая заставка сама закрывается и больше не появляется при каждом входе.', emoji: '🩹', bg: 'linear-gradient(160deg,#0ea5e9,#1d4ed8 55%,#312e81)' },
+        { title: 'Удаление «у себя» — по-настоящему личное', text: 'Сообщение скрывается только у вас. Собеседник больше не теряет его, когда вы чистите переписку.', emoji: '🗑️', bg: 'linear-gradient(160deg,#64748b,#334155 55%,#0f172a)' },
+        { title: 'Новые сообщения и кнопка «вниз»', text: 'В чате появляется разделитель «Новые сообщения». Если вы пролистали вверх, круглая кнопка ↓ со счётчиком вернёт к последним сообщениям.', emoji: '⬇️', bg: 'linear-gradient(160deg,#16a34a,#0891b2 55%,#4338ca)' },
+        { title: 'Черновики видны в списке чатов', text: 'Если вы начали писать сообщение и закрыли чат, в списке появится пометка «✏️ Черновик: …». Текст вернётся при открытии чата.', emoji: '✏️', bg: 'linear-gradient(160deg,#f59e0b,#ec4899 60%,#7c3aed)' },
+        { title: 'Умный поиск и индикатор сети', text: 'Поиск в чате понимает Enter и Esc, ищет по опросам и таблицам. При пропаже сети сверху появляется аккуратная плашка.', emoji: '🔍', bg: 'linear-gradient(160deg,#14b8a6,#0d9488 55%,#155e75)' }
+      ];
+    }
+  } catch (_) {}
+
+  try {
+    if (localStorage.getItem('mc_app_version') !== V62) {
+      localStorage.setItem('mc_pending_changelog', '1');
+      localStorage.setItem('mc_app_version', V62);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     2. СКРОЛЛ ВНИЗ + СЧЁТЧИК + РАЗДЕЛИТЕЛЬ «НОВЫЕ СООБЩЕНИЯ» + СКРЫТЫЕ
+     ===================================================================== */
+  let mc62Unread = 0, mc62LastCount = null, mc62LastRenderedId = null;
+
+  function mc62SetBadge(n) {
+    mc62Unread = Math.max(0, n);
+    const btn = $2('mc62Down'); if (!btn) return;
+    const b = btn.querySelector('.mc62-badge');
+    if (b) b.textContent = mc62Unread > 99 ? '99+' : String(mc62Unread);
+    btn.classList.toggle('has-new', mc62Unread > 0);
+  }
+
+  function mc62EnsureDownBtn() {
+    const panel = $2('chatPanel'); if (!panel || $2('mc62Down')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'mc62Down'; btn.title = 'К последним сообщениям';
+    btn.setAttribute('aria-label', 'Прокрутить вниз');
+    btn.innerHTML = '<span aria-hidden="true">↓</span><span class="mc62-badge">0</span>';
+    btn.addEventListener('click', () => {
+      const box = $2('messages');
+      if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+      btn.classList.remove('show');
+      mc62SetBadge(0);
+      state.messagesAtBottom = true;
+    });
+    panel.appendChild(btn);
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mc62EnsureDownBtn);
+    else mc62EnsureDownBtn();
+    setTimeout(mc62EnsureDownBtn, 1200);
+  } catch (_) {}
+
+  try {
+    const box = $2('messages');
+    if (box) box.addEventListener('scroll', () => {
+      const btn = $2('mc62Down'); if (!btn) return;
+      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+      btn.classList.toggle('show', !near);
+      if (near) mc62SetBadge(0);
+    }, { passive: true });
+  } catch (_) {}
+
+  const _openChat62 = openChat;
+  openChat = function (chatId, type) {
+    try {
+      const uid = state.user && state.user.uid;
+      state.__mc62ChatKey = chatId || null;
+      state.__mc62DividerId = null;
+      state.__mc62PrevSeen = 0;
+      mc62LastCount = null;
+      mc62LastRenderedId = null;
+      mc62SetBadge(0);
+      const btn = $2('mc62Down'); if (btn) btn.classList.remove('show');
+      if (uid && chatId) {
+        const k = 'mc_seen_' + uid + '_' + chatId;
+        state.__mc62PrevSeen = Number(localStorage.getItem(k) || 0) || 0;
+      }
+    } catch (_) {}
+    return _openChat62.apply(this, arguments);
+  };
+  try { window.openChat = openChat; } catch (_) {}
+
+  const _renderMessages62 = renderMessages;
+  renderMessages = function () {
+    const r = _renderMessages62.apply(this, arguments);
+    try {
+      if (!state.chat) return r;
+      const box = $2('messages'); if (!box) return r;
+      const uid = state.user && state.user.uid;
+      const msgs = state.messages || [];
+
+      /* 2.1 сообщения, скрытые «у себя» */
+      if (uid) {
+        const hidden = mc62HiddenSet(uid);
+        if (hidden.size) box.querySelectorAll('.msg[id^="msg-"]').forEach(el => {
+          if (hidden.has(el.id.slice(4))) el.style.display = 'none';
+        });
+      }
+
+      /* 2.2 разделитель «Новые сообщения» */
+      if (state.__mc62ChatKey === state.chat.id) {
+        if (!state.__mc62DividerId && state.__mc62PrevSeen > 0) {
+          const firstNew = msgs.find(m => m && !m.system && !m.deleted && m.senderId !== uid && Number(m.createdAt || 0) > state.__mc62PrevSeen);
+          if (firstNew) state.__mc62DividerId = firstNew.id;
+        }
+        if (state.__mc62DividerId) {
+          const anchor = box.querySelector('#msg-' + String(state.__mc62DividerId).replace(/[^A-Za-z0-9_-]/g, ''));
+          if (anchor && anchor.style.display !== 'none') {
+            const d = document.createElement('div');
+            d.className = 'mc62-unread';
+            d.innerHTML = '<span>Новые сообщения</span>';
+            anchor.parentNode.insertBefore(d, anchor);
+          }
+        }
+        if (uid) {
+          try { localStorage.setItem('mc_seen_' + uid + '_' + state.chat.id, String(Date.now())); } catch (_) {}
+        }
+      }
+
+      /* 2.3 анимация только у нового сообщения (без мигания всей ленты) */
+      const last = msgs[msgs.length - 1];
+      if (last && last.id && mc62LastRenderedId !== null && last.id !== mc62LastRenderedId) {
+        const el = box.querySelector('#msg-' + String(last.id).replace(/[^A-Za-z0-9_-]/g, ''));
+        if (el) el.classList.add('mc62-fresh');
+      }
+      if (last && last.id) mc62LastRenderedId = last.id;
+
+      /* 2.4 кнопка «вниз» и счётчик новых */
+      const btn = $2('mc62Down');
+      if (btn) {
+        const near = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+        if (!near && mc62LastCount !== null && msgs.length > mc62LastCount) {
+          const fresh = msgs.slice(mc62LastCount).filter(m => m && !m.system && m.senderId !== uid).length;
+          if (fresh > 0) mc62SetBadge(mc62Unread + fresh);
+        }
+        if (msgs.length) mc62LastCount = msgs.length;
+        btn.classList.toggle('show', !near);
+        if (near) mc62SetBadge(0);
+      }
+    } catch (_) {}
+    return r;
+  };
+
+  /* =====================================================================
+     3. ЧЕРНОВИКИ В СПИСКЕ ЧАТОВ
+     ===================================================================== */
+  const _renderList62 = renderList;
+  renderList = function () {
+    const r = _renderList62.apply(this, arguments);
+    try {
+      if (state.tab === 'chats' || state.tab === 'groups') {
+        document.querySelectorAll('#sbList .list-item[data-chat-id]').forEach(el => {
+          const cid = el.dataset.chatId;
+          const last = el.querySelector('.list-last');
+          if (!cid || !last) return;
+          let d = '';
+          try { d = localStorage.getItem('metro_draft_' + cid) || ''; } catch (_) {}
+          d = String(d).replace(/\s+/g, ' ').trim();
+          if (d) last.innerHTML = '<span class="mc62-draft">✏️ Черновик: ' + E2(d.slice(0, 80)) + (d.length > 80 ? '…' : '') + '</span>';
+        });
+      }
+    } catch (_) {}
+    return r;
+  };
+  try { window.renderList = renderList; } catch (_) {}
+
+  /* =====================================================================
+     4. ПОИСК ПО ЧАТУ: Enter / Shift+Enter / Esc, опросы и таблицы
+     ===================================================================== */
+  function mc62RunChatSearch() {
+    const inp = $2('chatSearchInput');
+    const q = (inp && inp.value ? inp.value : '').trim().toLowerCase();
+    try { qsa('.msg.highlight').forEach(el => el.classList.remove('highlight')); } catch (_) {}
+    const cnt = $2('searchCount');
+    if (!q) {
+      if (cnt) cnt.textContent = '';
+      state.searchMatches = [];
+      state.searchIndex = 0;
+      return;
+    }
+    state.searchMatches = (state.messages || []).filter(m => {
+      if (!m || m.deleted || m.system) return false;
+      let txt = String(m.text || '');
+      if (m.poll) txt += ' ' + String(m.poll.question || '') + ' ' + (m.poll.options || []).join(' ');
+      if (m.table) txt += ' ' + String(m.table.title || '');
+      return txt.toLowerCase().includes(q);
+    });
+    state.searchIndex = 0;
+    if (cnt) cnt.textContent = state.searchMatches.length ? '1 / ' + state.searchMatches.length : 'Не найдено';
+    if (state.searchMatches.length) scrollToMsg(state.searchMatches[0].id);
+  }
+  try {
+    runChatSearch = mc62RunChatSearch;
+    window.runChatSearch = mc62RunChatSearch;
+  } catch (_) {}
+  try {
+    const cs = $2('chatSearchInput');
+    if (cs) cs.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) searchPrev(); else searchNext(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeChatSearch(); }
+    });
+  } catch (_) {}
+
+  /* =====================================================================
+     5. ИНДИКАТОР СЕТИ + ГОРЯЧАЯ КЛАВИША ПОИСКА
+     ===================================================================== */
+  function mc62NetInit() {
+    if ($2('mc62Net') || !document.body) return;
+    const el = document.createElement('div');
+    el.id = 'mc62Net'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span aria-hidden="true">📡</span> Нет сети — сообщения отправятся сами';
+    document.body.appendChild(el);
+    const sync = () => el.classList.toggle('show', !navigator.onLine);
+    window.addEventListener('online', () => { el.classList.remove('show'); try { toast('Соединение восстановлено', '✅'); } catch (_) {} });
+    window.addEventListener('offline', sync);
+    sync();
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mc62NetInit);
+    else mc62NetInit();
+  } catch (_) {}
+
+  try {
+    document.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== 'k') return;
+      const app = $2('app');
+      if (!app || app.classList.contains('hidden')) return;
+      e.preventDefault();
+      const s = $2('sbSearch');
+      if (s) { s.focus(); try { s.select(); } catch (_) {} }
+    });
+  } catch (_) {}
+
+  console.info('MetroChat ' + V62 + ' polish layer loaded');
+})();
+
 </script>
 
 <script>
