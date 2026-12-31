@@ -176,6 +176,15 @@
       ".read": "auth != null",
       ".write": "auth != null"
     },
+    "channel_gifts": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$cid": {
+        ".indexOn": [
+          "createdAt"
+        ]
+      }
+    },
     "gift_transfers": {
       ".read": "auth != null",
       ".write": "auth != null"

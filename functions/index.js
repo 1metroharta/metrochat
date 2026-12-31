@@ -22,14 +22,14 @@ const OPENAI_API_KEY = defineSecret('OPENAI_API_KEY');
 exports.metroAi = onCall({
   region: REGION,
   secrets: [OPENAI_API_KEY],
-  maxInstances: 10,
-  timeoutSeconds: 60,
+  maxInstances: 20,
+  timeoutSeconds: 20,
   memory: '256MiB'
 }, async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Войдите в MetroChat.');
   const data = request.data || {};
   const instructions = String(data.instructions || 'Ты — Metro AI. Отвечай на языке пользователя.').slice(0, 5000);
-  if (!Array.isArray(data.messages) || data.messages.length < 1 || data.messages.length > 16) {
+  if (!Array.isArray(data.messages) || data.messages.length < 1 || data.messages.length > 40) {
     throw new HttpsError('invalid-argument', 'Некорректная история диалога.');
   }
   const messages = data.messages.map((item) => {
@@ -38,7 +38,7 @@ exports.metroAi = onCall({
     return { role, content };
   });
   const totalChars = messages.reduce((n, item) => n + item.content.length, 0);
-  if (totalChars > 24000) throw new HttpsError('invalid-argument', 'Слишком длинный запрос.');
+  if (totalChars > 48000) throw new HttpsError('invalid-argument', 'Слишком длинный запрос.');
 
   let response;
   try {
@@ -49,11 +49,11 @@ exports.metroAi = onCall({
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        // Быстрая модель по умолчанию: ответ приходит за ~1 секунду.
         model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
         instructions,
         input: messages,
-        reasoning: { effort: 'low' },
-        max_output_tokens: 700
+        max_output_tokens: 600
       })
     });
   } catch (error) {

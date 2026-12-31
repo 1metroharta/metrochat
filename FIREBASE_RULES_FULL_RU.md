@@ -106,6 +106,7 @@ node tools/check-rules.mjs
 | `channel_comments/X/X`, `channel_comments/X/X/X` | вошедший | вошедший | комментарии и ответы (`indexOn at`) |
 | `channel_comment_likes/X/X/X` | вошедший | вошедший | лайки комментариев |
 | `channel_mutes/X/X` | вошедший | вошедший | запрет писать в канале |
+| `channel_gifts/X/X` | вошедший | вошедший | подарки каналам (`indexOn createdAt`) |
 
 ### 3.4 Истории
 
@@ -194,6 +195,7 @@ node tools/check-rules.mjs
 | `channels/X/boostLog` | `at` | история бустов |
 | `messages/X` | `createdAt` | история чата, последние сообщения, поиск |
 | `channel_comments/X/X` | `at` | комментарии канала |
+| `channel_gifts/X` | `createdAt` | история подарков канала |
 | `stories` | `createdAt` | лента историй и «с сегодня» |
 | `story_comments/X` | `at` | комментарии истории |
 | `bot_msgs/X/X` | `at` | переписка с ботом |

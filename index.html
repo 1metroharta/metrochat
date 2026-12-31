@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MetroChat">
-<title>MetroChat b6.2.1</title>
+<title>MetroChat b6.2.1.2NEWYEAR2027UPDATE</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -1891,8 +1891,8 @@ html[data-theme="dark"] .ms-row.danger b{ color:#f87171; }
 .ms-pv-msg span{ display:block; text-align:right; font-size:11px; opacity:.8; margin-top:2px; }
 .ms-fs{ margin:0!important; flex-wrap:wrap; }
 .ms-fs button{ min-width:0; }
-.ms-wrap .mc-wall-section > div:first-child{ display:none; }
-.ms-wrap .theme-grid{ padding:0!important; }
+:is(.ms-wrap, .settings-wrap) .mc-wall-section > div:first-child{ display:none; }
+:is(.ms-wrap, .settings-wrap) .theme-grid{ padding:0!important; }
 .ms-snd-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
 .ms-snd-head b{ display:block; font-size:15px; }
 .ms-snd-head small{ display:block; font-size:12.5px; color:var(--mc-muted); }
@@ -2695,7 +2695,7 @@ try{localStorage.removeItem('mc_splash_bg_once');}catch(_){}
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createStoryModal')">Отмена</button><button class="btn btn-primary" id="publishStoryBtn" onclick="publishStory()">Опубликовать</button></div></div></div>
 <div class="modal-overlay hidden" id="viewStoryModal"><div class="modal story-view-modal"><div id="storyViewContent"></div></div></div>
 <div class="modal-overlay hidden" id="storyCommentsModal"><div class="modal"><h3>Комментарии</h3><div id="storyCommentsList" class="story-comments-list"></div><div class="story-comment-compose"><input id="storyCommentInput" class="onb-input" maxlength="300" placeholder="Написать комментарий…"><button class="btn btn-primary" onclick="sendStoryComment()">Отправить</button></div><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('storyCommentsModal')">Закрыть</button></div></div></div>
-<div class="modal-overlay hidden" id="createChannelModal"><div class="modal"><h3>Создать канал</h3><p class="modal-desc">В канале публикуют владелец и администраторы. Фото канала обязательно.</p><label class="mc-channel-photo-pick" for="newChannelAvatarInput"><span id="newChannelAvatarPreview">📷</span><b>Добавить фото канала *</b><small>Изображение до 384 px автоматически сжимается</small></label><input type="file" id="newChannelAvatarInput" accept="image/*" hidden><input type="text" class="onb-input" id="newChannelName" placeholder="Название канала" maxlength="60"><textarea class="onb-input" id="newChannelDescription" placeholder="Описание (необязательно)" maxlength="300" rows="3" style="resize:vertical;"></textarea><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createChannelModal')">Отмена</button><button class="btn btn-primary" id="createChannelSubmit" onclick="createChannel()">Создать</button></div></div></div>
+<div class="modal-overlay hidden" id="createChannelModal"><div class="modal"><h3>Создать канал</h3><p class="modal-desc">В канале публикуют владелец и администраторы. Фото можно добавить сразу или позже.</p><label class="mc-channel-photo-pick" for="newChannelAvatarInput"><span id="newChannelAvatarPreview">📢</span><b>Фото канала (необязательно)</b><small>Если фото не поставить, на аватарке будет громкоговоритель</small></label><input type="file" id="newChannelAvatarInput" accept="image/*" hidden><input type="text" class="onb-input" id="newChannelName" placeholder="Название канала" maxlength="60"><textarea class="onb-input" id="newChannelDescription" placeholder="Описание (необязательно)" maxlength="300" rows="3" style="resize:vertical;"></textarea><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createChannelModal')">Отмена</button><button class="btn btn-primary" id="createChannelSubmit" onclick="createChannel()">Создать</button></div></div></div>
 <div class="modal-overlay hidden" id="createGroupModal"><div class="modal"><h3>Создать группу</h3><p class="modal-desc">Введите название.</p><input type="text" class="onb-input" id="newGroupName" placeholder="Название" maxlength="50" style="margin-bottom: 0;"><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('createGroupModal')">Отмена</button><button class="btn btn-primary" onclick="createGroup()">Создать</button></div></div></div>
 <div class="modal-overlay hidden" id="joinGroupModal"><div class="modal"><h3>Войти по коду</h3><p class="modal-desc">Введите 8-значный код.</p><input type="text" class="onb-input code-input" id="joinCode" placeholder="00000000" maxlength="8" inputmode="numeric" style="margin-bottom: 0;"><div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal('joinGroupModal')">Отмена</button><button class="btn btn-primary" onclick="joinByCode()">Войти</button></div></div></div>
 <div class="modal-overlay hidden" id="groupCreatedModal"><div class="modal"><h3>Группа создана 🎉</h3><p class="modal-desc">Код:</p><div class="code-box"><div class="code" id="createdGroupCode">00000000</div><button class="btn btn-secondary" onclick="copyCreatedCode()">📋 Скопировать</button></div><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('groupCreatedModal'); openChat(window.createdGroupId, 'group')">В чат</button></div></div></div>
@@ -3821,7 +3821,7 @@ function openCreateChannelModal() {
   $('newChannelName').value = ''; $('newChannelDescription').value = '';
   mcNewChannelAvatar = '';
   const input = $('newChannelAvatarInput'); if (input) input.value = '';
-  const preview = $('newChannelAvatarPreview'); if (preview) { preview.textContent = '📷'; preview.style.backgroundImage = ''; preview.classList.remove('has-image'); }
+  const preview = $('newChannelAvatarPreview'); if (preview) { preview.textContent = '📢'; preview.style.backgroundImage = ''; preview.classList.remove('has-image'); }
   $('createChannelModal').classList.remove('hidden');
 }
 async function mcNewChannelAvatarChange(file) {
@@ -3844,14 +3844,13 @@ async function createChannel() {
   const name = (nameEl?.value || '').trim();
   const description = (descEl?.value || '').trim();
   if (!name) { toast('Введите название канала', '⚠'); nameEl?.focus(); return; }
-  if (!mcNewChannelAvatar) { toast('Добавьте фото канала — это обязательно', '⚠'); $('newChannelAvatarInput')?.click(); return; }
   if (!state.user?.uid) return toast('Сначала войдите в аккаунт', '⚠');
   channelCreateInProgress = true;
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Создаём…'; }
   const uid = state.user.uid, ts = now();
   const id = 'chn_' + push(ref(db, 'channels')).key;
-  const data = { type:'channel', name, description, avatar:mcNewChannelAvatar, ownerId:uid, admins:{[uid]:true}, members:{[uid]:true}, createdAt:ts };
-  const preview = { type:'channel', name, avatar:mcNewChannelAvatar, ownerId:uid, lastTs:ts, unread:0 };
+  const data = { type:'channel', name, description, avatar:mcNewChannelAvatar || '', ownerId:uid, admins:{[uid]:true}, members:{[uid]:true}, createdAt:ts };
+  const preview = { type:'channel', name, avatar:mcNewChannelAvatar || null, ownerId:uid, lastTs:ts, unread:0 };
   try {
     // Одна атомарная запись: канал и его карточка у владельца создаются вместе.
     await update(ref(db), {
@@ -9043,7 +9042,7 @@ async function mcOpenTableViewer(msgId) {
 // Round 3 · Поддержка на входе, обои тем, музыка в историях,
 // «Что нового» от MetroChat
 // =====================================================================
-const MC_VERSION = 'b6.2.1';
+const MC_VERSION = 'b6.2.1.2NEWYEAR2027UPDATE';
 
 /* b5.0.3: единый экран ошибки вместо молчания. Показываем только неожиданные сбои,
    сетевые и permission-ошибки Firebase остаются в консоли и обрабатываются точечно. */
@@ -14856,7 +14855,7 @@ mcSetAppearance=function(){
     <section class="ms-group"><h3>Акцентный цвет</h3><div class="ms-card ms-pad"><div class="mc42-color-grid">${palette.map(c=>`<button type="button" data-mc-accent="${c}" class="mc42-color ${u.accent===c?'active':''}" style="--swatch:${c}" aria-label="Акцент ${c}" onclick="mcPatchAccent('${c}')"></button>`).join('')}</div></div></section>
     <section class="ms-group"><h3>Размер текста</h3><div class="ms-card ms-pad"><div class="mc-seg ms-fs">${[['13px','Мелкий'],['14px','Обычный'],['15px','Средний'],['16px','Крупный'],['18px','Огромный']].map(([v,l])=>`<button type="button" class="${fs===v?'active':''}" onclick="mcSetVal('fontSize','${v}')" style="font-size:${v}">${l}</button>`).join('')}</div></div></section>
     <section class="ms-group"><h3>Дополнительно</h3><div class="ms-card ms-pad">
-      <div class="mc42-option"><div><b>Жидкое стекло</b><small>Эффект выключен по умолчанию</small></div><button type="button" class="mc42-switch ${u.glass==='on'?'on':''}" aria-pressed="${u.glass==='on'}" onclick="mcUiSet('glass',upGet().glass==='on'?'off':'on');upApply();this.classList.toggle('on',upGet().glass==='on');this.setAttribute('aria-pressed',String(upGet().glass==='on'))"><i></i></button></div>
+      <div class="mc42-option"><div><b>Жидкое стекло</b><small>Прозрачные панели с размытием</small></div><button type="button" class="mc42-switch ${u.glass==='on'?'on':''}" aria-pressed="${u.glass==='on'}" onclick="mcUiSet('glass',upGet().glass==='on'?'off':'on');upApply();this.classList.toggle('on',upGet().glass==='on');this.setAttribute('aria-pressed',String(upGet().glass==='on'))"><i></i></button></div>
       <label class="mc42-label">Шрифт приложения</label><select class="mc42-select" onchange="mcUiSet('font',this.value)"><option value="" ${!u.font?'selected':''}>Системный</option><option value="Georgia,serif" ${u.font==='Georgia,serif'?'selected':''}>С засечками</option><option value="ui-rounded,sans-serif" ${u.font&&u.font.includes('rounded')?'selected':''}>Округлый</option><option value="ui-monospace,monospace" ${u.font&&u.font.includes('mono')?'selected':''}>Моноширинный</option></select>
       <label class="mc42-label">Иконка приложения</label><div class="mc42-icons">${[0,1,2,3,4,5].map(i=>`<button type="button" class="${i===icon?'active':''}" aria-label="Иконка ${i+1}" onclick="mcIconSet(${i});document.querySelectorAll('.mc42-icons button').forEach((b,j)=>b.classList.toggle('active',j===${i}))"><img src="${mcIconPng(i,88)}" alt=""></button>`).join('')}</div>
       <label class="mc42-label">Свайп влево по чату</label><select class="mc42-select" onchange="mcSwipeSet(this.value)">${[['mute','Без звука'],['pin','Закрепить'],['read','Отметить прочитанным'],['del','Удалить'],['off','Отключить']].map(([v,n])=>`<option value="${v}" ${(localStorage.getItem('mc_swipe')||'mute')===v?'selected':''}>${n}</option>`).join('')}</select>
@@ -22506,6 +22505,1687 @@ html[data-theme="dark"] .mc62-draft { color: #ffb45c !important; }
 
   console.info('MetroChat ' + V62 + ' polish layer loaded');
 })();
+
+/* ============================================================================
+   MetroChat b6.2.1.2NEWYEAR2027UPDATE — «Новый год»: новый слой.
+   Подключается последним в основном модуле. Все новые возможности работают
+   локально (localStorage) и через уже существующие узлы Firebase.
+   ========================================================================== */
+(function mc70(){
+  'use strict';
+  const V70 = 'b6.2.1.2NEWYEAR2027UPDATE';
+  const $70 = id => document.getElementById(id);
+  const E70 = v => { try { if (typeof esc === 'function') return esc(v); } catch (_) {} return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
+  const T70 = (m, i) => { try { if (typeof toast === 'function') toast(m, i || 'ℹ️'); } catch (_) {} };
+  const S70 = (k, v) => { try { localStorage.setItem('mc70_' + k, JSON.stringify(v)); } catch (_) {} };
+  const L70 = (k, d) => { try { const v = JSON.parse(localStorage.getItem('mc70_' + k)); return v == null ? d : v; } catch (_) { return d; } };
+  const uid70 = () => { try { return (state && state.user && state.user.uid) || ''; } catch (_) { return ''; } };
+  const set70 = (name, fn) => { try { window[name] = fn; } catch (_) {} };
+  window.__mc70 = { $: $70, E: E70, T: T70, toast: T70, L: L70, S: S70, uid: uid70 };
+
+  try { document.title = 'MetroChat ' + V70; const t = document.querySelector('title'); if (t) t.textContent = 'MetroChat ' + V70; } catch (_) {}
+
+  /* =====================================================================
+     1. CSS
+     ===================================================================== */
+  const CSS70 = `
+/* ---------- Apple safe-area: панели больше не уходят под «островок» ---------- */
+.chat-header { padding-top: calc(7px + env(safe-area-inset-top, 0px)) !important; height: auto !important; min-height: calc(60px + env(safe-area-inset-top, 0px)) !important; box-sizing: border-box !important; }
+.settings-header, .ms-head { padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; box-sizing: border-box !important; }
+.sb-top { padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important; }
+#chatInfoContent .group-info-top, .mc-sheet-head { padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; }
+@media (min-width: 761px) {
+  .chat-header { padding-top: 7px !important; min-height: 60px !important; }
+  .settings-header, .ms-head, .sb-top { padding-top: 12px !important; }
+}
+/* ---------- Шапка чата: полное размытие и читаемое название ---------- */
+.chat-header { background: color-mix(in srgb, var(--surface) 78%, transparent) !important; backdrop-filter: blur(24px) saturate(180%) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; border-bottom: 1px solid var(--border) !important; }
+html:not([data-theme]) .chat-header { background: rgba(11,17,32,.80) !important; }
+.chat-info { min-width: 0 !important; flex: 1 1 auto !important; overflow: hidden; }
+.chat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-actions { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.chat-actions .chat-icon-btn { width: 36px !important; height: 36px !important; min-width: 36px !important; padding: 0 !important; border-radius: 50% !important; display: grid; place-items: center; font-size: 16px; background: rgba(130,160,220,.16) !important; border: 1px solid rgba(148,177,235,.22) !important; }
+html:not([data-theme]) .chat-actions .chat-icon-btn { background: #e7effb !important; border-color: #cfdcef !important; color: #17305a !important; }
+.chat-actions .chat-icon-btn:active { transform: scale(.92); }
+.chat-icon-btn.mc70-only-big { display: none !important; }
+
+/* ---------- Нижняя навигация: «жидкое стекло» и перетаскивание ---------- */
+.mobile-nav { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: visible !important; padding-bottom: calc(8px + env(safe-area-inset-bottom, 6px)) !important; }
+.mobile-nav-inner { position: relative; margin: 0 10px; border-radius: 24px; overflow: hidden; background: rgba(12,19,37,.72) !important; border: 1px solid rgba(160,185,235,.24) !important; box-shadow: 0 14px 40px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.12) !important; backdrop-filter: blur(30px) saturate(180%) !important; -webkit-backdrop-filter: blur(30px) saturate(180%) !important; touch-action: none; }
+html[data-theme="light"] .mobile-nav-inner { background: rgba(245,249,255,.80) !important; border-color: rgba(57,79,125,.16) !important; box-shadow: 0 14px 36px rgba(32,54,100,.16), inset 0 1px rgba(255,255,255,.85) !important; }
+.mobile-nav-item { position: relative; z-index: 2; background: transparent !important; border-radius: 18px !important; color: var(--text-2) !important; transition: color .2s ease, transform .2s cubic-bezier(.34,1.56,.64,1); }
+.mobile-nav-item.active { background: transparent !important; color: #eaf3ff !important; }
+html[data-theme="light"] .mobile-nav-item.active { color: #17356e !important; }
+.mc70-nav-pill { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 18px; z-index: 1; pointer-events: none; background: linear-gradient(135deg, rgba(39,216,242,.34), rgba(76,125,255,.42) 55%, rgba(135,88,246,.42)); border: 1px solid rgba(190,215,255,.32); box-shadow: 0 8px 22px rgba(50,100,235,.28), inset 0 1px rgba(255,255,255,.35); backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); transition: transform .36s cubic-bezier(.3,1.25,.4,1), width .36s cubic-bezier(.3,1.25,.4,1); will-change: transform, width; }
+.mc70-nav-pill.dragging { transition: none; background: linear-gradient(135deg, rgba(39,216,242,.5), rgba(135,88,246,.55)); }
+html[data-theme="light"] .mc70-nav-pill { background: linear-gradient(135deg, rgba(56,189,248,.32), rgba(99,102,241,.30)); border-color: rgba(99,102,241,.28); }
+html[data-glass="off"] .mobile-nav-inner { background: var(--surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ---------- Авторизация: анимированный фон и новые экраны ---------- */
+#authScreen, #verifyScreen { position: fixed !important; inset: 0; z-index: 60; display: flex !important; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(22px + env(safe-area-inset-bottom, 0px)); background: #040816 !important; }
+#authScreen.hidden, #verifyScreen.hidden { display: none !important; }
+.mc70-auth-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(circle at 22% 12%, #07142c 0%, #040816 55%, #02030a 100%); }
+.mc70-auth-bg i { position: absolute; display: block; border-radius: 50%; filter: blur(64px); opacity: .72; mix-blend-mode: screen; animation: mc70Blob 19s ease-in-out infinite alternate; }
+.mc70-auth-bg i:nth-child(1) { width: 340px; height: 340px; left: -90px; top: -70px; background: #22d3ee; animation-duration: 17s; }
+.mc70-auth-bg i:nth-child(2) { width: 380px; height: 380px; right: -120px; top: 8%; background: #6366f1; animation-duration: 21s; animation-delay: -4s; }
+.mc70-auth-bg i:nth-child(3) { width: 320px; height: 320px; left: 12%; bottom: -110px; background: #8b5cf6; animation-duration: 23s; animation-delay: -8s; }
+.mc70-auth-bg i:nth-child(4) { width: 260px; height: 260px; right: 6%; bottom: 6%; background: #0ea5e9; animation-duration: 18s; animation-delay: -11s; }
+.mc70-auth-bg i:nth-child(5) { width: 220px; height: 220px; left: 40%; top: 38%; background: #ec4899; opacity: .42; animation-duration: 25s; animation-delay: -6s; }
+.mc70-auth-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 0%, rgba(2,6,16,.55) 80%); }
+@keyframes mc70Blob { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(46px,-34px,0) scale(1.18); } 100% { transform: translate3d(-34px,42px,0) scale(.92); } }
+.mc70-welcome, .mc70-choice { position: relative; z-index: 2; width: 100%; max-width: 420px; text-align: center; color: #f4f8ff; padding: 10px 6px; animation: mc70Rise .6s cubic-bezier(.2,.9,.3,1) both; }
+.mc70-wmark, .mc70-cmark { width: 88px; height: 88px; margin: 0 auto 26px; border-radius: 26px; display: grid; place-items: center; font-size: 44px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6); box-shadow: 0 20px 60px rgba(59,130,246,.45), inset 0 1px rgba(255,255,255,.4); animation: mc70Float 5s ease-in-out infinite; }
+.mc70-welcome h1 { font-size: clamp(28px, 7.4vw, 40px); line-height: 1.12; letter-spacing: -.8px; font-weight: 850; margin: 0 0 12px; color: #fff; text-shadow: 0 4px 30px rgba(56,160,255,.35); }
+.mc70-welcome-sub { font-size: 16px; color: #a9bde2; letter-spacing: .2px; margin: 0 0 34px; }
+.mc70-wline { width: 64px; height: 4px; border-radius: 4px; margin: 0 auto 30px; background: linear-gradient(90deg,#22d3ee,#8b5cf6); }
+.mc70-start { width: 104px; height: 104px; border-radius: 50%; border: 0; cursor: pointer; color: #fff; font-size: 20px; font-weight: 850; letter-spacing: .2px; background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6); box-shadow: 0 22px 60px rgba(59,130,246,.55), inset 0 2px rgba(255,255,255,.4); animation: mc70Pop .7s .35s cubic-bezier(.2,.9,.3,1.25) both, mc70Glow 2.8s 1.2s ease-in-out infinite; transition: transform .18s cubic-bezier(.34,1.56,.64,1); }
+.mc70-start:active { transform: scale(.94); }
+.mc70-choice h2 { font-size: clamp(25px, 6.2vw, 34px); font-weight: 850; margin: 0 0 10px; color: #fff; letter-spacing: -.6px; }
+.mc70-choice p { color: #a9bde2; font-size: 14.5px; line-height: 1.5; margin: 0 auto 26px; max-width: 310px; }
+.mc70-cbtns { display: flex; flex-direction: column; gap: 13px; max-width: 340px; margin: 0 auto 18px; }
+.mc70-choice-btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 22px; border: 1px solid rgba(255,255,255,.2); color: #fff; text-align: left; cursor: pointer; backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 16px 44px rgba(10,25,70,.38), inset 0 1px rgba(255,255,255,.28); transition: transform .2s cubic-bezier(.34,1.56,.64,1), filter .2s; }
+.mc70-choice-btn:active { transform: scale(.97); }
+.mc70-choice-btn.login { background: linear-gradient(135deg, rgba(34,211,238,.34), rgba(59,130,246,.52)); }
+.mc70-choice-btn.reg { background: linear-gradient(135deg, rgba(168,85,247,.42), rgba(236,72,153,.40)); }
+.mc70-choice-btn .ico { width: 46px; height: 46px; flex: none; border-radius: 15px; display: grid; place-items: center; font-size: 21px; background: rgba(255,255,255,.16); }
+.mc70-choice-btn b { display: block; font-size: 17px; font-weight: 850; }
+.mc70-choice-btn small { display: block; font-size: 12px; opacity: .82; margin-top: 2px; }
+.mc70-back-link { background: transparent; border: 0; color: #9db2da; font-size: 13.5px; font-weight: 700; padding: 10px 16px; cursor: pointer; }
+#authScreen.mc70-stage-0 .auth-card, #authScreen.mc70-stage-1 .auth-card { display: none !important; }
+#authScreen.mc70-stage-2 .mc70-welcome, #authScreen.mc70-stage-2 .mc70-choice,
+#authScreen.mc70-stage-1 .mc70-welcome, #authScreen.mc70-stage-0 .mc70-choice { display: none !important; }
+#authScreen .auth-card { position: relative; z-index: 2; width: 100%; max-width: 420px; margin: 0 auto; padding: 24px 22px 20px; border-radius: 28px; background: rgba(12,20,40,.62) !important; border: 1px solid rgba(170,196,255,.2) !important; box-shadow: 0 30px 90px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.08) !important; backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%); color: #f2f7ff; }
+#authScreen .auth-card .auth-bottom-actions { display: none !important; }
+#authScreen .auth-card .auth-logo-row { margin-bottom: 14px; }
+#authScreen .auth-card .auth-logo-mark { width: 58px; height: 58px; border-radius: 18px; font-size: 26px; }
+#authScreen .auth-card .auth-logo-text h1 { font-size: clamp(19px, 4.6vw, 24px); }
+#authScreen .auth-card .auth-logo-text p { font-size: 10.5px; }
+#authScreen .auth-card .auth-field label { color: #b8c9ea; font-size: 12px; font-weight: 750; letter-spacing: .02em; }
+#authScreen .auth-card input[type=email], #authScreen .auth-card input[type=password], #authScreen .auth-card input[type=text] { height: 50px; border-radius: 16px; padding: 0 14px; background: rgba(5,11,26,.62) !important; border: 1px solid rgba(150,175,230,.26) !important; color: #f4f8ff !important; font-size: 15px; }
+#authScreen .auth-card input:focus { border-color: #6aa7ff !important; box-shadow: 0 0 0 4px rgba(91,140,255,.18) !important; }
+#authScreen .auth-card .btn-primary { height: 50px; border-radius: 16px; font-size: 15.5px; font-weight: 800; background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6) !important; box-shadow: 0 12px 32px rgba(59,130,246,.38) !important; }
+#authScreen .auth-card .btn-ghost { color: #9db2da !important; }
+#authScreen .auth-card .auth-submit-note { color: #8fa4cc; }
+#authScreen .auth-card a { color: #7cc2ff; }
+.mc70-card-back { background: rgba(255,255,255,.07); border: 1px solid rgba(160,185,235,.22); color: #c8d8f6; border-radius: 12px; padding: 7px 12px; font-size: 12.5px; font-weight: 750; cursor: pointer; margin-bottom: 12px; }
+#authScreen .auth-card .pw-toggle { color: #9db2da; }
+#authScreen .auth-card .auth-choice-row, #authScreen .auth-card .auth-step-indicator { display: none !important; }
+#authScreen .auth-card .auth-email-summary { background: rgba(255,255,255,.06); border: 1px solid rgba(160,185,235,.2); border-radius: 14px; }
+#authScreen .auth-card .auth-email-summary button { color: #8ec5ff; }
+#verifyScreen .auth-card { position: relative; z-index: 2; max-width: 460px; width: 100%; padding: 24px 20px; border-radius: 28px; background: rgba(12,20,40,.68) !important; border: 1px solid rgba(170,196,255,.2) !important; color: #f2f7ff !important; box-shadow: 0 30px 90px rgba(0,0,0,.5) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+#verifyScreen .auth-card h2 { color: #fff; font-size: 24px; letter-spacing: -.4px; }
+#verifyScreen .auth-card p, #verifyScreen .auth-card .verify-explainer { color: #b6c7e8 !important; }
+#verifyScreen .auth-card .verify-explainer { background: rgba(255,255,255,.06); border: 1px solid rgba(160,185,235,.2); border-radius: 18px; padding: 14px; }
+#verifyScreen .auth-card .btn-primary { background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6) !important; border-radius: 15px; height: 48px; font-weight: 800; }
+#verifyScreen .auth-card .btn-secondary { background: rgba(255,255,255,.08) !important; color: #e6efff !important; border: 1px solid rgba(160,185,235,.25) !important; border-radius: 15px; height: 46px; }
+#verifyScreen .auth-card .btn-ghost { color: #9db2da !important; }
+#verifyScreen .auth-card .verify-step span:first-child { background: rgba(91,140,255,.24); color: #bcd6ff; }
+@keyframes mc70Rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes mc70Pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes mc70Glow { 0%,100% { box-shadow: 0 22px 60px rgba(59,130,246,.55), inset 0 2px rgba(255,255,255,.4); } 50% { box-shadow: 0 22px 80px rgba(59,130,246,.85), inset 0 2px rgba(255,255,255,.4); } }
+@keyframes mc70Float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+/* ---------- Снег ---------- */
+#mc70Snow { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; display: none; }
+body.mc70-snow #mc70Snow { display: block; }
+#mc70Snow i { position: absolute; top: -12px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 8px rgba(210,235,255,.8); animation: mc70SnowFall linear infinite; }
+@keyframes mc70SnowFall { from { transform: translate3d(0,-10vh,0) rotate(0deg); } to { transform: translate3d(var(--dx, 24px), 112vh, 0) rotate(420deg); } }
+@media (prefers-reduced-motion: reduce) { #mc70Snow { display: none !important; } }
+
+/* ---------- Новогодняя плашка ---------- */
+#mc70NYBanner { display: flex; align-items: flex-start; gap: 10px; margin: 8px 12px 4px; padding: 12px 12px 12px 14px; border-radius: 20px; color: #fff; background: linear-gradient(135deg, rgba(15,118,160,.92), rgba(67,56,202,.92) 60%, rgba(157,23,77,.92)); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 12px 32px rgba(30,50,150,.32), inset 0 1px rgba(255,255,255,.22); animation: mc70Rise .4s cubic-bezier(.2,.9,.3,1) both; }
+#mc70NYBanner .mc70-nyb-ico { font-size: 24px; line-height: 1; animation: mc70Float 3.4s ease-in-out infinite; }
+#mc70NYBanner > div { flex: 1; min-width: 0; cursor: pointer; }
+#mc70NYBanner b { display: block; font-size: 14px; font-weight: 850; }
+#mc70NYBanner small { display: block; font-size: 11.5px; line-height: 1.4; opacity: .92; margin-top: 2px; }
+#mc70NYBanner button { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 12px; cursor: pointer; }
+.mc70-ny-gift { position: relative; }
+.mc70-ny-gift::after { content: '❄'; position: absolute; top: 4px; right: 6px; font-size: 10px; opacity: .8; }
+
+/* ---------- Подарки каналу ---------- */
+.mc70-chg-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 14px; }
+.mc70-chg-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
+.mc70-chg-chip span { font-size: 18px; }
+.mc70-gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; padding: 4px 0 10px; }
+.mc70-gift-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; text-align: center; }
+.mc70-gift-tile span { font-size: 30px; }
+.mc70-gift-tile b { font-size: 12px; line-height: 1.2; }
+.mc70-gift-tile small { font-size: 10.5px; color: var(--text-2); }
+.mc70-gift-tile.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-light); }
+
+/* ---------- Выбор реакций (70 эмодзи + свои паки) ---------- */
+.mc70-rp { position: fixed; z-index: 26000; width: min(360px, calc(100vw - 16px)); max-height: min(360px, 52dvh); border-radius: 24px !important; padding: 10px !important; display: flex; flex-direction: column; gap: 8px; overflow: hidden !important; }
+.mc70-rp-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.mc70-rp-tabs::-webkit-scrollbar { display: none; }
+.mc70-rp-tabs button { flex: none; width: auto; height: auto; min-height: 0; display: inline-flex; align-items: center; white-space: nowrap; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 12px; font-weight: 750; cursor: pointer; }
+.mc70-rp-tabs button.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-ink, var(--accent)); }
+.mc70-rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 3px; overflow-y: auto; padding: 2px; flex: 1; }
+.mc70-rp-grid button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; font-size: 23px; display: grid; place-items: center; cursor: pointer; }
+.mc70-rp-grid button:hover { background: var(--surface-2); transform: scale(1.12); }
+.mc70-rp-grid button img { width: 30px; height: 30px; object-fit: contain; }
+.mc70-reaction-img { width: 18px; height: 18px; vertical-align: -4px; object-fit: contain; margin-right: 3px; }
+.message-reaction-inline, .mc51-status-tag img.mc70-status-emoji { width: 18px; height: 18px; object-fit: contain; display: inline-block; vertical-align: middle; }
+.mc70-status-emoji-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; }
+
+/* ---------- Смайлики Metro (Emoji Studio) ---------- */
+.mc70-emoji-hero { padding: 20px; border-radius: 24px; color: #fff; background: linear-gradient(135deg,#0ea5e9,#6366f1 55%,#a855f7); box-shadow: 0 16px 38px rgba(80,90,230,.28); margin-bottom: 14px; }
+.mc70-emoji-hero h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.3px; }
+.mc70-emoji-hero p { margin: 0; font-size: 13px; opacity: .92; line-height: 1.45; }
+.mc70-emoji-card { padding: 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 12px; }
+.mc70-emoji-card h3 { margin: 0 0 10px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mc70-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
+.mc70-emoji-tile { position: relative; aspect-ratio: 1; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); display: grid; place-items: center; cursor: pointer; padding: 6px; }
+.mc70-emoji-tile img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.mc70-emoji-tile .fav { position: absolute; top: 3px; right: 5px; font-size: 11px; }
+.mc70-emoji-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mc70-emoji-actions .btn, .mc70-emoji-actions label.btn { width: auto; padding: 9px 13px; font-size: 12.5px; border-radius: 13px; }
+.mc70-emoji-pack-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mc70-emoji-pack-head input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 10px; font-weight: 700; }
+.mc70-emoji-pack-head button { flex: none; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.mc70-emoji-sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 4px 4px; text-align: center; }
+.mc70-emoji-sheet .big { width: 112px; height: 112px; object-fit: contain; }
+.mc70-emoji-sheet .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+.mc70-emoji-sheet .btns .btn { width: 100%; padding: 11px; font-size: 13px; border-radius: 14px; }
+.mc70-emoji-sheet .btns .wide { grid-column: 1 / -1; }
+
+/* ---------- GIF-пикер ---------- */
+.mc70-gif-sheet { display: flex; flex-direction: column; min-height: 60dvh; }
+.mc70-gif-search { display: flex; gap: 8px; padding: 10px 14px 6px; }
+.mc70-gif-search input { flex: 1; min-width: 0; height: 42px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 12px; font-size: 14px; }
+.mc70-gif-tabs { display: flex; gap: 7px; overflow-x: auto; padding: 6px 14px 8px; scrollbar-width: none; }
+.mc70-gif-tabs::-webkit-scrollbar { display: none; }
+.mc70-gif-tabs button { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 750; cursor: pointer; }
+.mc70-gif-tabs button.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-ink, var(--accent)); }
+.mc70-gif-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px 12px 12px; overflow-y: auto; flex: 1; align-content: start; }
+.mc70-gif-grid button { border: 0; padding: 0; background: var(--surface-2); border-radius: 12px; overflow: hidden; aspect-ratio: 1; cursor: pointer; }
+.mc70-gif-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc70-gif-empty { grid-column: 1 / -1; padding: 28px 12px; text-align: center; color: var(--text-2); font-size: 13px; }
+.mc70-gif-attr { padding: 8px 14px 12px; font-size: 11px; color: var(--text-2); text-align: center; border-top: 1px solid var(--border); }
+.mc70-gif-note { padding: 0 14px 8px; font-size: 11.5px; color: var(--text-2); }
+
+/* ---------- Редактор канала ---------- */
+.mc70-che { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; }
+.mc70-che .avatar-row { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mc70-che .avatar-row .avatar { width: 92px; height: 92px; border-radius: 24px; font-size: 34px; display: grid; place-items: center; background: var(--surface-2) center/cover; }
+.mc70-che label { font-size: 12px; font-weight: 750; color: var(--text-2); }
+.mc70-che input[type=text], .mc70-che textarea { width: 100%; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 11px 12px; font-size: 14px; }
+
+/* ---------- Кнопка назад в статистике канала ---------- */
+.mc70-stats-x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 5; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(160,185,235,.3); background: rgba(20,30,55,.72); color: #fff; font-size: 15px; cursor: pointer; }
+.mc60-sheet .mc60-body:first-of-type { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+#mcUiExtra2 { display: none !important; }
+
+/* ---------- Боты 2.0 ---------- */
+.mc70-bots-hero { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 24px; color: #fff; background: linear-gradient(135deg,#0ea5e9,#6366f1 55%,#a855f7); box-shadow: 0 16px 38px rgba(80,90,230,.28); margin-bottom: 14px; }
+.mc70-bots-hero > div { flex: 1; min-width: 0; }
+.mc70-bots-hero b { display: block; font-size: 18px; letter-spacing: -.2px; }
+.mc70-bots-hero small { display: block; font-size: 12px; opacity: .9; margin-top: 3px; line-height: 1.4; }
+.mc70-bots-hero button { flex: none; border: 0; border-radius: 14px; padding: 11px 14px; font-weight: 850; font-size: 13px; background: #fff; color: #4f46e5; cursor: pointer; }
+.mc70-bot-card { display: flex; align-items: center; gap: 12px; padding: 13px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 10px; }
+.mc70-bot-av { width: 50px; height: 50px; flex: none; border-radius: 16px; display: grid; place-items: center; font-size: 25px; color: #fff; box-shadow: 0 6px 18px rgba(60,80,200,.25); }
+.mc70-bot-av.sm { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+.mc70-bot-info { flex: 1; min-width: 0; }
+.mc70-bot-info b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc70-bot-info small { display: block; font-size: 11.5px; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc70-bot-off { display: inline-block; padding: 2px 7px; border-radius: 999px; background: rgba(239,68,68,.16); color: #ef4444; font-size: 10px; font-weight: 800; margin-left: 5px; }
+.mc70-bot-on { display: inline-block; padding: 2px 7px; border-radius: 999px; background: rgba(34,197,94,.16); color: #16a34a; font-size: 10px; font-weight: 800; margin-left: 5px; }
+.mc70-bot-btns { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.mc70-bot-btns button { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 11px; padding: 7px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.mc70-bot-btns button.p { background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6); color: #fff; border-color: transparent; }
+.mc70-bot-strip { display: flex; gap: 10px; overflow-x: auto; padding: 6px 12px 4px; scrollbar-width: none; }
+.mc70-bot-strip::-webkit-scrollbar { display: none; }
+.mc70-bot-strip button { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: transparent; border: 0; color: var(--text); font-size: 10.5px; cursor: pointer; }
+.mc70-bot-strip small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc70-bv { position: fixed; inset: 0; z-index: 25000; display: flex; flex-direction: column; background: var(--bg, #070b16); color: var(--text, #f2f6ff); animation: mc70Rise .26s cubic-bezier(.2,.9,.3,1) both; }
+.mc70-bv-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); }
+.mc70-bv-head .mc70-bv-title { flex: 1; min-width: 0; }
+.mc70-bv-head b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc70-bv-head small { display: block; font-size: 11.5px; color: var(--text-2); }
+.mc70-bv-head button { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 15px; }
+.mc70-bv-msgs { flex: 1; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 8px; }
+.mc70-bv-msg { max-width: 82%; padding: 10px 13px; border-radius: 18px; font-size: 14px; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; animation: mc70Rise .2s ease both; }
+.mc70-bv-msg.u { align-self: flex-end; background: linear-gradient(135deg,#286be8,#6558df); color: #fff; border-bottom-right-radius: 6px; }
+.mc70-bv-msg.b { align-self: flex-start; background: var(--surface-2, #1a2438); color: var(--text, #f2f6ff); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+.mc70-bv-msg time { display: block; font-size: 10px; opacity: .65; margin-top: 4px; }
+.mc70-bv-kb { display: flex; gap: 7px; overflow-x: auto; padding: 4px 14px 6px; scrollbar-width: none; }
+.mc70-bv-kb::-webkit-scrollbar { display: none; }
+.mc70-bv-kb button { flex: none; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 8px 13px; font-size: 12.5px; font-weight: 750; cursor: pointer; }
+.mc70-bv-app { margin: 0 14px 8px; padding: 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); }
+.mc70-bv-app h4 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; }
+.mc70-bv-app input, .mc70-bv-app textarea { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 10px; font-size: 14px; margin-bottom: 7px; }
+.mc70-bv-app .out { margin-top: 7px; font-size: 14px; font-weight: 800; word-break: break-word; }
+.mc70-bv-in { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.mc70-bv-in textarea { flex: 1; min-height: 44px; max-height: 110px; resize: none; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 11px 12px; font-size: 14px; }
+.mc70-bv-in button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6); color: #fff; font-size: 17px; cursor: pointer; }
+.mc70-stu-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; position: sticky; top: 0; z-index: 3; background: var(--bg); }
+.mc70-stu-tabs::-webkit-scrollbar { display: none; }
+.mc70-stu-tabs button { flex: none; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 12px; font-weight: 800; cursor: pointer; }
+.mc70-stu-tabs button.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-ink, var(--accent)); }
+:is(.ms-wrap, .settings-wrap) .mc70-box { padding: 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 12px; }
+:is(.ms-wrap, .settings-wrap) .mc70-box h3 { margin: 0 0 10px; font-size: 13px; font-weight: 850; }
+:is(.ms-wrap, .settings-wrap) .mc70-box label { display: block; font-size: 12px; font-weight: 750; color: var(--text-2); margin: 8px 0 5px; }
+:is(.ms-wrap, .settings-wrap) .mc70-box input[type=text], :is(.ms-wrap, .settings-wrap) .mc70-box input[type=url], :is(.ms-wrap, .settings-wrap) .mc70-box input[type=password], :is(.ms-wrap, .settings-wrap) .mc70-box textarea, :is(.ms-wrap, .settings-wrap) .mc70-box select { width: 100%; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 10px 11px; font-size: 14px; }
+:is(.ms-wrap, .settings-wrap) .mc70-box .row { display: flex; gap: 8px; align-items: center; }
+:is(.ms-wrap, .settings-wrap) .mc70-box .row > * { flex: 1; min-width: 0; }
+:is(.ms-wrap, .settings-wrap) .mc70-box .row > button { flex: none; }
+:is(.ms-wrap, .settings-wrap) .mc70-box button.btn { width: 100%; margin-top: 10px; }
+:is(.ms-wrap, .settings-wrap) .mc70-box button.btn.auto { width: auto; margin: 0; }
+:is(.ms-wrap, .settings-wrap) .mc70-sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+:is(.ms-wrap, .settings-wrap) .mc70-sw:last-child { border-bottom: 0; }
+:is(.ms-wrap, .settings-wrap) .mc70-sw b { display: block; font-size: 13.5px; }
+:is(.ms-wrap, .settings-wrap) .mc70-sw small { display: block; font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+:is(.ms-wrap, .settings-wrap) .mc70-sw input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+:is(.ms-wrap, .settings-wrap) .mc70-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+:is(.ms-wrap, .settings-wrap) .mc70-stat-grid div { padding: 12px 8px; border-radius: 15px; background: var(--surface-2); text-align: center; }
+:is(.ms-wrap, .settings-wrap) .mc70-stat-grid b { display: block; font-size: 21px; font-weight: 850; }
+:is(.ms-wrap, .settings-wrap) .mc70-stat-grid small { font-size: 11px; color: var(--text-2); }
+:is(.ms-wrap, .settings-wrap) .mc70-log { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+:is(.ms-wrap, .settings-wrap) .mc70-log:last-child { border-bottom: 0; }
+:is(.ms-wrap, .settings-wrap) .mc70-log time { flex: none; width: 62px; color: var(--text-2); font-size: 11px; }
+:is(.ms-wrap, .settings-wrap) .mc70-log span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+:is(.ms-wrap, .settings-wrap) .mc70-token { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; padding: 9px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+:is(.ms-wrap, .settings-wrap) .mc70-adm { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+:is(.ms-wrap, .settings-wrap) .mc70-adm span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+:is(.ms-wrap, .settings-wrap) .mc70-adm button { flex: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 5px 9px; font-size: 11.5px; cursor: pointer; }
+#chatHeader .mc70-callbtn { font-size: 16px; }
+     #chatActions #mcChBoost, #chatActions #m60Gear, #chatActions #m60Stat, #chatActions .chat-icon-btn[title="Буст канала"], #chatActions .chat-icon-btn[title="Управление каналом"], #chatActions .chat-icon-btn[title="Статистика канала"] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .mc70-auth-bg i, .mc70-wmark, .mc70-cmark, .mc70-start, #mc70NYBanner { animation: none !important; } }
+`;
+  try {
+    if (!$70('mc70-style')) { const st = document.createElement('style'); st.id = 'mc70-style'; st.textContent = CSS70; document.head.appendChild(st); }
+  } catch (_) {}
+
+  /* =====================================================================
+     2. Темы, подарки, стекло по умолчанию, снег
+     ===================================================================== */
+  function mc70NYActive(d) {
+    const t = d || new Date();
+    const m = t.getMonth(), day = t.getDate();
+    return (m === 11 && day >= 20) || (m === 0 && day <= 10);
+  }
+  function mc70SeasonYear(d) { const t = d || new Date(); return t.getMonth() === 0 ? t.getFullYear() - 1 : t.getFullYear(); }
+  window.mc70NYActive = mc70NYActive;
+  try {
+    if (Array.isArray(THEMES) && !THEMES.some(t => t.id === 'newyear')) {
+      const nyTheme = { id: 'newyear', name: 'Новый год', accent: '#38bdf8', grad: ['#0ea5e9', '#7c3aed'], dark: true };
+      THEMES.push(nyTheme);
+      try { if (typeof THEME_MAP === 'object' && THEME_MAP) THEME_MAP.newyear = nyTheme; } catch (_) {}
+    }
+  } catch (_) {}
+  const NY_GIFTS70 = [
+    { id: 'ny_tree', name: 'Ёлочка', emoji: '🎄', cost: 120, desc: 'Главный символ праздника', ny: true },
+    { id: 'ny_santa', name: 'Дед Мороз', emoji: '🎅', cost: 160, desc: 'Придёт и подарок принесёт', ny: true },
+    { id: 'ny_snowman', name: 'Снеговик', emoji: '☃️', cost: 80, desc: 'Снежный друг', ny: true },
+    { id: 'ny_snowflake', name: 'Снежинка', emoji: '❄️', cost: 40, desc: 'Лёгкое зимнее настроение', ny: true },
+    { id: 'ny_sleigh', name: 'Сани', emoji: '🛷', cost: 110, desc: 'Быстрый путь к празднику', ny: true },
+    { id: 'ny_star', name: 'Вифлеемская звезда', emoji: '🌟', cost: 200, desc: 'Сияет ярче всех', ny: true },
+    { id: 'ny_bell', name: 'Колокольчик', emoji: '🔔', cost: 60, desc: 'Звенит о Новом годе', ny: true },
+    { id: 'ny_fireworks', name: 'Салют', emoji: '🎇', cost: 240, desc: 'Праздничный залп', ny: true }
+  ];
+  try {
+    if (mc70NYActive() && Array.isArray(METRO_GIFTS) && !METRO_GIFTS.some(g => g && g.ny)) {
+      NY_GIFTS70.slice().reverse().forEach(g => METRO_GIFTS.unshift(g));
+    }
+  } catch (_) {}
+
+  /* Жидкое стекло включено по умолчанию (если пользователь ещё не выбирал вручную) */
+  try {
+    if (!localStorage.getItem('mc70_glass_default_v1')) {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem('mc_ui_prefs') || '{}') || {}; } catch (_) { prefs = {}; }
+      if (!Object.prototype.hasOwnProperty.call(prefs, 'glass')) {
+        prefs.glass = 'on';
+        localStorage.setItem('mc_ui_prefs', JSON.stringify(prefs));
+      }
+      localStorage.setItem('mc70_glass_default_v1', '1');
+    }
+    const d = document.documentElement;
+    d.dataset.glass = 'on';
+    if (typeof upApply === 'function') { try { upApply(); } catch (_) {} }
+  } catch (_) {}
+
+  let snowBuilt = false;
+  function mc70SnowBuild() {
+    if (snowBuilt || !document.body) return;
+    snowBuilt = true;
+    const box = document.createElement('div'); box.id = 'mc70Snow'; box.setAttribute('aria-hidden', 'true');
+    let html = '';
+    for (let i = 0; i < 46; i++) {
+      const size = 3 + Math.round(Math.random() * 6);
+      const left = (Math.random() * 100).toFixed(2);
+      const dur = (7 + Math.random() * 9).toFixed(2);
+      const delay = (-Math.random() * 16).toFixed(2);
+      const dx = Math.round((Math.random() * 70 - 35)) + 'px';
+      const op = (0.45 + Math.random() * 0.5).toFixed(2);
+      html += `<i style="left:${left}%;width:${size}px;height:${size}px;opacity:${op};--dx:${dx};animation-duration:${dur}s;animation-delay:${delay}s"></i>`;
+    }
+    box.innerHTML = html;
+    document.body.appendChild(box);
+  }
+  function mc70ProfileOpen() {
+    return [profileModal, publicProfileModal].some(id => { const el = $70(id); return el && !el.classList.contains('hidden'); });
+  }
+  function mc70ApplySnow() {
+    try {
+      mc70SnowBuild();
+      const s = state.settings || {};
+      const on = s.themeId === 'newyear' || s.snow === true || (s.snowProfile === true && mc70ProfileOpen());
+      document.body.classList.toggle('mc70-snow', !!on);
+    } catch (_) {}
+  }
+  window.mc70ApplySnow = mc70ApplySnow;
+
+  /* Применяем снег при любой смене настроек/темы и при открытии профиля */
+  try {
+    const curApply = (typeof applySettings === 'function') ? applySettings : window.applySettings;
+    if (typeof curApply === 'function') {
+      function mc70ApplySettings() { const r = curApply.apply(this, arguments); try { mc70ApplySnow(); } catch (_) {} return r; }
+      applySettings = mc70ApplySettings; set70('applySettings', mc70ApplySettings);
+    }
+    ['profileModal', 'publicProfileModal'].forEach(id => {
+      const el = $70(id);
+      if (el) { try { new MutationObserver(() => mc70ApplySnow()).observe(el, { attributes: true, attributeFilter: ['class'] }); } catch (_) {} }
+    });
+  } catch (_) {}
+
+  /* Переключатели «Праздник» в разделе Оформление */
+  try {
+    const curAppearance = (typeof mcSetAppearance === 'function') ? mcSetAppearance : window.mcSetAppearance;
+    if (typeof curAppearance === 'function') {
+      function mc70Appearance() {
+        let html = '';
+        try { html = curAppearance.apply(this, arguments) || ''; } catch (e) { return ''; }
+        try {
+          const s = state.settings || {};
+          const extra = '<section class="ms-group"><h3>Праздник</h3><div class="ms-card ms-pad">' +
+            '<div class="mc42-option"><div><b>Снег на экранах</b><small>Снежинки поверх интерфейса. По умолчанию выключено</small></div><button type="button" class="mc42-switch ' + (s.snow === true ? 'on' : '') + '" aria-pressed="' + (s.snow === true) + '" onclick="mcSetVal(\'snow\',' + (s.snow === true ? 'false' : 'true') + ')"><i></i></button></div>' +
+            '<div class="mc42-option"><div><b>Новогодний профиль</b><small>Снег в вашем профиле. По умолчанию выключено</small></div><button type="button" class="mc42-switch ' + (s.snowProfile === true ? 'on' : '') + '" aria-pressed="' + (s.snowProfile === true) + '" onclick="mcSetVal(\'snowProfile\',' + (s.snowProfile === true ? 'false' : 'true') + ')"><i></i></button></div>' +
+            '<p class="set-sub">Тема «Новый год» включает снег автоматически. Она есть в списке тем выше.</p>' +
+            '</div></section>';
+          const i = html.lastIndexOf('</div>');
+          if (i >= 0) html = html.slice(0, i) + extra + html.slice(i);
+        } catch (_) {}
+        return html;
+      }
+      mcSetAppearance = mc70Appearance; set70('mcSetAppearance', mc70Appearance);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     3. Авторизация: красивый фон, приветствие, выбор действия
+     ===================================================================== */
+  function mc70AuthBg(scr) {
+    if (!scr || scr.querySelector(':scope > .mc70-auth-bg')) return;
+    const bg = document.createElement('div'); bg.className = 'mc70-auth-bg'; bg.setAttribute('aria-hidden', 'true');
+    bg.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+    scr.prepend(bg);
+  }
+  function mc70AuthStage(n) {
+    const scr = $70('authScreen'); if (!scr) return;
+    const cur = ['mc70-stage-0', 'mc70-stage-1', 'mc70-stage-2'].find(c => scr.classList.contains(c));
+    if (cur === 'mc70-stage-' + n) return;
+    scr.classList.remove('mc70-stage-0', 'mc70-stage-1', 'mc70-stage-2');
+    scr.classList.add('mc70-stage-' + n);
+    if (n === 0) { const w = scr.querySelector('.mc70-welcome'); if (w) { w.style.animation = 'none'; void w.offsetWidth; w.style.animation = ''; } }
+  }
+  function mc70AuthBuild() {
+    const scr = $70('authScreen'); if (!scr) return;
+    mc70AuthBg(scr);
+    const card = scr.querySelector('.auth-card'); if (!card) return;
+    if (!scr.querySelector('.mc70-welcome')) {
+      const welcome = document.createElement('div'); welcome.className = 'mc70-welcome';
+      welcome.innerHTML = '<div class="mc70-wmark">M</div><h1>Рады видеть вас в MetroChat!</h1><p class="mc70-welcome-sub">Добро пожаловать!</p><div class="mc70-wline"></div><button type="button" class="mc70-start" data-mc70="start">Начнём</button>';
+      const choice = document.createElement('div'); choice.className = 'mc70-choice';
+      choice.innerHTML = '<div class="mc70-cmark">M</div><h2>Что вы хотите сделать?</h2><p>Войдите в свой аккаунт или создайте новый. Это займёт меньше минуты.</p><div class="mc70-cbtns"><button type="button" class="mc70-choice-btn login" data-mc70="login"><span class="ico">→</span><span><b>Войти</b><small>У меня уже есть аккаунт</small></span></button><button type="button" class="mc70-choice-btn reg" data-mc70="register"><span class="ico">✨</span><span><b>Зарегистрироваться</b><small>Создать новый аккаунт MetroChat</small></span></button></div><button type="button" class="mc70-back-link" data-mc70="back0">← Назад</button>';
+      scr.insertBefore(welcome, card);
+      scr.insertBefore(choice, card);
+    }
+    if (!card.querySelector('.mc70-card-back')) {
+      const back = document.createElement('button'); back.type = 'button'; back.className = 'mc70-card-back'; back.id = 'mc70CardBack'; back.textContent = '← Назад';
+      back.addEventListener('click', () => mc70AuthStage(1));
+      card.prepend(back);
+    }
+    scr.addEventListener('click', e => {
+      const b = e.target && e.target.closest && e.target.closest('[data-mc70]'); if (!b) return;
+      e.preventDefault();
+      const a = b.dataset.mc70;
+      if (a === 'start') mc70AuthStage(1);
+      else if (a === 'back0') mc70AuthStage(0);
+      else if (a === 'login' || a === 'register') {
+        const el = scr.querySelector('.auth-choice[data-tab="' + a + '"]');
+        if (el) el.click();
+        mc70AuthStage(2);
+        setTimeout(() => { try { $70('authEmail')?.focus(); } catch (_) {} }, 60);
+      }
+    });
+    const v = $70('verifyScreen');
+    if (v) { mc70AuthBg(v); }
+    mc70AuthStage(0);
+    try {
+      let wasHidden = scr.classList.contains('hidden');
+      new MutationObserver(() => {
+        const nowHidden = scr.classList.contains('hidden');
+        if (wasHidden && !nowHidden) {
+          mc70AuthBg(scr);
+          if (!$70('mc70CardBack')) mc70AuthBuild();
+          mc70AuthStage(0);
+        }
+        wasHidden = nowHidden;
+      }).observe(scr, { attributes: true, attributeFilter: ['class'] });
+      if (v) new MutationObserver(() => { if (!v.classList.contains('hidden')) mc70AuthBg(v); }).observe(v, { attributes: true, attributeFilter: ['class'] });
+    } catch (_) {}
+  }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mc70AuthBuild); else mc70AuthBuild(); } catch (_) {}
+
+  /* =====================================================================
+     4. Шапка чата, звонок одной кнопкой, избранное в профиле
+     ===================================================================== */
+  function mc70CallMenu(e) {
+    try { if (e && e.stopPropagation) e.stopPropagation(); } catch (_) {}
+    try { if (typeof closeAllMenus === 'function') closeAllMenus(); } catch (_) {}
+    const old = $70('mc70CallMenu'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'mc70CallMenu'; m.className = 'ctx-menu fab-glass-menu';
+    m.style.cssText = 'position:fixed;z-index:26000;padding:6px;min-width:200px';
+    m.innerHTML = '<div class="ctx-title">Позвонить</div><button type="button" data-c="audio">📞 Аудиозвонок</button><button type="button" data-c="video">🎥 Видеозвонок</button>';
+    m.addEventListener('click', ev => ev.stopPropagation());
+    m.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', ev => {
+      ev.preventDefault(); ev.stopPropagation(); m.remove();
+      const kind = b.dataset.c;
+      try { if (kind === 'video') startVideoCall(); else startVoiceCall(); } catch (err) { console.warn(err); }
+    }));
+    document.body.appendChild(m);
+    const btn = e && e.currentTarget;
+    const r = (btn && btn.getBoundingClientRect) ? btn.getBoundingClientRect() : { left: innerWidth / 2, bottom: 60, right: innerWidth / 2, top: 60 };
+    const mr = m.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(innerWidth - mr.width - 8, r.right - mr.width)) + 'px';
+    m.style.top = Math.max(8, Math.min(innerHeight - mr.height - 8, r.bottom + 6)) + 'px';
+    setTimeout(() => { const out = ev => { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', out, true); } }; document.addEventListener('pointerdown', out, true); }, 0);
+  }
+  set70('mc70CallMenu', mc70CallMenu);
+
+  function mc70FavBtnHtml() {
+    return '<button type="button" class="mc70-fav-corner" title="Избранное" aria-label="Избранное" onclick="switchTab(\'favorites\')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>';
+  }
+  function mc70InjectFav(container, anchorSel) {
+    try {
+      const box = container; if (!box) return;
+      const corner = box.querySelector('.mc-qr-corner');
+      if (corner && !corner.parentNode.querySelector('.mc70-fav-corner')) {
+        const wrap = document.createElement('div'); wrap.className = 'mc70-fav-corner-wrap';
+        wrap.innerHTML = mc70FavBtnHtml();
+        corner.parentNode.insertBefore(wrap, corner);
+      }
+    } catch (_) {}
+  }
+  const _renderChatHeader = (typeof renderChatHeader === 'function') ? renderChatHeader : window.renderChatHeader;
+  function mc70RenderChatHeader() {
+    const r = _renderChatHeader.apply(this, arguments);
+    try {
+      const c = state.chat; if (!c) return r;
+      const actions = $70('chatActions'); if (!actions) return r;
+      if (c.type === 'dm') {
+        actions.innerHTML = '<button class="chat-icon-btn" onclick="openChatSearch()" title="Поиск">🔍</button><button class="chat-icon-btn mc70-callbtn" onclick="mc70CallMenu(event)" title="Позвонить" aria-label="Позвонить">📞</button>';
+      } else if (c.type === 'group') {
+        actions.innerHTML = '<button class="chat-icon-btn" onclick="openChatSearch()" title="Поиск">🔍</button><button class="chat-icon-btn" onclick="openChatInfo()" title="Информация">ℹ️</button>';
+      } else if (c.type === 'channel') {
+        const uid = uid70();
+        const canStats = c.ownerId === uid || (c.admins && c.admins[uid]);
+        actions.innerHTML = '<button class="chat-icon-btn" onclick="openChatSearch()" title="Поиск по каналу">🔍</button>' + (canStats ? '<button class="chat-icon-btn" onclick="mcChStatsOpen()" title="Статистика" aria-label="Статистика">📊</button>' : '') + '<button class="chat-icon-btn" onclick="openChatInfo()" title="Информация о канале">ℹ️</button>';
+      }
+    } catch (_) {}
+    return r;
+  }
+  renderChatHeader = mc70RenderChatHeader; set70('renderChatHeader', mc70RenderChatHeader);
+
+  const _renderListHeader = (typeof renderList === 'function') ? renderList : window.renderList;
+  function mc70RenderList() {
+    const r = _renderListHeader.apply(this, arguments);
+    try {
+      const uid = uid70(); if (uid) {
+        const snap = {}; let n = 0;
+        for (const [k, v] of Object.entries(state.chats || {})) { if (!v || !v.type) continue; snap[k] = v; if (++n > 400) break; }
+        try { localStorage.setItem('mc70_chats_' + uid, JSON.stringify(snap)); } catch (_) {}
+      }
+      mc70NYBanner();
+      try { if (typeof window.mc70BotStrip === 'function') window.mc70BotStrip(); } catch (_) {}
+      mc70NavSync();
+    } catch (_) {}
+    return r;
+  }
+  renderList = mc70RenderList; set70('renderList', mc70RenderList);
+
+  const _openProfileModal = (typeof openProfileModal === 'function') ? openProfileModal : window.openProfileModal;
+  function mc70OpenProfileModal() {
+    const r = _openProfileModal.apply(this, arguments);
+    try { mc70InjectFav($70('profileModal')); mc70InjectFav($70('publicProfileContent')); mc70ApplySnow(); } catch (_) {}
+    return r;
+  }
+  openProfileModal = mc70OpenProfileModal; set70('openProfileModal', mc70OpenProfileModal);
+
+  const _openChatInfo = (typeof openChatInfo === 'function') ? openChatInfo : window.openChatInfo;
+  openChatInfo = async function mc70OpenChatInfo() {
+    const r = await _openChatInfo.apply(this, arguments);
+    try { mc70InjectFav($70('chatInfoContent')); } catch (_) {}
+    return r;
+  };
+  set70('openChatInfo', openChatInfo);
+
+  const _openPublicProfile = (typeof openPublicProfile === 'function') ? openPublicProfile : window.openPublicProfile;
+  openPublicProfile = async function mc70OpenPublicProfile() {
+    const r = await _openPublicProfile.apply(this, arguments);
+    try { mc70InjectFav($70('publicProfileContent')); } catch (_) {}
+    return r;
+  };
+  set70('openPublicProfile', openPublicProfile);
+
+  /* =====================================================================
+     5. Новогодняя плашка (один раз за сезон, любой год)
+     ===================================================================== */
+  function mc70NYBanner() {
+    try {
+      if (!mc70NYActive()) return;
+      const key = 'mc70_ny_banner_' + mc70SeasonYear();
+      if (localStorage.getItem(key) === '1') { $70('mc70NYBanner')?.remove(); return; }
+      if ($70('mc70NYBanner')) return;
+      const sb = $70('sidebar'); const anchor = $70('sbSearchWrap') || $70('sbList');
+      if (!sb || !anchor || !anchor.parentNode) return;
+      const el = document.createElement('div'); el.id = 'mc70NYBanner';
+      el.innerHTML = '<span class="mc70-nyb-ico">🎄</span><div><b>С Новым годом!</b><small>Поздравьте близких подарками — праздничные подарки уже в разделе «Подарки».</small></div><button type="button" aria-label="Закрыть">✕</button>';
+      el.querySelector('button').addEventListener('click', e => { e.stopPropagation(); try { localStorage.setItem(key, '1'); } catch (_) {} el.remove(); });
+      el.querySelector('div').addEventListener('click', () => { try { switchTab('other'); setTimeout(() => { try { window.mc9Go && window.mc9Go('gifts'); } catch (_) {} }, 120); } catch (_) {} });
+      anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    } catch (_) {}
+  }
+
+  /* =====================================================================
+     6. Каналы: статистика без «половинки» шапки, красивый редактор, подарки
+     ===================================================================== */
+  try {
+    const hub = window.mcChHub;
+    if (typeof hub === 'function') {
+      const wrappedHub = function (id, tab) { try { window.__mc70ChHubId = id; } catch (_) {} return hub.apply(this, arguments); };
+      window.mcChHub = wrappedHub;
+    }
+  } catch (_) {}
+
+  try {
+    const stats = window.mcChStatsOpen;
+    if (typeof stats === 'function') {
+      const wrappedStats = function () {
+        const r = stats.apply(this, arguments);
+        const clean = () => {
+          try {
+            const sh = $70('mcChStats60') || $70('mcChSt'); if (!sh) return;
+            sh.querySelectorAll('.mc60-hub-head').forEach(x => x.remove());
+            const body = sh.querySelector('.mc60-body') || sh.querySelector('.mc-sheet');
+            if (body) body.style.paddingTop = 'calc(18px + env(safe-area-inset-top, 0px))';
+            if (!sh.querySelector('.mc70-stats-x')) {
+              const b = document.createElement('button'); b.type = 'button'; b.className = 'mc70-stats-x'; b.textContent = '✕'; b.setAttribute('aria-label', 'Закрыть');
+              b.onclick = () => { try { mcCloseSheet('mcChStats60'); } catch (_) {} try { mcCloseSheet('mcChSt'); } catch (_) {} };
+              sh.appendChild(b);
+            }
+          } catch (_) {}
+        };
+        setTimeout(clean, 20); setTimeout(clean, 300);
+        return r;
+      };
+      mcChStatsOpen = wrappedStats; window.mcChStatsOpen = wrappedStats;
+    }
+  } catch (_) {}
+
+  function mc70ChEditor(cid) {
+    let id = cid || (state.chat && state.chat.type === 'channel' ? state.chat.id : null) || window.__mc70ChHubId;
+    const c = (state.channels && state.channels[id]) || (state.chat && state.chat.id === id ? state.chat : null);
+    if (!c) return T70('Канал не найден', '⚠');
+    if (c.ownerId !== uid70()) return T70('Изменять шапку может только владелец канала', '🔒');
+    window.__mc70EditCid = id; window.__mc70EditAv = '';
+    const av = c.avatar ? `<div class="avatar" id="mc70CheAv" style="background-image:url('${E70(c.avatar)}')"></div>` : `<div class="avatar" id="mc70CheAv">📢</div>`;
+    try {
+      mcSheet('mc70ChEdit', `${mcSheetHead('Редактирование канала', 'mc70ChEdit')}<div class="mc-sheet-body mc70-che">
+        <div class="avatar-row">${av}<input id="mc70CheFile" type="file" accept="image/*" hidden><button type="button" class="btn btn-secondary auto" style="width:auto;padding:8px 12px;border-radius:12px" onclick="document.getElementById('mc70CheFile').click()">Изменить фото</button></div>
+        <label>Название канала *</label><input id="mc70CheName" type="text" maxlength="60" value="${E70(c.name || '')}">
+        <label>Описание</label><textarea id="mc70CheDesc" rows="3" maxlength="300">${E70(c.description || '')}</textarea>
+        <label>Юзернейм (без @)</label><input id="mc70CheUser" type="text" maxlength="32" autocapitalize="off" spellcheck="false" placeholder="metro_news" value="${E70(String(c.username || '').replace(/^@/, ''))}">
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="mcCloseSheet('mc70ChEdit')">Отмена</button><button type="button" class="btn btn-primary" onclick="mc70ChEditorSave()">Сохранить</button></div>
+      </div>`, { cls: 'mc70-che-sheet' });
+      setTimeout(() => {
+        const f = $70('mc70CheFile'); if (!f) return;
+        f.addEventListener('change', async () => {
+          const file = f.files && f.files[0]; if (!file) return;
+          if (!file.type.startsWith('image/')) return T70('Выберите файл изображения', '⚠');
+          if (file.size > 12 * 1024 * 1024) return T70('Фото должно быть меньше 12 МБ', '⚠');
+          try {
+            const data = await compressImage(file, 48 * 1024, 384);
+            window.__mc70EditAv = data;
+            const el = $70('mc70CheAv'); if (el) { el.style.backgroundImage = `url("${data}")`; el.textContent = ''; }
+          } catch (_) { T70('Не удалось обработать фото', '⚠'); }
+        });
+      }, 30);
+    } catch (_) {}
+  }
+  window.mc70ChEditor = mc70ChEditor;
+  window.mc70ChEditorSave = async function () {
+    const id = window.__mc70EditCid; const c = state.channels?.[id] || (state.chat?.id === id ? state.chat : null);
+    if (!c || c.ownerId !== uid70()) return T70('Недостаточно прав', '🔒');
+    const name = ($70('mc70CheName')?.value || '').trim();
+    const description = ($70('mc70CheDesc')?.value || '').trim();
+    const username = ($70('mc70CheUser')?.value || '').trim().replace(/^@+/, '').toLowerCase();
+    if (!name) return T70('Введите название канала', '⚠');
+    if (username && !/^[a-z0-9_]{3,32}$/.test(username)) return T70('Юзернейм: 3–32 символа, латиница, цифры и _', '⚠');
+    const patch = { name, description, username: username || null };
+    if (window.__mc70EditAv) patch.avatar = window.__mc70EditAv;
+    try {
+      await update(ref(db, 'channels/' + id), patch);
+      Object.assign(c, { name, description, username: username || '' });
+      if (patch.avatar) c.avatar = patch.avatar;
+      state.channels = { ...(state.channels || {}), [id]: { ...(state.channels?.[id] || {}), ...patch } };
+      if (state.chat?.id === id) state.chat = { ...state.chat, ...patch };
+      if (state.user?.uid) update(ref(db, `user_chats/${state.user.uid}/${id}`), { name, avatar: c.avatar || null, type: 'channel', ownerId: c.ownerId }).catch(() => {});
+      try { renderChatHeader(); renderList(); } catch (_) {}
+      try { mcCloseSheet('mc70ChEdit'); } catch (_) {}
+      T70('Шапка канала сохранена', '✓');
+      try { if (c.ownerId === uid70()) window.mcChHub && window.mcChHub(id, 'overview'); } catch (_) {}
+    } catch (e) { console.error('mc70 channel save', e); T70(humanErr(e) || 'Не удалось сохранить шапку канала', '⚠'); }
+  };
+  try { const _oep = openChannelProfileEditor; openChannelProfileEditor = mc70ChEditor; set70('openChannelProfileEditor', mc70ChEditor); } catch (_) {}
+
+  /* Подарки каналам */
+  async function mc70ChannelGift(cid) {
+    const id = cid || state.chat?.id; const c = state.channels?.[id] || state.chat;
+    const me = uid70(); if (!me) return T70('Войдите в аккаунт', '⚠');
+    if (!c || !id) return T70('Канал не найден', '⚠');
+    let bal = 0;
+    try { const s = await get(ref(db, 'gift_wallet/' + me + '/balance')); bal = Number(s.val() || 0); } catch (_) { bal = 0; }
+    const gifts = Array.isArray(METRO_GIFTS) ? METRO_GIFTS : [];
+    window.__mc70ChGift = { cid: id, gift: null, bal };
+    const html = `${mcSheetHead('Подарить каналу', 'mc70ChGiftSheet', `<span class="mc-gift-balance">${bal} умов</span>`)}<div class="mc-sheet-body">
+      <div class="mc-recipient" style="margin-bottom:10px"><div class="avatar square" style="width:42px;height:42px;border-radius:12px;${c.avatar ? `background:url('${E70(c.avatar)}') center/cover;` : ''}display:grid;place-items:center">${c.avatar ? '' : '📢'}</div><div class="mc-recipient-info"><b>${E70(c.name || 'Канал')}</b><small>Подарки видны всем подписчикам канала</small></div></div>
+      <div class="mc70-gift-grid">${gifts.map(g => `<button type="button" class="mc70-gift-tile${g.ny ? ' mc70-ny-gift' : ''}" data-g="${E70(g.id)}"><span>${E70(g.emoji)}</span><b>${E70(g.name)}</b><small>${Number(g.cost)} умов</small></button>`).join('')}</div>
+      <textarea id="mc70ChGiftNote" class="onb-input" rows="2" maxlength="160" placeholder="Поздравление (необязательно)"></textarea>
+      <button type="button" class="btn btn-primary" id="mc70ChGiftGo" disabled onclick="mc70ChannelGiftSend()">Выберите подарок</button>
+    </div>`;
+    try { mcSheet('mc70ChGiftSheet', html); } catch (_) {}
+    setTimeout(() => {
+      document.querySelectorAll('#mc70ChGiftSheet [data-g]').forEach(b => b.addEventListener('click', () => {
+        const g = gifts.find(x => x.id === b.dataset.g); if (!g) return;
+        window.__mc70ChGift.gift = g;
+        document.querySelectorAll('#mc70ChGiftSheet [data-g]').forEach(x => x.classList.toggle('active', x === b));
+        const go = $70('mc70ChGiftGo'); if (go) { go.disabled = false; go.textContent = `Подарить ${g.emoji} ${g.name} · ${g.cost} умов`; }
+      }));
+    }, 30);
+  }
+  window.mc70ChannelGift = mc70ChannelGift;
+  window.mc70ChannelGiftSend = async function () {
+    const st = window.__mc70ChGift; if (!st || !st.gift || !st.cid) return;
+    const me = uid70(); const g = st.gift;
+    if (st.bal < Number(g.cost)) return T70(`Недостаточно умов: нужно ${g.cost}, на балансе ${st.bal}`, '🎁');
+    const go = $70('mc70ChGiftGo'); if (go) { go.disabled = true; go.textContent = 'Отправляем…'; }
+    try {
+      const res = await mcSpendUms(me, Number(g.cost));
+      st.bal = res.balance;
+      if (!res.ok) { if (go) { go.disabled = false; go.textContent = 'Подарить'; } return T70(`Недостаточно умов: нужно ${g.cost}, на балансе ${res.balance}`, '🎁'); }
+      const c = state.channels?.[st.cid] || state.chat || {};
+      const fromName = state.profile?.displayName || state.profile?.username || 'Пользователь';
+      const note = ($70('mc70ChGiftNote')?.value || '').trim().slice(0, 160);
+      const gid = push(ref(db, 'channel_gifts/' + st.cid)).key;
+      const item = { giftId: g.id, name: g.name, emoji: g.emoji, cost: Number(g.cost), fromUid: me, fromName, note: note || null, channelId: st.cid, channelName: c.name || 'Канал', createdAt: Date.now() };
+      await set(ref(db, 'channel_gifts/' + st.cid + '/' + gid), item);
+      try { await set(ref(db, 'gift_transfers/' + gid), { from: me, to: st.cid, channel: true, giftId: g.id, cost: Number(g.cost), createdAt: Date.now() }); } catch (_) {}
+      try { mcCloseSheet('mc70ChGiftSheet'); } catch (_) {}
+      try { mcGiftCelebrate(g, c.name || 'Канал'); } catch (_) { T70('Подарок отправлен каналу', '🎁'); }
+      try { mc70ChannelGiftsUi(st.cid); } catch (_) {}
+    } catch (e) {
+      console.error('channel gift', e);
+      if (go) { go.disabled = false; go.textContent = 'Подарить'; }
+      T70(/permission|denied/i.test(String(e?.message || e?.code || '')) ? 'Нет доступа: обновите правила Firebase (channel_gifts)' : (e?.message || 'Не удалось отправить подарок'), '⚠');
+    }
+  };
+  async function mc70ChannelGiftsUi(cid) {
+    const id = cid || (state.chat?.type === 'channel' ? state.chat.id : null); if (!id) return;
+    const box = $70('chatInfoContent') || document.querySelector('#mcChHub .mc60-body'); if (!box) return;
+    if (!box.querySelector('.mc70-chg-group') && box.querySelector('.modal-actions')) {
+      const grp = document.createElement('div'); grp.className = 'settings-group mc70-chg-group';
+      grp.innerHTML = '<h3>🎁 Подарки каналу</h3><div class="mc70-chg-list" id="mc70ChGiftList"><span class="set-sub">Загрузка…</span></div>';
+      box.querySelector('.modal-actions').parentNode.insertBefore(grp, box.querySelector('.modal-actions'));
+    }
+    const list = $70('mc70ChGiftList'); if (!list) return;
+    try {
+      const s = await get(ref(db, 'channel_gifts/' + id));
+      const items = Object.values(s.val() || {}).filter(x => x && x.emoji);
+      list.innerHTML = items.length ? items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 24).map(x => `<span class="mc70-chg-chip" title="${E70((x.fromName || '') + (x.note ? ': ' + x.note : ''))}"><span>${E70(x.emoji)}</span>${E70(x.name || 'Подарок')}</span>`).join('') : '<span class="set-sub">Подарков пока нет. Будьте первым!</span>';
+    } catch (_) { list.innerHTML = '<span class="set-sub">Не удалось загрузить подарки</span>'; }
+  }
+  window.mc70ChannelGiftsUi = mc70ChannelGiftsUi;
+  try {
+    const _rcp = renderChannelProfile;
+    if (typeof _rcp === 'function') {
+      const wrapped = function () {
+        const r = _rcp.apply(this, arguments);
+        try {
+          const c = state.chat; const box = $70('chatInfoContent');
+          if (c && c.type === 'channel' && box) {
+            const acts = box.querySelector('.modal-actions');
+            if (acts && !acts.querySelector('.mc70-cg-btn')) {
+              const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary mc70-cg-btn'; b.textContent = '🎁 Подарить каналу';
+              b.addEventListener('click', () => mc70ChannelGift(c.id));
+              acts.insertBefore(b, acts.firstChild);
+            }
+            setTimeout(() => mc70ChannelGiftsUi(c.id), 40);
+          }
+        } catch (_) {}
+        return r;
+      };
+      renderChannelProfile = wrapped; set70('renderChannelProfile', wrapped);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     7. Свои смайлики: паки, избранное, статус, отправка, реакции
+     ===================================================================== */
+  const EMO_KEY = uid => 'mc70_emoji_packs_' + (uid || 'guest');
+  const EMO_FAV = uid => 'mc70_emoji_fav_' + (uid || 'guest');
+  function emoPacks() { try { const a = JSON.parse(localStorage.getItem(EMO_KEY(uid70())) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function emoSave(p) { try { localStorage.setItem(EMO_KEY(uid70()), JSON.stringify(p)); return true; } catch (e) { T70('Недостаточно места для сохранения смайликов', '⚠'); return false; } }
+  function emoFavs() { try { const a = JSON.parse(localStorage.getItem(EMO_FAV(uid70())) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function emoFavsSave(a) { try { localStorage.setItem(EMO_FAV(uid70()), JSON.stringify(a.slice(0, 200))); } catch (_) {} }
+  function emoAll() { const out = []; emoPacks().forEach(p => (p.items || []).forEach(it => out.push({ ...it, pack: p.name, packId: p.id }))); return out; }
+  window.__mc70Emo = { packs: emoPacks, all: emoAll, favs: emoFavs };
+
+  function mc70EmojiHub() {
+    const wrap = $70('settingsPanel'); if (!wrap) return;
+    window.__mc70OtherView = 'emoji';
+    let packs = emoPacks(); const favs = emoFavs();
+    const all = emoAll();
+    const tile = it => `<button type="button" class="mc70-emoji-tile" data-url="${E70(it.url)}" title="${E70(it.pack || 'Смайлик')}"><img src="${E70(it.url)}" alt="Смайлик" loading="lazy">${favs.includes(it.url) ? '<span class="fav">⭐</span>' : ''}</button>`;
+    const sec = (title, inner, extra = '') => `<div class="mc70-emoji-card"><h3><span>${title}</span>${extra}</h3>${inner}</div>`;
+    wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="renderOtherHome()">← Прочее</button><div class="settings-title">Создать Emoji</div></div>
+      <div class="settings-wrap">
+        <div class="mc70-emoji-hero"><h2>Смайлики Metro</h2><p>Загружайте PNG, WebP и GIF. Ставьте свои смайлики на статус, отправляйте друзьям в чат и используйте в реакциях.</p></div>
+        ${sec('⭐ Избранное', all.filter(it => favs.includes(it.url)).length ? `<div class="mc70-emoji-grid">${all.filter(it => favs.includes(it.url)).map(tile).join('')}</div>` : '<p class="set-sub">Пока пусто. Откройте смайлик и нажмите «В избранное».</p>')}
+        ${sec('➕ Новый набор', `<div class="mc70-emoji-pack-head"><input id="mc70PackName" maxlength="30" placeholder="Название набора, например «Кошки»" autocomplete="off"><button type="button" title="Создать набор" onclick="mc70EmojiPackCreate()">＋</button></div><p class="set-sub">После создания набора загрузите в него смайлики кнопкой «Добавить смайлики».</p>`)}
+        ${sec('Загрузить смайлик', `<div class="mc70-emoji-actions"><label class="btn btn-primary mc-file-btn">📤 Добавить смайлики<input type="file" id="mc70EmoFile" accept="image/png,image/webp,image/gif" multiple hidden></label></div><p class="set-sub">PNG, WebP или GIF до 180 КБ. Файлы попадут в выбранный набор.</p>`)}
+        ${packs.length ? packs.map(p => sec(`${E70(p.name)} <small style="font-weight:600;color:var(--text-2)">· ${(p.items || []).length}</small>`, (p.items || []).length ? `<div class="mc70-emoji-grid">${p.items.map(tile).join('')}</div>` : '<p class="set-sub">В наборе пока нет смайликов.</p>', `<button type="button" class="mini-btn" title="Удалить набор" onclick="mc70EmojiPackDelete('${E70(p.id)}')">🗑</button>`)).join('') : sec('Наборы', '<p class="set-sub">Наборов пока нет — создайте первый выше.</p>')}
+      </div>`;
+    wrap.querySelectorAll('.mc70-emoji-tile').forEach(b => b.addEventListener('click', () => mc70EmojiOpen(b.dataset.url)));
+    setTimeout(() => {
+      const f = $70('mc70EmoFile'); if (!f) return;
+      f.addEventListener('change', () => {
+        const files = Array.from(f.files || []); f.value = '';
+        if (!files.length) return;
+        if (!emoPacks().length) emoSave([{ id: 'p_' + Date.now().toString(36), name: 'Мои смайлики', createdAt: Date.now(), items: [] }]);
+        const p = emoPacks(); const pack = p[p.length - 1];
+        let done = 0, skipped = 0;
+        files.forEach(file => {
+          if (!/^image\/(png|webp|gif)$/.test(file.type)) { skipped++; return; }
+          if (file.size > 180 * 1024) { skipped++; return; }
+          const fr = new FileReader();
+          fr.onload = () => {
+            const url = String(fr.result || '');
+            if (!/^data:image\/(png|webp|gif);base64,/i.test(url)) { skipped++; return; }
+            pack.items = pack.items || []; pack.items.push({ id: 'e_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url, at: Date.now() });
+            if (++done + skipped === files.length) { if (emoSave(p)) { T70(`Добавлено: ${done}${skipped ? ', пропущено: ' + skipped : ''}`, '😀'); mc70EmojiHub(); } }
+          };
+          fr.onerror = () => { skipped++; if (done + skipped === files.length) { emoSave(p); mc70EmojiHub(); } };
+          fr.readAsDataURL(file);
+        });
+      });
+    }, 30);
+  }
+  window.mc70EmojiHub = mc70EmojiHub;
+  window.mc70EmojiPackCreate = function () {
+    const name = ($70('mc70PackName')?.value || '').trim(); if (!name) return T70('Введите название набора', '⚠');
+    const p = emoPacks(); p.push({ id: 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name.slice(0, 30), createdAt: Date.now(), items: [] });
+    if (emoSave(p)) { T70('Набор создан', '✓'); mc70EmojiHub(); }
+  };
+  window.mc70EmojiPackDelete = function (id) {
+    if (!window.confirm || !confirm('Удалить набор и все его смайлики?')) return;
+    const p = emoPacks().filter(x => x.id !== id); if (emoSave(p)) { mc70EmojiHub(); T70('Набор удалён', '🗑'); }
+  };
+  function mc70EmojiOpen(url) {
+    window.__mc70EmoCur = url;
+    const favs = emoFavs(); const isFav = favs.includes(url);
+    mcSheet('mc70EmojiSheet', `${mcSheetHead('Смайлик', 'mc70EmojiSheet')}<div class="mc-sheet-body mc70-emoji-sheet"><img class="big" src="${E70(url)}" alt="Смайлик"><div class="btns">
+      <button type="button" class="btn btn-primary wide" onclick="mc70EmojiSetStatus()">😀 Поставить на статус</button>
+      <button type="button" class="btn btn-secondary" onclick="mc70EmojiSend()">💬 Отправить в чат</button>
+      <button type="button" class="btn btn-secondary" onclick="mc70EmojiToggleFav()">${isFav ? '☆ Убрать из избранного' : '⭐ В избранное'}</button>
+      <button type="button" class="btn btn-secondary wide" onclick="mc70EmojiAsReaction()">❤️ Выбрать реакцию в чате</button>
+      <button type="button" class="btn btn-ghost wide" onclick="mcCloseSheet('mc70EmojiSheet')">Закрыть</button>
+    </div></div>`);
+  }
+  window.mc70EmojiSetStatus = async function () {
+    const url = window.__mc70EmoCur; const me = uid70(); if (!url || !me) return;
+    try {
+      await set(ref(db, 'user_status/' + me), { emoji: 'mcce:' + url, at: now() });
+      state.status51 = state.status51 || {}; state.status51[me] = 'mcce:' + url;
+      try { mcCloseSheet('mc70EmojiSheet'); } catch (_) {}
+      try { window.mc51PaintStatusTags && window.mc51PaintStatusTags(); } catch (_) {}
+      try { renderList(); if (state.chat) renderChatHeader(); } catch (_) {}
+      T70('Статус обновлён', '😀');
+    } catch (e) { T70('Не удалось сохранить статус', '⚠'); }
+  };
+  window.mc70EmojiSend = function () {
+    const url = window.__mc70EmoCur; if (!url) return;
+    if (!state.chat || !state.user) return T70('Сначала откройте чат', '⚠');
+    try { mcCloseSheet('mc70EmojiSheet'); } catch (_) {}
+    state.pendingAttachment = { type: 'image', imageData: url };
+    try { sendMessage(); } catch (e) { T70('Не удалось отправить смайлик', '⚠'); }
+  };
+  window.mc70EmojiToggleFav = function () {
+    const url = window.__mc70EmoCur; if (!url) return;
+    let favs = emoFavs();
+    if (favs.includes(url)) favs = favs.filter(x => x !== url); else favs.unshift(url);
+    emoFavsSave(favs);
+    try { mcCloseSheet('mc70EmojiSheet'); } catch (_) {}
+    if (($70('settingsPanel')?.textContent || '').includes('Создать Emoji')) mc70EmojiHub();
+    T70(favs.includes(url) ? 'Добавлено в избранное' : 'Убрано из избранного', '⭐');
+  };
+  window.mc70EmojiAsReaction = function () {
+    const url = window.__mc70EmoCur; if (!url) return;
+    try { mcCloseSheet('mc70EmojiSheet'); } catch (_) {}
+    if (!state.chat || !state.messages || !state.messages.length) return T70('Откройте чат с сообщениями и нажмите «Реакция» у сообщения', 'ℹ️');
+    const last = [...state.messages].reverse().find(m => m && !m.deleted && !m.system);
+    if (!last) return T70('В чате пока нет сообщений', 'ℹ️');
+    try { toggleReaction(last.id, 'mcce:' + url); T70('Реакция поставлена', '❤️'); } catch (_) {}
+  };
+
+  /* Статус-тег умеет показывать свои смайлики-картинки */
+  try {
+    if (typeof window.mc51StatusTag === 'function') {
+      const oldTag = window.mc51StatusTag;
+      window.mc51StatusTag = function (uid) {
+        try {
+          const s = (state.status51 && state.status51[uid]) || '';
+          if (typeof s === 'string' && s.startsWith('mcce:')) {
+            const url = s.slice(5);
+            return `<span class="mc51-status-tag" data-mc51-status-uid="${E70(uid)}" title="Статус" style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 3px;border-radius:10px;background:rgba(127,127,127,.16);vertical-align:middle"><img class="mc70-status-emoji" src="${E70(url)}" alt="Статус"></span>`;
+          }
+        } catch (_) {}
+        return oldTag.apply(this, arguments);
+      };
+      if (typeof window.mc51PaintStatusTags === 'function') {
+        const oldPaint = window.mc51PaintStatusTags;
+        window.mc51PaintStatusTags = function () {
+          oldPaint.apply(this, arguments);
+          try {
+            document.querySelectorAll('[data-mc51-status-uid]').forEach(el => {
+              const uid = el.getAttribute('data-mc51-status-uid');
+              const s = (state.status51 && state.status51[uid]) || '';
+              if (typeof s === 'string' && s.startsWith('mcce:')) {
+                const url = s.slice(5);
+                const cur = el.querySelector('img.mc70-status-emoji');
+                if (cur && cur.getAttribute('src') === url) { el.style.display = 'inline-flex'; return; }
+                el.innerHTML = `<img class="mc70-status-emoji" src="${E70(url)}" alt="Статус">`;
+                el.style.display = 'inline-flex';
+              } else if (el.querySelector('img.mc70-status-emoji')) { el.innerHTML = ''; el.style.display = 'none'; }
+            });
+          } catch (_) {}
+        };
+      }
+    }
+  } catch (_) {}
+
+  /* 70 реакций + свои паки */
+  const EMO70_REACT = ['❤️','👍','👎','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😏','😢','😭','😡','🤬','🤯','😱','🥶','🤔','🤗','🤭','😴','🤤','🥴','🤢','🤮','🤧','😷','🤠','😈','👿','💀','👻','👽','🤖','💩','🔥','✨','🎉','🎊','🎆','🎇','🎁','🎄','🎅','☃️','❄️','⭐','🌟','💯','👏','🙏','💪','🤝','✌️','👌','🫶','👀','💔','💖','💝','💎','🏆','🚀','🌈','☕','🍕','⚡'];
+  function mc70ShowReactionPicker(e, msgId) {
+    try { if (e && e.preventDefault) e.preventDefault(); } catch (_) {}
+    try { if (e && e.stopPropagation) e.stopPropagation(); } catch (_) {}
+    try { if (typeof closeAllMenus === 'function') closeAllMenus(); } catch (_) {}
+    const picker = document.createElement('div');
+    picker.className = 'reaction-picker mc70-rp'; picker.id = 'reactionPicker';
+    picker.addEventListener('click', ev => ev.stopPropagation());
+    const packs = emoPacks();
+    const tabs = [{ id: 'base', name: '70 эмодзи' }].concat(packs.filter(p => (p.items || []).length).map(p => ({ id: p.id, name: p.name })));
+    const favs = emoFavs();
+    if (favs.length) tabs.splice(1, 0, { id: 'fav', name: '⭐ Избранное' });
+    picker.innerHTML = `<div class="mc70-rp-tabs">${tabs.map((t, i) => `<button type="button" data-t="${E70(t.id)}" class="${i === 0 ? 'on' : ''}">${E70(t.name)}</button>`).join('')}</div><div class="mc70-rp-grid" id="mc70RpGrid"></div>`;
+    const grid = picker.querySelector('#mc70RpGrid');
+    const draw = id => {
+      let list = [];
+      if (id === 'base') list = EMO70_REACT.map(em => ({ em }));
+      else if (id === 'fav') list = favs.map(u => ({ url: u }));
+      else { const p = packs.find(x => x.id === id); list = (p?.items || []).map(it => ({ url: it.url })); }
+      grid.innerHTML = list.length ? list.map(it => it.em ? `<button type="button" data-em="${E70(it.em)}">${E70(it.em)}</button>` : `<button type="button" data-url="${E70(it.url)}"><img src="${E70(it.url)}" alt="Реакция"></button>`).join('') : '<div class="set-sub" style="grid-column:1/-1;padding:14px">Пусто</div>';
+      grid.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const val = b.dataset.em ? b.dataset.em : 'mcce:' + b.dataset.url;
+        try { toggleReaction(msgId, val); } catch (_) {}
+        picker.remove();
+      }));
+    };
+    draw(tabs[0].id);
+    picker.querySelectorAll('.mc70-rp-tabs button').forEach(b => b.addEventListener('click', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      picker.querySelectorAll('.mc70-rp-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      draw(b.dataset.t);
+    }));
+    document.body.appendChild(picker);
+    const rect = picker.getBoundingClientRect();
+    const cx = (e && e.clientX) || innerWidth / 2; const cy = (e && e.clientY) || innerHeight / 2;
+    picker.style.left = Math.max(8, Math.min(cx - rect.width / 2, innerWidth - rect.width - 8)) + 'px';
+    picker.style.top = Math.max(8, Math.min(cy - rect.height - 10, innerHeight - rect.height - 8)) + 'px';
+  }
+  showReactionPicker = mc70ShowReactionPicker; set70('showReactionPicker', mc70ShowReactionPicker);
+
+  const _renderMessages = (typeof renderMessages === 'function') ? renderMessages : window.renderMessages;
+  renderMessages = function mc70RenderMessages() {
+    const r = _renderMessages.apply(this, arguments);
+    try {
+      const box = $70('messages'); if (!box) return r;
+      box.querySelectorAll('.reaction-chip').forEach(ch => {
+        const t = (ch.textContent || '').trim();
+        if (!t.startsWith('mcce:')) return;
+        const i = t.lastIndexOf(' ');
+        if (i < 6) return;
+        const url = t.slice(0, i).slice(5); const cnt = t.slice(i + 1);
+        ch.innerHTML = `<img class="mc70-reaction-img" src="${E70(url)}" alt="Реакция">${E70(cnt)}`;
+        ch.style.display = 'inline-flex'; ch.style.alignItems = 'center';
+      });
+      box.querySelectorAll('.mc70-status-emoji').forEach(img => {});
+    } catch (_) {}
+    return r;
+  };
+  set70('renderMessages', renderMessages);
+
+  /* Карточка «Создать Emoji» в разделе Прочее */
+  try {
+    const curOther = (typeof renderOtherHome === 'function') ? renderOtherHome : window.renderOtherHome;
+    function mc70RenderOtherHome() {
+      const r = curOther.apply(this, arguments);
+      try {
+        const wrap = $70('settingsPanel'); if (!wrap) return r;
+        if (wrap.querySelector('#mc70EmojiEntry')) return r;
+        const anchor = wrap.querySelector('.mc10-bots') || wrap.querySelector('.mc9-grid') || wrap.querySelector('.settings-wrap');
+        if (!anchor) return r;
+        const b = document.createElement('button'); b.id = 'mc70EmojiEntry'; b.type = 'button'; b.className = 'mc10-bots mc10-glass';
+        b.innerHTML = '<span>😀</span><div><b>Создать Emoji</b><small>Свои смайлики и наборы: статус, реакции, отправка</small></div>';
+        b.addEventListener('click', () => mc70EmojiHub());
+        anchor.parentNode.insertBefore(b, anchor.nextSibling);
+      } catch (_) {}
+      return r;
+    }
+    renderOtherHome = mc70RenderOtherHome; set70('renderOtherHome', mc70RenderOtherHome);
+  } catch (_) {}
+
+  /* =====================================================================
+     8. GIF из «+» (Tenor + GIPHY, строгий фильтр контента)
+     ===================================================================== */
+  const GIF70 = { q: '', busy: false, source: '', items: [] };
+  function gif70Fetch(url, map) {
+    return fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
+      const arr = map(j); if (!Array.isArray(arr) || !arr.length) throw new Error('empty'); return arr;
+    });
+  }
+  async function gif70Load(q) {
+    const grid = $70('mc70GifGrid'); if (!grid) return;
+    const query = String(q || '').trim();
+    grid.innerHTML = '<div class="mc70-gif-empty">Загрузка GIF…</div>';
+    const enc = encodeURIComponent(query);
+    const GIPHY_KEYS = ['GlVGYHkr3WSBnllca54iNt0yFbjz7L65', 'sXpGFDGZs0Dv1mmNFvYaGUvYwKX0PWIh'];
+    const mapGiphy = j => (j.data || []).map(x => {
+      const im = x.images || {};
+      const thumb = (im.fixed_width && im.fixed_width.url) || (im.downsized && im.downsized.url) || '';
+      const full = (im.downsized_medium && im.downsized_medium.url) || (im.original && im.original.url) || thumb;
+      return { thumb, full: full || thumb, title: x.title || 'GIF' };
+    }).filter(x => /^https:\/\//.test(x.thumb));
+    let items = [], src = '';
+    for (const key of GIPHY_KEYS) {
+      const giphy = `https://api.giphy.com/v1/gifs/${query ? 'search?q=' + enc + '&' : 'trending?'}api_key=${key}&limit=24&rating=pg-13&lang=ru`;
+      try { items = await gif70Fetch(giphy, mapGiphy); if (items.length) { src = 'GIPHY'; break; } } catch (_) {}
+    }
+    if (!items.length) { grid.innerHTML = '<div class="mc70-gif-empty">Не удалось загрузить GIF. Проверьте интернет или попробуйте другой запрос.<br><small>Сервис GIF: GIPHY (рейтинг PG-13, 18+ отключён).</small></div>'; return; }
+    GIF70.items = items; GIF70.source = src;
+    grid.innerHTML = items.map((it, i) => `<button type="button" data-i="${i}" title="${E70(it.title)}"><img src="${E70(it.thumb)}" alt="${E70(it.title)}" loading="lazy"></button>`).join('');
+    grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const it = items[Number(b.dataset.i)]; if (!it) return;
+      mc70GifSend(it.full);
+    }));
+  }
+  function mc70GifSend(url) {
+    if (!/^https:\/\//.test(url)) return T70('Некорректная ссылка GIF', '⚠');
+    if (!state.chat || !state.user) return T70('Откройте чат', '⚠');
+    if (state.chat.type === 'channel' && typeof canPostToChannel === 'function' && !canPostToChannel(state.chat, state.user.uid)) return T70('В канале публикуют только владелец и администраторы', '🔒');
+    try { mcCloseSheet('mc70GifSheet'); } catch (_) {}
+    state.pendingAttachment = { type: 'image', imageData: url, isGif: true };
+    try { sendMessage(); T70('GIF отправляется', '🎬'); } catch (e) { T70('Не удалось отправить GIF', '⚠'); }
+  }
+  function mc70OpenGifPicker() {
+    if (!state.chat || !state.user) return T70('Откройте чат', '⚠');
+    if (state.chat.type === 'channel' && typeof canPostToChannel === 'function' && !canPostToChannel(state.chat, state.user.uid)) return T70('В канале публикуют только владелец и администраторы', '🔒');
+    const chips = ['Тренды', 'Привет', 'Смешно', 'Кошки', 'Собаки', 'Новый год', 'Любовь', 'Танцы', 'Кофе', 'Удивление'];
+    mcSheet('mc70GifSheet', `${mcSheetHead('GIF', 'mc70GifSheet')}<div class="mc-sheet-body mc70-gif-sheet">
+      <div class="mc70-gif-search"><input id="mc70GifQ" type="search" placeholder="Поиск GIF: например, «кот»" autocomplete="off"><button type="button" class="btn btn-primary auto" style="width:auto;padding:0 16px;border-radius:14px" onclick="mc70GifSearch()">Найти</button></div>
+      <div class="mc70-gif-tabs">${chips.map((c, i) => `<button type="button" data-q="${i === 0 ? '' : E70(c)}" class="${i === 0 ? 'on' : ''}">${E70(c)}</button>`).join('')}</div>
+      <div class="mc70-gif-note">Безопасный режим: фильтр контента GIPHY PG-13, 18+ отключён.</div>
+      <div class="mc70-gif-grid" id="mc70GifGrid"><div class="mc70-gif-empty">Загрузка GIF…</div></div>
+      <div class="mc70-gif-attr">GIF предоставлены GIPHY</div>
+    </div>`, { cls: 'mc70-gif-sheet-wrap' });
+    setTimeout(() => {
+      const q = $70('mc70GifQ');
+      if (q) q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); mc70GifSearch(); } });
+      document.querySelectorAll('#mc70GifSheet .mc70-gif-tabs button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#mc70GifSheet .mc70-gif-tabs button').forEach(x => x.classList.toggle('on', x === b));
+        if (q) q.value = b.dataset.q || '';
+        gif70Load(b.dataset.q || '');
+      }));
+      gif70Load('');
+    }, 30);
+  }
+  window.mc70GifSearch = function () { gif70Load($70('mc70GifQ')?.value || ''); };
+  window.mc70OpenGifPicker = mc70OpenGifPicker;
+
+  try {
+    const curAttach = (typeof openAttachmentMenu === 'function') ? openAttachmentMenu : window.openAttachmentMenu;
+    function mc70AttachmentMenu(e) {
+      const r = curAttach.apply(this, arguments);
+      try {
+        const grid = document.querySelector('#attachMenu .mc-attach-grid');
+        if (grid && !grid.querySelector('[data-mc70gif]')) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-attach-item'; b.dataset.mc70gif = '1';
+          b.innerHTML = '<span class="mc-attach-ic">🎬</span><span>GIF</span>';
+          b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { closeAllMenus(); } catch (_) {} mc70OpenGifPicker(); });
+          grid.insertBefore(b, grid.children[2] || null);
+        }
+        const plain = document.querySelector('#attachMenu:not(:has(.mc-attach-grid))');
+        if (plain && !plain.querySelector('[data-mc70gif]')) {
+          const b = document.createElement('button'); b.type = 'button'; b.dataset.mc70gif = '1'; b.textContent = '🎬 GIF';
+          b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { closeAllMenus(); } catch (_) {} mc70OpenGifPicker(); });
+          plain.appendChild(b);
+        }
+      } catch (_) {}
+      return r;
+    }
+    openAttachmentMenu = mc70AttachmentMenu; set70('openAttachmentMenu', mc70AttachmentMenu);
+  } catch (_) {}
+
+  /* =====================================================================
+     9. Metro AI: быстрый маршрут (без долгих ожиданий)
+     ===================================================================== */
+  try {
+    if (typeof mcAICall === 'function' && typeof MC_AI_ENDPOINT === 'string') {
+      function mc70AiFast(userText, sys, history) {
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 3400);
+        return fetch(MC_AI_ENDPOINT, {
+          method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai-fast', messages: [{ role: 'system', content: sys.slice(0, 900) }, ...history, { role: 'user', content: String(userText).slice(0, 3000) }], max_tokens: 420, temperature: .6 })
+        }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => String(j?.choices?.[0]?.message?.content || '').trim()).finally(() => clearTimeout(timer));
+      }
+      mcAICall = async function mc70AICall(userText) {
+        try { if (typeof mcAILocal === 'function') { const l = mcAILocal(userText); if (l) return l; } } catch (_) {}
+        const chats = (typeof getAllChatsList === 'function') ? getAllChatsList() : [];
+        const sys = `Ты — Metro AI, быстрый и дружелюбный помощник мессенджера MetroChat. Отвечай коротко и по делу, на языке пользователя. Не выдумывай действия, которых не было. Чатов у пользователя: ${chats.length}.`;
+        let history = [];
+        try { history = mcAIHist().slice(-20).map(x => ({ role: x.r === 'u' ? 'user' : 'assistant', content: String(x.t || '').slice(0, 2500) })); } catch (_) {}
+        try { const a = await mc70AiFast(userText, sys, history); if (a) return a; } catch (e) { console.warn('Metro AI fast route:', e); }
+        try {
+          const result = await Promise.race([
+            mcMetroAiCallable({ instructions: sys, messages: [...history, { role: 'user', content: String(userText).slice(0, 5000) }] }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))
+          ]);
+          const a = String(result?.data?.text || '').trim(); if (a) return a;
+        } catch (e) { console.warn('Metro AI cloud route:', e); }
+        throw new Error('Metro AI unavailable');
+      };
+      set70('mcAICall', mcAICall);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     10. Загрузка из кэша (список чатов) + пропуск заставки + нижняя навигация
+     ===================================================================== */
+  let mc70HadCache = false;
+  try {
+    const curWelcome = (typeof showPersonalWelcome === 'function') ? showPersonalWelcome : null;
+    if (curWelcome) {
+      function mc70Welcome() {
+        if (mc70HadCache) { try { hideSplash(); } catch (_) {} return; }
+        return curWelcome.apply(this, arguments);
+      }
+      showPersonalWelcome = mc70Welcome; set70('showPersonalWelcome', mc70Welcome);
+    }
+    const curStart = (typeof startApp === 'function') ? startApp : window.startApp;
+    function mc70StartApp() {
+      try {
+        const uid = uid70();
+        if (uid) {
+          try { localStorage.setItem('mc70_last_uid', uid); } catch (_) {}
+          const raw = localStorage.getItem('mc70_chats_' + uid);
+          if (raw && !Object.keys(state.chats || {}).length) {
+            const cached = JSON.parse(raw);
+            if (cached && typeof cached === 'object') { state.chats = cached; mc70HadCache = true; }
+          }
+        }
+        if (mc70HadCache) { try { hideSplash(); } catch (_) {} }
+      } catch (_) {}
+      const r = curStart.apply(this, arguments);
+      try {
+        mc70ApplySnow(); mc70NYBanner();
+        if (mc70HadCache) { try { renderList(); } catch (_) {} }
+        mc70NavInit(); mc70NavSync();
+        if (window.MC_BOTS_V70 && typeof window.MC_BOTS_V70.mountStrip === 'function') window.MC_BOTS_V70.mountStrip();
+      } catch (_) {}
+      return r;
+    }
+    startApp = mc70StartApp; set70('startApp', mc70StartApp);
+    /* Если сохранённый вход уже есть — не держим заставку */
+    try {
+      const last = localStorage.getItem('mc70_last_uid');
+      if (last && localStorage.getItem('metrochat_boot_v2_' + last)) setTimeout(() => { try { hideSplash(); } catch (_) {} }, 60);
+    } catch (_) {}
+  } catch (_) {}
+
+  /* Нижняя навигация: плавающая «капля» и перетаскивание пальцем */
+  let mc70NavDrag = null;
+  function mc70NavSync() {
+    try {
+      const nav = $70('mobileNav'); if (!nav) return;
+      const inner = nav.querySelector('.mobile-nav-inner'); if (!inner) return;
+      let pill = inner.querySelector('.mc70-nav-pill');
+      if (!pill) { pill = document.createElement('span'); pill.className = 'mc70-nav-pill'; inner.prepend(pill); }
+      const items = Array.from(inner.querySelectorAll('.mobile-nav-item'));
+      if (!items.length) return;
+      const active = items.find(i => i.classList.contains('active')) || items[0];
+      if (mc70NavDrag) return;
+      pill.style.width = active.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+      pill.classList.remove('dragging');
+    } catch (_) {}
+  }
+  function mc70NavInit() {
+    try {
+      const nav = $70('mobileNav'); if (!nav) return;
+      const inner = nav.querySelector('.mobile-nav-inner'); if (!inner || inner.dataset.mc70nav) return;
+      inner.dataset.mc70nav = '1';
+      let moved = false, startX = 0, pointerId = null;
+      const items = () => Array.from(inner.querySelectorAll('.mobile-nav-item'));
+      const pill = () => { mc70NavSync(); return inner.querySelector('.mc70-nav-pill'); };
+      const movePillTo = x => {
+        const p = pill(); if (!p) return; const r = inner.getBoundingClientRect();
+        const itemsArr = items(); const w = itemsArr[0] ? itemsArr[0].offsetWidth : 60;
+        const left = Math.max(0, Math.min(r.width - w, x - r.left - w / 2));
+        p.classList.add('dragging'); p.style.width = w + 'px'; p.style.transform = 'translateX(' + left + 'px)';
+      };
+      const nearest = x => {
+        const arr = items(); let best = arr[0], dist = Infinity;
+        arr.forEach(it => { const r = it.getBoundingClientRect(); const d = Math.abs((r.left + r.width / 2) - x); if (d < dist) { dist = d; best = it; } });
+        return best;
+      };
+      inner.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        pointerId = e.pointerId; startX = e.clientX; moved = false;
+        try { inner.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      inner.addEventListener('pointermove', e => {
+        if (mc70NavDrag === null && pointerId === null) return;
+        if (inner.hasPointerCapture && !inner.hasPointerCapture(pointerId)) return;
+        if (!moved && Math.abs(e.clientX - startX) > 6) { moved = true; mc70NavDrag = true; }
+        if (moved) { e.preventDefault(); movePillTo(e.clientX); }
+      }, { passive: false });
+      const finish = e => {
+        if (pointerId === null) return;
+        const wasMoved = moved;
+        try { if (inner.hasPointerCapture && inner.hasPointerCapture(pointerId)) inner.releasePointerCapture(pointerId); } catch (_) {}
+        pointerId = null; mc70NavDrag = null;
+        if (wasMoved) {
+          const target = nearest(e.clientX);
+          const p = inner.querySelector('.mc70-nav-pill'); if (p) p.classList.remove('dragging');
+          inner.dataset.mc70suppress = '1';
+          setTimeout(() => { delete inner.dataset.mc70suppress; }, 60);
+          if (target) {
+            const navName = target.dataset.nav;
+            try { if (typeof window.switchTab === 'function') window.switchTab(navName); } catch (_) {}
+          }
+          mc70NavSync();
+        } else mc70NavSync();
+      };
+      inner.addEventListener('pointerup', finish);
+      inner.addEventListener('pointercancel', finish);
+      inner.addEventListener('click', e => {
+        if (inner.dataset.mc70suppress === '1') { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+      window.addEventListener('resize', () => setTimeout(mc70NavSync, 80));
+      setTimeout(mc70NavSync, 200);
+    } catch (_) {}
+  }
+  window.mc70NavSync = mc70NavSync;
+  window.mc70NavInit = mc70NavInit;
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mc70NavInit); else mc70NavInit(); } catch (_) {}
+
+  /* Публичный каркас для части 2 (боты) */
+  window.__mc70.api = { $: $70, E: E70, T: T70, toast: T70, uid: uid70, mcSheet, mcCloseSheet, mcSheetHead, state, db, ref, get, set, update, push, remove, onValue, now };
+  console.info('MetroChat ' + V70 + ' layer (part 1) loaded');
+})();
+
+/* ============================================================================
+   MetroChat b6.2.1.2NEWYEAR2027UPDATE — Боты 2.0 (полностью новая система).
+   Хранятся в localStorage владельца. Не используют старый код ботов.
+   ========================================================================== */
+(function mc70Bots(){
+  'use strict';
+  const A = window.__mc70 && window.__mc70.api;
+  if (!A) return;
+  const $ = A.$, E = A.E, T = A.T, uid = A.uid, state = A.state;
+
+  const KEY = () => 'mc70_bots_v2_' + (uid() || 'guest');
+  const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+  const save = arr => { try { localStorage.setItem(KEY(), JSON.stringify(arr)); return true; } catch (e) { T('Не удалось сохранить бота: мало места', '⚠'); return false; } };
+  const newToken = () => { try { const b = new Uint8Array(18); crypto.getRandomValues(b); return 'mcbt_' + Array.from(b).map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { return 'mcbt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } };
+  const fmtTime = ts => { try { return new Date(Number(ts) || 0).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
+  const fmtDate = ts => { try { return new Date(Number(ts) || 0).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
+  function fresh() {
+    return {
+      id: 'bot_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: 'Мой бот', emoji: '🤖', desc: '',
+      c1: '#3b82f6', c2: '#8b5cf6', ai: false, disabled: false, token: newToken(), webhook: '', webhookSecret: newToken().slice(5, 17),
+      greeting: 'Привет! Я бот. Напишите /help, чтобы узнать команды.', createdAt: Date.now(),
+      perms: { send: true, read: true, inline: true, miniapps: true, webhook: true, broadcast: true },
+      admins: [], triggers: [], subs: [], msgs: [], logs: [], broadcasts: [], stats: { users: 0, messages: 0, launches: 0 },
+      apps: { calc: true, notes: true, dice: true, custom: '' }
+    };
+  }
+  function log(bot, text, kind) {
+    bot.logs = bot.logs || [];
+    bot.logs.unshift({ at: Date.now(), text: String(text).slice(0, 240), kind: kind || 'info' });
+    if (bot.logs.length > 120) bot.logs.length = 120;
+  }
+  function patchBot(id, fn) {
+    const arr = load(); const b = arr.find(x => x.id === id); if (!b) return null;
+    fn(b); save(arr); return b;
+  }
+  const bots = () => load();
+  window.__mc70Bots = { load, save, patch: patchBot };
+
+  /* =====================================================================
+     Хаб ботов в «Настройках/Прочем»
+     ===================================================================== */
+  function hub() {
+    const wrap = $('settingsPanel'); if (!wrap) return;
+    window.__mc70OtherView = 'bots';
+    const list = load();
+    const cards = list.map(b => `<div class="mc70-bot-card">
+      <div class="mc70-bot-av" style="background:linear-gradient(135deg,${E(b.c1 || '#3b82f6')},${E(b.c2 || '#8b5cf6')})">${E(b.emoji || '🤖')}</div>
+      <div class="mc70-bot-info"><b>${E(b.name || 'Бот')}${b.disabled ? '<span class="mc70-bot-off">выключен</span>' : '<span class="mc70-bot-on">активен</span>'}</b><small>${E(b.desc || 'Ваш бот')} · @${E(b.id)}</small><small>👥 ${(b.subs || []).length} · 💬 ${Number(b.stats?.messages) || 0} · 🚀 ${Number(b.stats?.launches) || 0}</small></div>
+      <div class="mc70-bot-btns"><button type="button" class="p" data-chat="${E(b.id)}">Чат</button><button type="button" data-stu="${E(b.id)}">Настроить</button></div>
+    </div>`).join('');
+    wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="renderOtherHome()">← Прочее</button><div class="settings-title">Боты</div></div>
+      <div class="settings-wrap">
+        <div class="mc70-bots-hero"><div><b>Боты 2.0</b><small>Новая студия: права, администраторы, webhook, рассылки, мини-приложения, статистика и история действий.</small></div><button type="button" id="mc70BotNew">＋ Новый</button></div>
+        ${cards || '<div class="mc70-box" style="text-align:center"><h3>Пока нет ботов</h3><p class="set-sub" style="margin-bottom:10px">Создайте первого бота — он появится в списке чатов и в разделе «Прочее».</p><button type="button" class="btn btn-primary" id="mc70BotNew2">Создать бота</button></div>'}
+        <p class="set-sub" style="padding:4px 6px 14px">Боты хранятся в вашем аккаунте на этом устройстве. Токен и webhook нужны для внешних сервисов.</p>
+      </div>`;
+    const create = () => {
+      const arr = load(); const b = fresh(); arr.push(b); save(arr);
+      log(b, 'Бот создан');
+      save(arr);
+      window.mc70Stu(b.id, 'main');
+    };
+    $('mc70BotNew')?.addEventListener('click', create);
+    $('mc70BotNew2')?.addEventListener('click', create);
+    wrap.querySelectorAll('[data-chat]').forEach(b => b.addEventListener('click', () => openBotChat(b.dataset.chat)));
+    wrap.querySelectorAll('[data-stu]').forEach(b => b.addEventListener('click', () => window.mc70Stu(b.dataset.stu, 'main')));
+  }
+  window.mcBotsHub = hub;
+
+  /* =====================================================================
+     Студия бота
+     ===================================================================== */
+  let stuState = { id: null, tab: 'main' };
+  function studio(id, tab) {
+    const arr = load(); const b = arr.find(x => x.id === id); if (!b) { T('Бот не найден', '⚠'); return hub(); }
+    stuState = { id, tab: tab || 'main' };
+    const wrap = $('settingsPanel'); if (!wrap) return;
+    window.__mc70OtherView = 'bots';
+    const tabs = [['main', 'Основное'], ['perms', 'Права'], ['admins', 'Админы'], ['commands', 'Команды'], ['webhook', 'Webhook'], ['broadcast', 'Рассылка'], ['stats', 'Статистика'], ['history', 'История'], ['apps', 'Мини-приложения'], ['danger', 'Отключение']];
+    let body = '';
+    if (stuState.tab === 'main') {
+      body = `<div class="mc70-box"><h3>Профиль бота</h3>
+        <label>Имя</label><input id="b70Name" type="text" maxlength="32" value="${E(b.name || '')}">
+        <label>Эмодзи-аватар</label><div class="row" style="flex-wrap:wrap">${['🤖','🦊','🐱','🚀','🎧','📚','💼','🎮','🌈','⚡','🎅','🎄'].map(e => `<button type="button" class="mini-btn" style="flex:none;width:42px;height:42px;border-radius:12px;font-size:20px" data-e="${e}">${e}</button>`).join('')}</div><input id="b70Emoji" type="text" maxlength="4" value="${E(b.emoji || '🤖')}" style="margin-top:6px">
+        <label>Описание</label><input id="b70Desc" type="text" maxlength="90" value="${E(b.desc || '')}">
+        <label>Приветствие</label><textarea id="b70Greet" rows="2" maxlength="300">${E(b.greeting || '')}</textarea>
+        <div class="row"><div><label>Цвет 1</label><input id="b70C1" type="color" value="${E(/^#[0-9a-f]{6}$/i.test(b.c1 || '') ? b.c1 : '#3b82f6')}" style="height:44px;width:100%;border:0;background:none"></div><div><label>Цвет 2</label><input id="b70C2" type="color" value="${E(/^#[0-9a-f]{6}$/i.test(b.c2 || '') ? b.c2 : '#8b5cf6')}" style="height:44px;width:100%;border:0;background:none"></div></div>
+        <div class="mc70-sw"><div><b>Умные ответы (Metro AI)</b><small>Если команда не найдена, бот ответит через Metro AI</small></div><input type="checkbox" id="b70Ai" ${b.ai ? 'checked' : ''}></div>
+        <button type="button" class="btn btn-primary" id="b70SaveMain">Сохранить</button>
+        <button type="button" class="btn btn-secondary" id="b70Chat">Открыть чат с ботом</button>
+      </div>`;
+    } else if (stuState.tab === 'perms') {
+      const p = b.perms || {};
+      const sw = (k, t, s) => `<div class="mc70-sw"><div><b>${t}</b><small>${s}</small></div><input type="checkbox" data-perm="${k}" ${p[k] !== false ? 'checked' : ''}></div>`;
+      body = `<div class="mc70-box"><h3>Что бот может делать</h3>
+        ${sw('send', 'Отправлять сообщения', 'Если выключить, бот не отвечает в чате')}
+        ${sw('read', 'Читать историю чата', 'Нужно для контекста умных ответов')}
+        ${sw('inline', 'Кнопки быстрых команд', 'Показывать панель команд под полем ввода')}
+        ${sw('miniapps', 'Запускать мини-приложения', 'Встроенные и своё мини-приложение')}
+        ${sw('webhook', 'Вызывать webhook', 'Отправлять события на ваш сервер')}
+        ${sw('broadcast', 'Делать рассылку', 'Отправлять уведомления подписчикам')}
+        <p class="set-sub">Изменения сохраняются сразу.</p></div>`;
+    } else if (stuState.tab === 'admins') {
+      const admins = b.admins || [];
+      body = `<div class="mc70-box"><h3>Управляющие бота</h3><p class="set-sub">Добавьте @юзернейм или имя — человек получит доступ к настройкам бота.</p>
+        <div class="row"><input id="b70AdmIn" type="text" maxlength="40" placeholder="@username или имя" autocomplete="off"><button type="button" class="btn btn-primary auto" id="b70AdmAdd" style="padding:0 14px;height:42px">Добавить</button></div>
+        <div style="margin-top:10px">${admins.length ? admins.map((a, i) => `<div class="mc70-adm"><span>${E(a.name)}${a.role ? ' · ' + E(a.role) : ''}</span><button type="button" data-admdel="${i}">Снять</button></div>`).join('') : '<p class="set-sub">Администраторов пока нет.</p>'}</div>
+        <p class="set-sub">Владелец: вы (${E(state.profile?.username ? '@' + state.profile.username : 'текущий аккаунт')}).</p></div>`;
+    } else if (stuState.tab === 'commands') {
+      const tr = b.triggers || [];
+      body = `<div class="mc70-box"><h3>Команды и ответы</h3>
+        <div class="row"><input id="b70TrK" type="text" maxlength="40" placeholder="слово или /команда"><input id="b70TrA" type="text" maxlength="300" placeholder="ответ бота" style="flex:2"></div>
+        <button type="button" class="btn btn-primary" id="b70TrAdd">＋ Добавить команду</button>
+        <div style="margin-top:10px">${tr.length ? tr.map((t, i) => `<div class="mc70-adm"><span><b>${E(t.k)}</b> → ${E(t.a)}</span><button type="button" data-trdel="${i}">Удалить</button></div>`).join('') : '<p class="set-sub">Команд пока нет. Встроенные: /start, /help, /app.</p>'}</div></div>`;
+    } else if (stuState.tab === 'webhook') {
+      body = `<div class="mc70-box"><h3>Webhook</h3><p class="set-sub">Бот отправит POST-запрос на ваш сервер при каждом сообщении пользователя. В заголовке X-MetroBot-Token — токен бота.</p>
+        <label>URL сервера</label><input id="b70WhUrl" type="url" placeholder="https://example.com/metrochat/webhook" value="${E(b.webhook || '')}">
+        <label>Секрет подписи (X-MetroBot-Secret)</label><div class="row"><input id="b70WhSecret" type="text" value="${E(b.webhookSecret || '')}"><button type="button" class="btn btn-secondary auto" id="b70WhGen" style="padding:0 12px;height:42px">Новый</button></div>
+        <button type="button" class="btn btn-primary" id="b70WhSave">Сохранить webhook</button>
+        <button type="button" class="btn btn-secondary" id="b70WhTest">Отправить тестовое событие</button>
+        <label>Токен бота</label><div class="mc70-token" id="b70Tok">${E(b.token || '')}</div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn btn-secondary auto" id="b70TokCopy" style="padding:10px 14px">📋 Скопировать токен</button><button type="button" class="btn btn-secondary auto" id="b70TokGen" style="padding:10px 14px">↻ Перевыпустить</button></div>
+        <p class="set-sub" id="b70WhStatus"></p></div>`;
+    } else if (stuState.tab === 'broadcast') {
+      body = `<div class="mc70-box"><h3>Рассылка подписчикам</h3><p class="set-sub">Подписчиков: <b>${(b.subs || []).length}</b>. Сообщение получат все, кто писал боту.</p>
+        <textarea id="b70BcText" rows="3" maxlength="1000" placeholder="Текст рассылки…"></textarea>
+        <button type="button" class="btn btn-primary" id="b70BcSend">Отправить подписчикам</button>
+        ${(b.broadcasts || []).length ? `<div style="margin-top:12px">${b.broadcasts.slice(0, 8).map(x => `<div class="mc70-adm"><span>${E(x.text)}<br><small style="color:var(--text-2)">${E(fmtDate(x.at))} · получателей: ${Number(x.n) || 0}</small></span></div>`).join('')}</div>` : ''}</div>`;
+    } else if (stuState.tab === 'stats') {
+      const s = b.stats || {};
+      body = `<div class="mc70-box"><h3>Статистика бота</h3><div class="mc70-stat-grid"><div><b>${Number(s.users) || 0}</b><small>Пользователей</small></div><div><b>${Number(s.messages) || 0}</b><small>Сообщений</small></div><div><b>${Number(s.launches) || 0}</b><small>Запусков</small></div></div>
+        <p class="set-sub" style="margin-top:10px">Создан: ${E(fmtDate(b.createdAt))}. Команд: ${(b.triggers || []).length}. Подписчиков: ${(b.subs || []).length}. Рассылок: ${(b.broadcasts || []).length}.</p></div>`;
+    } else if (stuState.tab === 'history') {
+      const logs = b.logs || [];
+      body = `<div class="mc70-box"><div class="row" style="justify-content:space-between"><h3 style="margin:0">История активности</h3><button type="button" class="btn btn-secondary auto" id="b70LogClear" style="padding:6px 10px;font-size:12px">Очистить</button></div>
+        <div style="margin-top:8px">${logs.length ? logs.slice(0, 80).map(l => `<div class="mc70-log"><time>${E(fmtDate(l.at))}</time><span>${E(l.text)}</span></div>`).join('') : '<p class="set-sub">Событий пока нет.</p>'}</div></div>`;
+    } else if (stuState.tab === 'apps') {
+      const ap = b.apps || {};
+      body = `<div class="mc70-box"><h3>Мини-приложения</h3><p class="set-sub">Запускаются прямо в чате с ботом. Команда /app тоже работает.</p>
+        <div class="mc70-sw"><div><b>🧮 Калькулятор</b><small>Быстрый расчёт выражений</small></div><input type="checkbox" data-app="calc" ${ap.calc !== false ? 'checked' : ''}></div>
+        <div class="mc70-sw"><div><b>📝 Заметки</b><small>Личные заметки внутри бота</small></div><input type="checkbox" data-app="notes" ${ap.notes !== false ? 'checked' : ''}></div>
+        <div class="mc70-sw"><div><b>🎲 Кубик</b><small>Случайное число и бросок кубика</small></div><input type="checkbox" data-app="dice" ${ap.dice !== false ? 'checked' : ''}></div>
+        <label>Своё мини-приложение (URL, https://)</label><input id="b70AppUrl" type="url" placeholder="https://example.com/app" value="${E(ap.custom || '')}">
+        <button type="button" class="btn btn-primary" id="b70AppSave">Сохранить мини-приложения</button></div>`;
+    } else if (stuState.tab === 'danger') {
+      body = `<div class="mc70-box"><h3>Отключение и удаление</h3>
+        <div class="mc70-sw"><div><b>Бот отключён</b><small>Временно остановить ответы бота. Данные сохранятся.</small></div><input type="checkbox" id="b70Disabled" ${b.disabled ? 'checked' : ''}></div>
+        <button type="button" class="btn btn-secondary" id="b70Wipe">Очистить чат и историю</button>
+        <button type="button" class="btn" id="b70Delete" style="background:#dc2626;color:#fff">Удалить бота навсегда</button></div>`;
+    }
+    wrap.innerHTML = `<div class="settings-header"><button class="settings-back-btn" onclick="mcBotsHub()">← Боты</button><div class="settings-title">${E(b.emoji || '🤖')} ${E(b.name || 'Бот')}</div></div>
+      <div class="settings-wrap">
+        <div class="mc70-bot-card"><div class="mc70-bot-av" style="background:linear-gradient(135deg,${E(b.c1 || '#3b82f6')},${E(b.c2 || '#8b5cf6')})">${E(b.emoji || '🤖')}</div><div class="mc70-bot-info"><b>${E(b.name || 'Бот')}</b><small>@${E(b.id)} · ${b.disabled ? 'выключен' : 'активен'}</small></div><div class="mc70-bot-btns"><button type="button" class="p" onclick="mcBotsHub()">К списку</button></div></div>
+        <div class="mc70-stu-tabs">${tabs.map(t => `<button type="button" data-tab="${t[0]}" class="${stuState.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
+        ${body}
+      </div>`;
+    wrap.querySelectorAll('.mc70-stu-tabs [data-tab]').forEach(x => x.addEventListener('click', () => studio(id, x.dataset.tab)));
+    bindStudio(b);
+  }
+  function bindStudio(b) {
+    const id = b.id;
+    const save0 = (fn, msg) => { const nb = patchBot(id, fn); if (nb) { log(nb, msg || 'Настройки сохранены'); save(load()); } return nb; };
+    $('b70SaveMain')?.addEventListener('click', () => {
+      patchBot(id, x => { x.name = ($('b70Name')?.value || '').trim().slice(0, 32) || 'Бот'; x.emoji = ($('b70Emoji')?.value || '').trim().slice(0, 4) || '🤖'; x.desc = ($('b70Desc')?.value || '').trim().slice(0, 90); x.greeting = ($('b70Greet')?.value || '').trim().slice(0, 300); x.c1 = $('b70C1')?.value || '#3b82f6'; x.c2 = $('b70C2')?.value || '#8b5cf6'; x.ai = !!$('b70Ai')?.checked; log(x, 'Профиль обновлён'); save(load()); });
+      T('Сохранено', '✓'); studio(id, 'main');
+    });
+    $('b70Chat')?.addEventListener('click', () => openBotChat(id));
+    document.querySelectorAll('#settingsPanel .mc70-box [data-e]').forEach(btn => btn.addEventListener('click', () => { const inp = $('b70Emoji'); if (inp) inp.value = btn.dataset.e; }));
+    document.querySelectorAll('#settingsPanel [data-perm]').forEach(inp => inp.addEventListener('change', () => {
+      patchBot(id, x => { x.perms = x.perms || {}; x.perms[inp.dataset.perm] = inp.checked; log(x, 'Право «' + inp.dataset.perm + '»: ' + (inp.checked ? 'вкл' : 'выкл')); }); T('Права сохранены', '✓');
+    }));
+    $('b70AdmAdd')?.addEventListener('click', () => {
+      const v = ($('b70AdmIn')?.value || '').trim(); if (!v) return T('Введите @юзернейм или имя', '⚠');
+      patchBot(id, x => { x.admins = x.admins || []; if (x.admins.some(a => a.name.toLowerCase() === v.toLowerCase())) return; x.admins.push({ name: v, role: 'управляющий', at: Date.now() }); log(x, 'Добавлен администратор: ' + v); }); studio(id, 'admins'); T('Администратор добавлен', '✓');
+    });
+    document.querySelectorAll('#settingsPanel [data-admdel]').forEach(btn => btn.addEventListener('click', () => {
+      patchBot(id, x => { const a = x.admins || []; const removed = a.splice(Number(btn.dataset.admdel), 1)[0]; log(x, 'Снят администратор: ' + (removed?.name || '')); }); studio(id, 'admins');
+    }));
+    $('b70TrAdd')?.addEventListener('click', () => {
+      const k = ($('b70TrK')?.value || '').trim().slice(0, 40); const a = ($('b70TrA')?.value || '').trim().slice(0, 300);
+      if (!k || !a) return T('Заполните команду и ответ', '⚠');
+      patchBot(id, x => { x.triggers = x.triggers || []; x.triggers.push({ k, a }); log(x, 'Добавлена команда ' + k); }); studio(id, 'commands'); T('Команда добавлена', '✓');
+    });
+    document.querySelectorAll('#settingsPanel [data-trdel]').forEach(btn => btn.addEventListener('click', () => {
+      patchBot(id, x => { (x.triggers || []).splice(Number(btn.dataset.trdel), 1); log(x, 'Удалена команда'); }); studio(id, 'commands');
+    }));
+    $('b70WhSave')?.addEventListener('click', () => {
+      const url = ($('b70WhUrl')?.value || '').trim(); const sec = ($('b70WhSecret')?.value || '').trim();
+      if (url && !/^https:\/\//i.test(url) && !/^http:\/\/localhost/i.test(url)) return T('Webhook должен начинаться с https://', '⚠');
+      patchBot(id, x => { x.webhook = url; x.webhookSecret = sec; log(x, url ? 'Webhook сохранён' : 'Webhook удалён'); }); T('Webhook сохранён', '✓'); studio(id, 'webhook');
+    });
+    $('b70WhGen')?.addEventListener('click', () => { patchBot(id, x => { x.webhookSecret = newToken().slice(5, 17); log(x, 'Новый секрет webhook'); }); studio(id, 'webhook'); });
+    $('b70WhTest')?.addEventListener('click', async () => {
+      const st = $('b70WhStatus'); const cur = load().find(x => x.id === id); if (!cur) return;
+      if (!cur.webhook) { if (st) st.textContent = 'Сначала укажите URL и сохраните webhook.'; return; }
+      if (st) st.textContent = 'Отправляем тестовое событие…';
+      const r = await fireWebhook(cur, 'test', { message: 'Тестовое событие MetroChat' });
+      if (st) st.textContent = r.ok ? 'Событие отправлено (запрос ушёл на сервер).' : 'Не удалось отправить: проверьте URL и доступность сервера.';
+      patchBot(id, x => log(x, 'Тест webhook: ' + (r.ok ? 'отправлен' : 'ошибка')));
+    });
+    $('b70TokCopy')?.addEventListener('click', async () => {
+      const cur = load().find(x => x.id === id); if (!cur) return;
+      try { await navigator.clipboard.writeText(cur.token); T('Токен скопирован', '📋'); } catch (_) { T('Не удалось скопировать токен', '⚠'); }
+    });
+    $('b70TokGen')?.addEventListener('click', () => {
+      patchBot(id, x => { x.token = newToken(); log(x, 'Токен перевыпущен (старый больше не работает)'); }); T('Новый токен создан', '🔑'); studio(id, 'webhook');
+    });
+    $('b70BcSend')?.addEventListener('click', () => {
+      const cur = load().find(x => x.id === id); if (!cur) return;
+      if (cur.perms && cur.perms.broadcast === false) return T('Рассылка выключена в правах бота', '🔒');
+      const text = ($('b70BcText')?.value || '').trim(); if (!text) return T('Введите текст рассылки', '⚠');
+      const n = (cur.subs || []).length;
+      patchBot(id, x => {
+        x.broadcasts = x.broadcasts || []; x.broadcasts.unshift({ text: text.slice(0, 1000), at: Date.now(), n });
+        x.msgs = x.msgs || []; x.msgs.push({ from: 'b', text: '📢 ' + text.slice(0, 1000), at: Date.now(), bc: true });
+        if (x.msgs.length > 200) x.msgs.splice(0, x.msgs.length - 200);
+        log(x, `Рассылка отправлена: ${n} получател(ям)`);
+      });
+      T(`Рассылка отправлена: ${n} подписчик(ов)`, '📢'); studio(id, 'broadcast');
+    });
+    document.querySelectorAll('#settingsPanel [data-app]').forEach(inp => inp.addEventListener('change', () => { patchBot(id, x => { x.apps = x.apps || {}; x.apps[inp.dataset.app] = inp.checked; }); }));
+    $('b70AppSave')?.addEventListener('click', () => {
+      const url = ($('b70AppUrl')?.value || '').trim();
+      if (url && !/^https:\/\//i.test(url)) return T('Мини-приложение должно начинаться с https://', '⚠');
+      patchBot(id, x => { x.apps = x.apps || {}; x.apps.custom = url; x.perms = x.perms || {}; x.perms.miniapps = true; log(x, url ? 'Сохранено мини-приложение' : 'Мини-приложение удалено'); }); T('Сохранено', '✓'); studio(id, 'apps');
+    });
+    $('b70Disabled')?.addEventListener('change', e => { patchBot(id, x => { x.disabled = !!e.target.checked; log(x, x.disabled ? 'Бот отключён' : 'Бот включён'); }); T(e.target.checked ? 'Бот отключён' : 'Бот включён', e.target.checked ? '⏸' : '▶'); });
+    $('b70Wipe')?.addEventListener('click', () => {
+      if (!confirm('Очистить переписку и историю бота? Настройки сохранятся.')) return;
+      patchBot(id, x => { x.msgs = []; x.logs = []; log(x, 'Чат и история очищены'); }); studio(id, 'history'); T('Очищено', '🧹');
+    });
+    $('b70LogClear')?.addEventListener('click', () => { patchBot(id, x => { x.logs = []; }); studio(id, 'history'); });
+    $('b70Delete')?.addEventListener('click', () => {
+      if (!confirm('Удалить бота навсегда? Это действие нельзя отменить.')) return;
+      save(load().filter(x => x.id !== id)); closeBotChat(); T('Бот удалён', '🗑'); hub();
+    });
+  }
+  window.mc70Stu = studio;
+
+  /* =====================================================================
+     Webhook (реальный POST, не блокирует интерфейс)
+     ===================================================================== */
+  async function fireWebhook(bot, event, data) {
+    try {
+      if (!bot || !bot.webhook || !/^https?:\/\//i.test(bot.webhook)) return { ok: false, skipped: true };
+      if (bot.perms && bot.perms.webhook === false) return { ok: false, skipped: true };
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 4500);
+      let res;
+      try {
+        res = await fetch(bot.webhook, {
+          method: 'POST', signal: ctrl.signal, mode: 'cors', keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'X-MetroBot-Token': bot.token || '', 'X-MetroBot-Secret': bot.webhookSecret || '', 'X-MetroBot-Event': event },
+          body: JSON.stringify({ event, bot: bot.id, at: Date.now(), data: data || {} })
+        });
+      } finally { clearTimeout(timer); }
+      return { ok: !!res && (res.ok || res.type === 'opaque') };
+    } catch (e) { return { ok: false, error: String(e?.message || e) }; }
+  }
+
+  /* =====================================================================
+     Чат с ботом
+     ===================================================================== */
+  let bv = { id: null, app: null, noteOpen: false };
+  function openBotChat(id) {
+    const bot = load().find(x => x.id === id); if (!bot) return T('Бот не найден', '⚠');
+    closeBotChat();
+    bv = { id, app: null, noteOpen: false };
+    const el = document.createElement('div'); el.className = 'mc70-bv'; el.id = 'mc70BotView';
+    el.innerHTML = `<div class="mc70-bv-head">
+        <div class="mc70-bot-av sm" style="background:linear-gradient(135deg,${E(bot.c1 || '#3b82f6')},${E(bot.c2 || '#8b5cf6')})">${E(bot.emoji || '🤖')}</div>
+        <div class="mc70-bv-title"><b>${E(bot.name || 'Бот')}</b><small>${bot.disabled ? 'отключён владельцем' : '@' + E(bot.id) + ' · бот'} </small></div>
+        <button type="button" title="Мини-приложения" id="mc70BvApps">🧩</button>
+        <button type="button" title="Настроить" id="mc70BvStu">⚙️</button>
+        <button type="button" title="Закрыть" id="mc70BvClose">✕</button>
+      </div>
+      <div class="mc70-bv-msgs" id="mc70BvMsgs"></div>
+      <div id="mc70BvAppHost"></div>
+      <div class="mc70-bv-kb" id="mc70BvKb"></div>
+      <div class="mc70-bv-in"><textarea id="mc70BvIn" rows="1" maxlength="1000" placeholder="Сообщение боту…"></textarea><button type="button" id="mc70BvSend" aria-label="Отправить">➤</button></div>`;
+    document.body.appendChild(el);
+    $('mc70BvClose').addEventListener('click', closeBotChat);
+    $('mc70BvStu').addEventListener('click', () => { closeBotChat(); try { switchTab('other'); } catch (_) {} setTimeout(() => { try { if (typeof window.mcBotsHub === 'function') { window.mcBotsHub(); studio(id, 'main'); } } catch (_) {} }, 60); });
+    $('mc70BvApps').addEventListener('click', () => renderApps(id));
+    $('mc70BvSend').addEventListener('click', () => sendToBot(id));
+    const inp = $('mc70BvIn');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendToBot(id); } });
+    inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 110) + 'px'; });
+    renderBotMsgs(id);
+    // Первый запуск: регистрируем подписчика и статистику
+    patchBot(id, x => {
+      x.subs = x.subs || [];
+      if (uid() && !x.subs.some(s => s.uid === uid())) x.subs.push({ uid: uid(), name: state.profile?.displayName || state.profile?.username || 'Пользователь', at: Date.now() });
+      x.stats = x.stats || { users: 0, messages: 0, launches: 0 };
+      x.stats.users = x.subs.length;
+      log(x, 'Открыт чат с ботом');
+    });
+    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 80);
+  }
+  function closeBotChat() { $('mc70BotView')?.remove(); if (typeof window.mc70BotStrip === 'function') window.mc70BotStrip(); }
+  window.mc70BotOpen = openBotChat;
+  function renderBotMsgs(id) {
+    const bot = load().find(x => x.id === id); const box = $('mc70BvMsgs'); if (!bot || !box) return;
+    const msgs = bot.msgs || [];
+    box.innerHTML = `<div class="mc70-bv-msg b">${E(bot.greeting || 'Привет! Напишите /help.')}<time>${E(bot.name || 'Бот')}</time></div>` + msgs.map(m => `<div class="mc70-bv-msg ${m.from === 'u' ? 'u' : 'b'}">${E(m.text || '')}<time>${E(fmtTime(m.at))}</time></div>`).join('');
+    box.scrollTop = box.scrollHeight;
+    const kb = $('mc70BvKb');
+    if (kb) {
+      const cmds = ['/start', '/help'];
+      if (bot.perms?.miniapps !== false) cmds.push('/app');
+      if (bot.perms?.inline !== false) {
+        (bot.triggers || []).slice(0, 8).forEach(t => { if (t.k && !t.k.startsWith('/')) cmds.push(t.k); });
+        kb.innerHTML = cmds.map(c => `<button type="button" data-k="${E(c)}">${E(c)}</button>`).join('');
+        kb.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { sendToBot(id, b.dataset.k); }));
+        kb.style.display = cmds.length ? 'flex' : 'none';
+      } else kb.style.display = 'none';
+    }
+  }
+  function appendBotMsg(id, from, text) {
+    patchBot(id, x => { x.msgs = x.msgs || []; x.msgs.push({ from, text: String(text).slice(0, 3000), at: Date.now() }); if (x.msgs.length > 200) x.msgs.splice(0, x.msgs.length - 200); });
+    renderBotMsgs(id);
+  }
+  async function botAnswer(bot, text) {
+    const low = String(text).toLowerCase().trim();
+    if (/^\/start\b/.test(low) || /^\/help\b/.test(low)) {
+      const tr = (bot.triggers || []).map(t => `• ${t.k} — ${t.a.slice(0, 60)}`).join('\n');
+      return `${bot.greeting || 'Привет! Я бот.'}\n\nКоманды:\n/help — эта справка\n/app — мини-приложения${tr ? '\n' + tr : ''}`;
+    }
+    if (/^\/app\b/.test(low)) {
+      if (bot.perms?.miniapps === false) return 'Мини-приложения выключены владельцем бота.';
+      setTimeout(() => { try { renderApps(bot.id); } catch (_) {} }, 80);
+      return '🧩 Открываю мини-приложения…';
+    }
+    const tr = (bot.triggers || []).find(t => t.k && (t.k.startsWith('/') ? low === t.k.toLowerCase() : low.includes(t.k.toLowerCase())));
+    if (tr) return tr.a;
+    if (bot.ai) {
+      try { if (typeof window.mcAICall === 'function') { const a = await window.mcAICall(text); if (a) return a; } } catch (_) {}
+    }
+    return 'Я пока не понимаю эту команду. Напишите /help — покажу, что умею.';
+  }
+  async function sendToBot(id, preset) {
+    const inp = $('mc70BvIn'); const text = String(preset != null ? preset : (inp?.value || '')).trim(); if (!text) return;
+    const arr = load(); const bot = arr.find(x => x.id === id); if (!bot) return;
+    if (bot.disabled) { T('Бот отключён владельцем', '⏸'); return; }
+    if (inp && preset == null) { inp.value = ''; inp.style.height = 'auto'; }
+    appendBotMsg(id, 'u', text);
+    patchBot(id, x => { x.stats = x.stats || { users: 0, messages: 0, launches: 0 }; x.stats.messages = (Number(x.stats.messages) || 0) + 1; log(x, 'Сообщение: ' + text.slice(0, 60)); });
+    fireWebhook(bot, 'message', { text, from: { uid: uid(), name: state.profile?.displayName || '' } }).then(r => { if (!r.skipped && !r.ok) patchBot(id, x => log(x, 'Webhook: ошибка доставки')); }).catch(() => {});
+    if (bot.perms?.send === false) return;
+    setTimeout(async () => {
+      const cur = load().find(x => x.id === id); if (!cur || cur.disabled) return;
+      let ans = '';
+      try { ans = await botAnswer(cur, text); } catch (e) { ans = 'Произошла ошибка. Попробуйте ещё раз.'; }
+      if (cur.perms?.send === false) return;
+      appendBotMsg(id, 'b', ans || '…');
+    }, 380);
+  }
+  window.mc70BotSend = sendToBot;
+
+  /* Мини-приложения внутри чата */
+  function renderApps(id) {
+    const host = $('mc70BvAppHost'); if (!host) return;
+    const bot = load().find(x => x.id === id); if (!bot) return;
+    if (bot.perms?.miniapps === false) { host.innerHTML = '<div class="mc70-bv-app"><h4>Мини-приложения <button type="button" id="mc70AppX">✕</button></h4><p class="set-sub">Владелец выключил мини-приложения.</p></div>'; $('mc70AppX')?.addEventListener('click', () => host.innerHTML = ''); return; }
+    const ap = bot.apps || {};
+    host.innerHTML = `<div class="mc70-bv-app" id="mc70AppBox"><h4>🧩 Мини-приложения <button type="button" class="mini-btn" id="mc70AppX">✕</button></h4>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        ${ap.calc !== false ? '<button type="button" class="btn btn-secondary auto" data-app="calc" style="padding:8px 12px;font-size:12px;border-radius:11px">🧮 Калькулятор</button>' : ''}
+        ${ap.notes !== false ? '<button type="button" class="btn btn-secondary auto" data-app="notes" style="padding:8px 12px;font-size:12px;border-radius:11px">📝 Заметки</button>' : ''}
+        ${ap.dice !== false ? '<button type="button" class="btn btn-secondary auto" data-app="dice" style="padding:8px 12px;font-size:12px;border-radius:11px">🎲 Кубик</button>' : ''}
+        ${ap.custom ? '<button type="button" class="btn btn-primary auto" data-app="custom" style="padding:8px 12px;font-size:12px;border-radius:11px">🌐 Своё приложение</button>' : ''}
+      </div>
+      <div id="mc70AppBody" style="margin-top:10px"></div></div>`;
+    const launch = (app) => {
+      patchBot(id, x => { x.stats = x.stats || { users: 0, messages: 0, launches: 0 }; x.stats.launches = (Number(x.stats.launches) || 0) + 1; log(x, 'Запуск мини-приложения: ' + app); });
+      const body = $('mc70AppBody'); if (!body) return;
+      if (app === 'calc') {
+        body.innerHTML = '<input id="mc70CalcIn" type="text" inputmode="decimal" placeholder="Например: 12*8+4"><button type="button" class="btn btn-primary" id="mc70CalcGo">Посчитать</button><div class="out" id="mc70CalcOut"></div>';
+        $('mc70CalcGo').addEventListener('click', () => {
+          const raw = ($('mc70CalcIn')?.value || '').replace(/,/g, '.').replace(/[^0-9+\-*/().%\s]/g, '');
+          if (!raw || !/^[0-9+\-*/().%\s]+$/.test(raw)) { $('mc70CalcOut').textContent = 'Введите пример из цифр и знаков + − * /'; return; }
+          try { const val = Function('"use strict"; return (' + raw + ')')(); $('mc70CalcOut').textContent = '= ' + (typeof val === 'number' && isFinite(val) ? Math.round(val * 1e9) / 1e9 : 'не число'); }
+          catch (_) { $('mc70CalcOut').textContent = 'Не удалось посчитать'; }
+        });
+      } else if (app === 'notes') {
+        const key = 'mc70_botnote_' + (uid() || 'u') + '_' + id; let note = '';
+        try { note = localStorage.getItem(key) || ''; } catch (_) {}
+        body.innerHTML = `<textarea id="mc70Note" rows="4" maxlength="2000" placeholder="Ваши заметки…">${E(note)}</textarea><button type="button" class="btn btn-primary" id="mc70NoteSave">Сохранить заметку</button><div class="out" id="mc70NoteOut"></div>`;
+        $('mc70NoteSave').addEventListener('click', () => { try { localStorage.setItem(key, $('mc70Note').value); $('mc70NoteOut').textContent = 'Сохранено ✓'; } catch (_) { $('mc70NoteOut').textContent = 'Не удалось сохранить'; } });
+      } else if (app === 'dice') {
+        body.innerHTML = '<button type="button" class="btn btn-primary" id="mc70DiceGo">🎲 Бросить кубик</button><div class="out" id="mc70DiceOut"></div>';
+        $('mc70DiceGo').addEventListener('click', () => { const n = 1 + Math.floor(Math.random() * 6); $('mc70DiceOut').textContent = 'Выпало: ' + n + ' ' + ['⚀','⚁','⚂','⚃','⚄','⚅'][n - 1]; });
+      } else if (app === 'custom') {
+        body.innerHTML = `<iframe src="${E(ap.custom)}" style="width:100%;height:260px;border-radius:14px;border:1px solid var(--border);background:#fff" referrerpolicy="no-referrer"></iframe><p class="set-sub" style="margin-top:6px">Если приложение не открылось, сайт запрещает встраивание.</p>`;
+      }
+    };
+    $('mc70AppX')?.addEventListener('click', () => host.innerHTML = '');
+    host.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => launch(b.dataset.app)));
+  }
+  window.mc70RenderApps = renderApps;
+
+  /* Полоса ботов в списке чатов */
+  function mountStrip() {
+    try {
+      const list = $('sbList'); if (!list) return;
+      const arr = load().filter(b => !b.disabled);
+      let strip = $('mc70BotStrip');
+      if (state.tab !== 'chats' || !arr.length) { if (strip) strip.remove(); return; }
+      if (!strip) {
+        strip = document.createElement('div'); strip.id = 'mc70BotStrip'; strip.className = 'mc70-bot-strip';
+        list.parentNode.insertBefore(strip, list);
+      } else if (strip.nextSibling !== list) list.parentNode.insertBefore(strip, list);
+      strip.innerHTML = arr.map(b => `<button type="button" data-bot="${E(b.id)}"><span class="mc70-bot-av" style="background:linear-gradient(135deg,${E(b.c1 || '#3b82f6')},${E(b.c2 || '#8b5cf6')})">${E(b.emoji || '🤖')}</span><small>${E(b.name || 'Бот')}</small></button>`).join('');
+      strip.querySelectorAll('[data-bot]').forEach(b => b.addEventListener('click', () => openBotChat(b.dataset.bot)));
+    } catch (_) {}
+  }
+  window.mc70BotStrip = mountStrip;
+
+  /* Переопределяем старые точки входа ботов (и window, и привязки модуля) */
+  const createBot = function () { const arr = load(); const b = fresh(); arr.push(b); save(arr); studio(b.id, 'main'); };
+  try { window.mcBotsHub = hub; mcBotsHub = hub; } catch (_) { try { window.mcBotsHub = hub; } catch (_) {} }
+  try { window.mcBotStudio = studio; mcBotStudio = studio; } catch (_) { try { window.mcBotStudio = studio; } catch (_) {} }
+  try { window.mcBotCreateOpen = createBot; mcBotCreateOpen = createBot; } catch (_) { try { window.mcBotCreateOpen = createBot; } catch (_) {} }
+  try { window.mcBotOpen = openBotChat; mcBotOpen = openBotChat; } catch (_) { try { window.mcBotOpen = openBotChat; } catch (_) {} }
+  try { window.mcCustomBotOpen = openBotChat; mcCustomBotOpen = openBotChat; } catch (_) { try { window.mcCustomBotOpen = openBotChat; } catch (_) {} }
+  try { window.mcBotMenu = function (id) { studio(id, 'main'); }; mcBotMenu = function (id) { studio(id, 'main'); }; } catch (_) {}
+  try { window.mcRenderMyBots = function () {}; mcRenderMyBots = function () {}; } catch (_) {}
+  try { window.mcCBotDelete = function (id) { if (!confirm('Удалить бота?')) return; save(load().filter(x => x.id !== id)); hub(); }; } catch (_) {}
+  // Сообщаем старому switchTab, что вкладка «bots» открывает наш хаб (window-ссылки достаточно для inline-вызовов).
+  console.info('MetroChat Bots 2.0 loaded');
+})();
+
 
 </script>
 
