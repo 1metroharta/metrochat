@@ -4244,6 +4244,7 @@ function renderChatHeader() {
   if (!state.chat) return;
   const c = state.chat;
   $('chatName').innerHTML = esc(c.name) + (c.type === 'dm' ? verifiedMark(c.peerId) : '') + (c.type === 'dm' && typeof window.mc51StatusTag === 'function' ? window.mc51StatusTag(c.peerId) : '');
+  try { if (typeof window.mc51PaintStatusTags === 'function') window.mc51PaintStatusTags(); } catch (_) {}
   const av = $('chatAvatar');
   let peerAvatar = null;
   if (c.type === 'dm') { const peer = getUser(c.peerId); peerAvatar = peer?.avatar; } else { peerAvatar = c.avatar; }
@@ -7797,7 +7798,7 @@ async function mcStoryCommentsPaint(sh, id, raw) {
 async function openStoryComments(id) {
   mcStoryCommentsFor = id;
   if (!$('mcStoryViewer')) { await openStory(id); }
-  const sh = mcSvSheet('<div class="mc-sv-comments"><div class="stories-loading">Загрузка…</div></div><form class="mc-sv-comment-form" onsubmit="event.preventDefault();sendStoryComment()"><input id="storyCommentInput" maxlength="300" placeholder="Комментарий…" autocomplete="off"><button type="submit" class="btn btn-primary">➤</button></form>');
+  const sh = mcSvSheet('<div class="mc-sv-comments"><div class="stories-loading">Загрузка…</div></div><form class="mc-sv-comment-form" onsubmit="event.preventDefault();sendStoryComment()"><input id="mcSvCommentInput" maxlength="300" placeholder="Комментарий…" autocomplete="off"><button type="submit" class="btn btn-primary">➤</button></form>');
   if (!sh) return;
   sh.querySelector('.mc-sv-sheet-head b').textContent = 'Комментарии';
   if (mcStoryCommentsUnsub) { try { mcStoryCommentsUnsub(); } catch (_) {} mcStoryCommentsUnsub = null; }
@@ -7815,7 +7816,7 @@ async function openStoryComments(id) {
   }
 }
 async function sendStoryComment() {
-  const id = mcStoryCommentsFor; const inp = $('storyCommentInput'); const text = (inp?.value || '').trim(); if (!id || !text) return;
+  const id = mcStoryCommentsFor; const inp = document.querySelector('#mcStoryViewer #mcSvCommentInput') || $('storyCommentInput'); const text = (inp?.value || '').trim(); if (!id || !text) return;
   try {
     await set(push(ref(db, `story_comments/${id}`)), { uid: state.user.uid, text: text.slice(0, 300), createdAt: Date.now() });
     inp.value = '';
@@ -20900,7 +20901,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
     const st = (storiesCache || []).find(x => x.id === id) || { uid: '' };
     const sh = mcSvSheet(`<div class="mc60-st-list" id="m60StList"><div class="stories-loading">Загрузка комментариев…</div></div>
       <div id="m60StReply" class="mc60-reply" hidden style="background:rgba(255,255,255,.12);color:#fff"><span>Ответ <b id="m60StReplyName" style="color:#fff"></b></span><button type="button" onclick="mc60StReplyCancel()">✕</button></div>
-      <form class="mc60-st-form" onsubmit="event.preventDefault();mc60StSend()"><input id="storyCommentInput" maxlength="600" placeholder="Комментарий…" autocomplete="off"><button type="submit">➤</button></form>`);
+      <form class="mc60-st-form" onsubmit="event.preventDefault();mc60StSend()"><input id="mcSvCommentInput" maxlength="600" placeholder="Комментарий…" autocomplete="off"><button type="submit">➤</button></form>`);
     if (!sh) return;
     const h = sh.querySelector('.mc-sv-sheet-head b'); if (h) h.textContent = 'Комментарии · ' + (m60StoryLikes(st) ? '♥ ' + m60StoryLikes(st) : 'история');
     if (MC60.stUnsub) { try { MC60.stUnsub(); } catch (_) {} MC60.stUnsub = null; }
@@ -20923,15 +20924,16 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
     MC60.stUnsub = onValue(ref(db, 'story_comments/' + id), s => { data.comments = s.val() || {}; paint(); }, err => { const box = $6('m60StList'); if (box) box.innerHTML = '<div class="stories-loading">Не удалось загрузить комментарии: ' + esc6(humanErr(err) || 'story_comments') + '</div>'; });
     MC60.stLikeUnsub = onValue(ref(db, 'story_comment_likes/' + id), s => { data.likes = s.val() || {}; paint(); }, () => {});
   }
+  const stCommentInput = () => document.querySelector('#mcStoryViewer #mcSvCommentInput') || $6('storyCommentInput');
   function mc60StReply(key, name) {
     MC60.stReply = { key, name };
     const chip = $6('m60StReply'); if (chip) chip.hidden = false;
     const n = $6('m60StReplyName'); if (n) n.textContent = name || 'комментарий';
-    const inp = $6('storyCommentInput'); if (inp) { inp.placeholder = 'Ответ ' + (name || '') + '…'; inp.focus(); }
+    const inp = stCommentInput(); if (inp) { inp.placeholder = 'Ответ ' + (name || '') + '…'; inp.focus(); }
   }
   function mc60StReplyCancel() {
     MC60.stReply = null; const chip = $6('m60StReply'); if (chip) chip.hidden = true;
-    const inp = $6('storyCommentInput'); if (inp) inp.placeholder = 'Комментарий…';
+    const inp = stCommentInput(); if (inp) inp.placeholder = 'Комментарий…';
   }
   async function mc60StLike(key) {
     const id = MC60.stId, uid = me6(); if (!id || !uid) return;
@@ -20946,7 +20948,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
     catch (_) { t6('Не удалось удалить комментарий', '⚠'); }
   }
   async function mc60StSend() {
-    const id = MC60.stId, inp = $6('storyCommentInput'), uid = me6();
+    const id = MC60.stId, inp = stCommentInput(), uid = me6();
     const text = (inp && inp.value || '').trim(); if (!id || !text || !uid) return;
     try {
       const p = { uid, name: (state.profile && (state.profile.displayName || state.profile.username)) || 'Пользователь', text: text.slice(0, 600), createdAt: Date.now() };

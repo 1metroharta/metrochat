@@ -1,5 +1,5 @@
 // MetroChat service worker — офлайн-оболочка и внедрение фильтра слов.
-const MC_SW_BUILD = new URL(self.location.href).searchParams.get('v') || 'dev';
+const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20261231b';
 const MC_SHELL_CACHE = 'metrochat-shell-' + MC_SW_BUILD;
 const MC_RUNTIME_CACHE = 'metrochat-runtime-' + MC_SW_BUILD;
 const MC_SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './metro-guard.js'];
@@ -11,6 +11,7 @@ const MC_GUARD_TAG = '<script src="./metro-guard.js" defer></script>';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    try { await self.skipWaiting(); } catch (_) {}
     const cache = await caches.open(MC_SHELL_CACHE);
     await Promise.all(MC_SHELL_ASSETS.map(url =>
       cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
@@ -56,6 +57,7 @@ async function mcWithGuard(response) {
     const headers = new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('content-encoding');
+    headers.set('Cache-Control', 'no-store');
     return new Response(text, { status: response.status, statusText: response.statusText, headers });
   } catch (_) {
     return response;
@@ -65,7 +67,7 @@ async function mcWithGuard(response) {
 async function mcNetworkFirst(request) {
   const cache = await caches.open(MC_SHELL_CACHE);
   try {
-    const fresh = await fetch(request);
+    const fresh = await fetch(request, { cache: 'no-store' });
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return await mcWithGuard(fresh);
   } catch (_) {
