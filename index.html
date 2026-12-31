@@ -19428,13 +19428,27 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
   // уже открытом профиле, когда подписка на user_status придёт позже.
   function mc51StatusTag(uid) {
     const s = mc51StatusOf(uid);
+    if (typeof s === 'string' && s.startsWith('mcce:')) {
+      const url = s.slice(5);
+      return `<span class="mc51-status-tag" data-mc51-status-uid="${esc51(uid)}" title="Статус" style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 3px;border-radius:10px;background:rgba(127,127,127,.16);vertical-align:middle"><img class="mc70-status-emoji" src="${esc51(url)}" alt="Статус"></span>`;
+    }
     return `<span class="mc51-status-tag" data-mc51-status-uid="${esc51(uid)}" title="Статус" style="display:${s ? 'inline-flex' : 'none'};align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 4px;border-radius:10px;background:rgba(127,127,127,.16);font-size:12px;line-height:1;vertical-align:middle">${esc51(s)}</span>`;
   }
   function mc51PaintStatusTags() {
     document.querySelectorAll('[data-mc51-status-uid]').forEach(el => {
-      const s = mc51StatusOf(el.getAttribute('data-mc51-status-uid'));
-      if (el.textContent !== s) el.textContent = s;
-      el.style.display = s ? 'inline-flex' : 'none';
+      const uid = el.getAttribute('data-mc51-status-uid');
+      const s = mc51StatusOf(uid);
+      if (typeof s === 'string' && s.startsWith('mcce:')) {
+        const url = s.slice(5);
+        const cur = el.querySelector('img.mc70-status-emoji');
+        if (cur && cur.getAttribute('src') === url) { el.style.display = 'inline-flex'; return; }
+        el.innerHTML = `<img class="mc70-status-emoji" src="${esc51(url)}" alt="Статус">`;
+        el.style.display = 'inline-flex';
+      } else {
+        if (el.querySelector('img.mc70-status-emoji')) el.innerHTML = '';
+        if (el.textContent !== s) el.textContent = s;
+        el.style.display = s ? 'inline-flex' : 'none';
+      }
     });
   }
   window.mc51PaintStatusTags = mc51PaintStatusTags;
@@ -21406,12 +21420,10 @@ html[data-theme="light"] .mc61-shop-name-sync { color: #14532d; }
     { k: 'gifts', i: '🎁', t: 'Подарки', s: 'Витрина и крафт' },
     { k: 'bots', i: '🤖', t: 'Боты', s: 'Студия ботов' },
     { k: 'biz', i: '💼', t: 'Для бизнеса', s: 'Компания и магазин' },
-    { k: 'earn', i: '✦', t: 'Заработать', s: 'Задания дня' },
-    { k: 'favorites', i: '⭐', t: 'Избранное', s: 'Сохранённое' }
+    { k: 'earn', i: '✦', t: 'Заработать', s: 'Задания дня' }
   ];
 
   function mc61Go(k) {
-    if (k === 'favorites') { try { switchTab('favorites'); } catch (_) {} return; }
     if (k === 'bots') { try { mcBotsHub(); } catch (_) {} return; }
     try { mc9Go(k); } catch (_) { note('Раздел недоступен', '⚠'); }
   }
@@ -23054,18 +23066,7 @@ html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,18
   function mc70FavBtnHtml() {
     return '<button type="button" class="mc70-fav-corner" title="Избранное" aria-label="Избранное" onclick="switchTab(\'favorites\')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>';
   }
-  function mc70InjectFav(container, anchorSel) {
-    return;
-    try {
-      const box = container; if (!box) return;
-      const corner = box.querySelector('.mc-qr-corner');
-      if (corner && !corner.parentNode.querySelector('.mc70-fav-corner')) {
-        const wrap = document.createElement('div'); wrap.className = 'mc70-fav-corner-wrap';
-        wrap.innerHTML = mc70FavBtnHtml();
-        corner.parentNode.insertBefore(wrap, corner);
-      }
-    } catch (_) {}
-  }
+  function mc70InjectFav() { /* Избранное удалено по запросу */ }
   const _renderChatHeader = (typeof renderChatHeader === 'function') ? renderChatHeader : window.renderChatHeader;
   function mc70RenderChatHeader() {
     const r = _renderChatHeader.apply(this, arguments);
@@ -23447,41 +23448,7 @@ html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,18
     try { toggleReaction(last.id, 'mcce:' + url); T70('Реакция поставлена', '❤️'); } catch (_) {}
   };
 
-  /* Статус-тег умеет показывать свои смайлики-картинки */
-  try {
-    if (typeof window.mc51StatusTag === 'function') {
-      const oldTag = window.mc51StatusTag;
-      window.mc51StatusTag = function (uid) {
-        try {
-          const s = (state.status51 && state.status51[uid]) || '';
-          if (typeof s === 'string' && s.startsWith('mcce:')) {
-            const url = s.slice(5);
-            return `<span class="mc51-status-tag" data-mc51-status-uid="${E70(uid)}" title="Статус" style="display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 3px;border-radius:10px;background:rgba(127,127,127,.16);vertical-align:middle"><img class="mc70-status-emoji" src="${E70(url)}" alt="Статус"></span>`;
-          }
-        } catch (_) {}
-        return oldTag.apply(this, arguments);
-      };
-      if (typeof window.mc51PaintStatusTags === 'function') {
-        const oldPaint = window.mc51PaintStatusTags;
-        window.mc51PaintStatusTags = function () {
-          oldPaint.apply(this, arguments);
-          try {
-            document.querySelectorAll('[data-mc51-status-uid]').forEach(el => {
-              const uid = el.getAttribute('data-mc51-status-uid');
-              const s = (state.status51 && state.status51[uid]) || '';
-              if (typeof s === 'string' && s.startsWith('mcce:')) {
-                const url = s.slice(5);
-                const cur = el.querySelector('img.mc70-status-emoji');
-                if (cur && cur.getAttribute('src') === url) { el.style.display = 'inline-flex'; return; }
-                el.innerHTML = `<img class="mc70-status-emoji" src="${E70(url)}" alt="Статус">`;
-                el.style.display = 'inline-flex';
-              } else if (el.querySelector('img.mc70-status-emoji')) { el.innerHTML = ''; el.style.display = 'none'; }
-            });
-          } catch (_) {}
-        };
-      }
-    }
-  } catch (_) {}
+  /* mc51StatusTag/mc51PaintStatusTags теперь сами показывают mcce:-статусы. */
 
   /* 70 реакций + свои паки */
   const EMO70_REACT = ['❤️','👍','👎','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😏','😢','😭','😡','🤬','🤯','😱','🥶','🤔','🤗','🤭','😴','🤤','🥴','🤢','🤮','🤧','😷','🤠','😈','👿','💀','👻','👽','🤖','💩','🔥','✨','🎉','🎊','🎆','🎇','🎁','🎄','🎅','☃️','❄️','⭐','🌟','💯','👏','🙏','💪','🤝','✌️','👌','🫶','👀','💔','💖','💝','💎','🏆','🚀','🌈','☕','🍕','⚡'];
@@ -24252,18 +24219,7 @@ html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,18
 
   /* Полоса ботов в списке чатов */
   function mountStrip() {
-    try {
-      const list = $('sbList'); if (!list) return;
-      let strip = $('mc70BotStrip');
-      if (strip) strip.remove();
-      return;
-      if (!strip) {
-        strip = document.createElement('div'); strip.id = 'mc70BotStrip'; strip.className = 'mc70-bot-strip';
-        list.parentNode.insertBefore(strip, list);
-      } else if (strip.nextSibling !== list) list.parentNode.insertBefore(strip, list);
-      strip.innerHTML = arr.map(b => `<button type="button" data-bot="${E(b.id)}"><span class="mc70-bot-av" style="background:linear-gradient(135deg,${E(b.c1 || '#3b82f6')},${E(b.c2 || '#8b5cf6')})">${E(b.emoji || '🤖')}</span><small>${E(b.name || 'Бот')}</small></button>`).join('');
-      strip.querySelectorAll('[data-bot]').forEach(b => b.addEventListener('click', () => openBotChat(b.dataset.bot)));
-    } catch (_) {}
+    try { const strip = $('mc70BotStrip'); if (strip) strip.remove(); } catch (_) {}
   }
   window.mc70BotStrip = mountStrip;
 
