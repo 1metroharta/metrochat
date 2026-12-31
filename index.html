@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MetroChat">
-<title>MetroChat b6.2.0</title>
+<title>MetroChat b6.2.1</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -4932,6 +4932,7 @@ function deleteMsg(msgId, forAll) {
            и сообщение исчезало у всех участников чата. */
         mc62HideMsg(state.user && state.user.uid, msgId);
         try { renderMessages(); } catch (_) {}
+        setTimeout(() => { try { refreshChatPreview(state.chat.id); } catch (_) {} }, 200);
       }
       toast('Удалено', '🗑️');
     } catch(e) { toast('Ошибка', '⚠'); }
@@ -9042,7 +9043,7 @@ async function mcOpenTableViewer(msgId) {
 // Round 3 · Поддержка на входе, обои тем, музыка в историях,
 // «Что нового» от MetroChat
 // =====================================================================
-const MC_VERSION = 'b6.2.0';
+const MC_VERSION = 'b6.2.1';
 
 /* b5.0.3: единый экран ошибки вместо молчания. Показываем только неожиданные сбои,
    сетевые и permission-ошибки Firebase остаются в консоли и обрабатываются точечно. */
@@ -14259,14 +14260,17 @@ loadStories = async function () {
 };
 // «Что нового» — только для обновившихся, 2 дня
 mcWhatsNewActive = function () {
+  /* b6.2.1: официальная история «MetroChat обновился» отключена — не показываем уведомления об обновлении */
+  return false;
+};
+void function () {
   try {
     const prev = localStorage.getItem('mc_prev_version');
-    if (!prev || prev === MC_VERSION) return false;
+    if (!prev || prev === MC_VERSION) return;
     const k = 'mc_whatsnew_' + MC_VERSION; let t = Number(localStorage.getItem(k) || 0);
     if (!t) { t = Date.now(); localStorage.setItem(k, String(t)); }
-    return Date.now() - t < 2 * 86400000;
-  } catch (_) { return false; }
-};
+  } catch (_) {}
+}();
 // Свайп вниз по панели историй — свернуть
 (function () {
   const p = $('storiesPanel'); if (!p) return;
@@ -14288,9 +14292,10 @@ mcWhatsNewActive = function () {
     const prev = localStorage.getItem(k);
     if (prev && prev !== MC_VERSION) {
       try { localStorage.setItem('mc_prev_version', prev); } catch (_) {}
-      try { localStorage.setItem('mc_pending_changelog', '1'); } catch (_) {}
     }
     localStorage.setItem(k, MC_VERSION);
+    /* b6.2.1: окно «MetroChat обновился…» убрано; старый флаг очищаем, чтобы оно не всплыло */
+    localStorage.removeItem('mc_pending_changelog');
   } catch (_) {}
 })();
 function mc9ShowChangelog() {
@@ -14298,7 +14303,7 @@ function mc9ShowChangelog() {
   const slides = MC_WHATSNEW.slides;
   const body = `<div style="display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;">${slides.map(s => `<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--mc-card-2,var(--surface-2));"><span style="font-size:22px;flex-shrink:0;">${s.emoji || '✨'}</span><span><b style="display:block;font-size:14.5px;">${esc(s.title || '')}</b><span style="font-size:13.5px;color:var(--text-2);line-height:1.45;display:block;margin-top:2px;">${esc(s.text || '')}</span></span></div>`).join('')}</div>`;
   mcDialog({
-    icon: '✨', title: `MetroChat обновился до v${MC_VERSION}`, wide: true,
+    icon: '✨', title: 'Что нового в MetroChat', wide: true,
     text: 'Что нового в этой версии:',
     body,
     buttons: [{ label: 'Посмотреть истории', value: 'stories' }, { label: 'Отлично', kind: 'primary', value: true }]
@@ -14401,7 +14406,6 @@ function mcApplyLang() {
 
 // ===================== 11. Наблюдатель: блокировка + «что нового» + язык =====================
 (function mc9Watch() {
-  let changelogDone = false;
   setInterval(() => {
     // Экран входа: применить язык
     const authVisible = !$('authScreen')?.classList.contains('hidden');
@@ -14410,11 +14414,7 @@ function mcApplyLang() {
     // Блокировка
     const appVisible = !$('app')?.classList.contains('hidden');
     if (appVisible && state.user && mcLockNeeded() && !mcLockShown && !mc9SessionUnlocked) mcLockShow();
-    // Что нового
-    if (appVisible && state.user && !changelogDone) {
-      changelogDone = true;
-      try { if (localStorage.getItem('mc_pending_changelog') === '1') mc9ShowChangelog(); } catch (_) {}
-    }
+    // b6.2.1: окно «MetroChat обновился…» больше не показывается само
   }, 600);
 })();
 
@@ -16526,7 +16526,7 @@ try {
     { title: '15 новых сервисов', text: 'Секундомер, помодоро, ИМТ, чаевые, кредит, генератор чисел, счётчик слов, Base64, палитра, разница дат, мировое время, дыхание, метроном, жеребьёвка и проценты — всё в «Прочее».', emoji: '🧰', bg: 'linear-gradient(160deg,#14b8a6,#0d9488 55%,#155e75)' }
   ];
   const seenKey = 'mc_whatsnew_' + V;
-  if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, String(Date.now())); localStorage.setItem('mc_pending_changelog', '1'); }
+  if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, String(Date.now())); }
 } catch (e) { console.warn('changelog', e); }
 
 /* ---------------- legacy duplicates: keep a single implementation ---------------- */
@@ -17768,7 +17768,7 @@ try {
       { title: 'Боты и быстрые ответы', text: 'Боты получили аккуратные пузыри и не больше четырёх кнопок без дублей. Быстрые ответы «/ключ» снова работают в бизнес-функциях.', emoji: '🤖', bg: 'linear-gradient(160deg,#14b8a6,#0d9488 55%,#155e75)' }
     ];
     const seenKey = 'mc_whatsnew_' + V50;
-    if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, String(Date.now())); localStorage.setItem('mc_pending_changelog', '1'); }
+    if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, String(Date.now())); }
   }
 } catch (e) { console.warn('whatsnew b5', e); }
 
@@ -19244,7 +19244,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
       ];
       try { localStorage.removeItem('mc_whatsnew_b5.0.3'); } catch (_) {}
       const seen = 'mc_whatsnew_' + V51;
-      if (!localStorage.getItem(seen)) { localStorage.setItem(seen, String(Date.now())); localStorage.setItem('mc_pending_changelog', '1'); }
+      if (!localStorage.getItem(seen)) { localStorage.setItem(seen, String(Date.now())); }
     }
     if (typeof MC_FAQ !== 'undefined' && Array.isArray(MC_FAQ)) {
       const acc = MC_FAQ.find(x => x && x.cat === 'Аккаунт и вход');
@@ -22156,7 +22156,7 @@ function mc62HideMsg(uid, id) {
 
 (function mc62(){
   'use strict';
-  const V62 = 'b6.2.0';
+  const V62 = 'b6.2.1';
   const $2 = id => document.getElementById(id);
   const E2 = v => { try { if (typeof esc === 'function') return esc(v); } catch (_) {} return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
 
@@ -22285,10 +22285,8 @@ html[data-theme="dark"] .mc62-draft { color: #ffb45c !important; }
   } catch (_) {}
 
   try {
-    if (localStorage.getItem('mc_app_version') !== V62) {
-      localStorage.setItem('mc_pending_changelog', '1');
-      localStorage.setItem('mc_app_version', V62);
-    }
+    /* b6.2.1: окно «MetroChat обновился…» убрано — флаг больше не ставится */
+    localStorage.removeItem('mc_pending_changelog');
   } catch (_) {}
 
   /* =====================================================================
