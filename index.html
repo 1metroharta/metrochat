@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MetroChat">
-<title>MetroChat b6.2.1.2NEWYEAR2027UPDATE</title>
+<title>MetroChat b6.2.2FIXUPDATE</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -2756,13 +2756,18 @@ try{localStorage.removeItem('mc_splash_bg_once');}catch(_){}
     var splash=document.getElementById('splash');
     var auth=document.getElementById('authScreen');
     if(splash && !splash.classList.contains('hide') && !window.__metroAuthResolved) {
+      var lastUid=null; try{lastUid=localStorage.getItem('mc70_last_uid');}catch(e){}
+      if(lastUid && localStorage.getItem('metrochat_boot_v2_'+lastUid) && !sessionStorage.getItem('mc80_boot_retry')){
+        try{sessionStorage.setItem('mc80_boot_retry','1');}catch(e){}
+        location.reload(); return;
+      }
       splash.classList.add('hide');
       window.setTimeout(function(){ if(splash.isConnected) splash.remove(); }, 450);
       if(auth) auth.classList.remove('hidden');
       var error=document.getElementById('authError');
       if(error && !navigator.onLine){ error.textContent='Нет подключения к интернету. Проверьте сеть и обновите страницу.'; error.style.display='block'; }
     }
-  }, 7000);
+  }, 6000);
 })();
 </script>
 <script>/*! qrcode-generator 1.4.4 | (c) Kazuhiko Arase | MIT License | https://github.com/kazuhikoarase/qrcode-generator */
@@ -4817,7 +4822,7 @@ let touchStartX = null, touchStartY = null, touchMsgId = null, touchDone = false
 function msgTouchStart(e, msgId) {
   const t = e.touches[0];
   touchStartX = t.clientX; touchStartY = t.clientY; touchMsgId = msgId; touchDone = false;
-  longPressTimer = setTimeout(() => { if (navigator.vibrate) navigator.vibrate(30); showMsgCtx({ clientX: t.clientX, clientY: t.clientY, preventDefault: () => {} }, msgId); touchDone = true; }, 500);
+  longPressTimer = setTimeout(() => { showMsgCtx({ clientX: t.clientX, clientY: t.clientY, preventDefault: () => {} }, msgId); touchDone = true; }, 500);
 }
 function msgTouchMove(e) {
   if (touchStartX === null) return;
@@ -9052,7 +9057,7 @@ async function mcOpenTableViewer(msgId) {
 // Round 3 · Поддержка на входе, обои тем, музыка в историях,
 // «Что нового» от MetroChat
 // =====================================================================
-const MC_VERSION = 'b6.2.1.2NEWYEAR2027UPDATE';
+const MC_VERSION = 'b6.2.2FIXUPDATE';
 
 /* b5.0.3: единый экран ошибки вместо молчания. Показываем только неожиданные сбои,
    сетевые и permission-ошибки Firebase остаются в консоли и обрабатываются точечно. */
@@ -10295,7 +10300,7 @@ function mcSendHoldInit() {
   const cancel = () => { clearTimeout(t); b.classList.remove('mc-holding'); };
   b.addEventListener('pointerdown', e => {
     if (e.button > 0 || b.disabled) return; fired = false; x0 = e.clientX; y0 = e.clientY; b.classList.add('mc-holding');
-    t = setTimeout(() => { fired = true; b.classList.remove('mc-holding'); try { navigator.vibrate?.(20); } catch (_) {} mcOpenSendMenu(); }, 450);
+    t = setTimeout(() => { fired = true; b.classList.remove('mc-holding'); mcOpenSendMenu(); }, 450);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, cancel));
   b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) cancel(); });
@@ -16556,7 +16561,7 @@ console.info('MetroChat ' + V + ' patch loaded');
 (function mc50(){
 'use strict';
 const $id = id => document.getElementById(id);
-const V50 = 'b6.0.0';
+const V50 = 'b6.2.2FIXUPDATE';
 const now50 = () => Date.now();
 const LSget = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
@@ -17779,7 +17784,7 @@ try {
 } catch (e) { console.warn('whatsnew b5', e); }
 
 window.mc5IsAdmin = isAdmin50;
-document.title = 'MetroChat b6.0.0';
+document.title = 'MetroChat ' + MC_VERSION;
 console.info('MetroChat b5.1 patch loaded');
 })();
 
@@ -19061,7 +19066,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
    ===================================================================== */
 (function mc51(){
   'use strict';
-  const V51 = 'b6.0.0';
+  const V51 = 'b6.2.2FIXUPDATE';
   const $i = id => document.getElementById(id);
   const q = (s, r) => (r || document).querySelector(s);
   const qa = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -20262,7 +20267,7 @@ html:not([data-theme="dark"]) .mc-pcard-status{color:#475569!important}
    ===================================================================== */
 (function mc60(){
   'use strict';
-  const V60 = 'b6.0.0';
+  const V60 = 'b6.2.2FIXUPDATE';
   const $6 = id => document.getElementById(id);
   const esc6 = v => {
     try { if (typeof esc === 'function') return esc(v); } catch (_) {}
@@ -22223,7 +22228,7 @@ function mc62HideMsg(uid, id) {
 
 (function mc62(){
   'use strict';
-  const V62 = 'b6.2.1';
+  const V62 = 'b6.2.2FIXUPDATE';
   const $2 = id => document.getElementById(id);
   const E2 = v => { try { if (typeof esc === 'function') return esc(v); } catch (_) {} return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
 
@@ -22575,13 +22580,13 @@ html[data-theme="dark"] .mc62-draft { color: #ffb45c !important; }
 })();
 
 /* ============================================================================
-   MetroChat b6.2.1.2NEWYEAR2027UPDATE — «Новый год»: новый слой.
+   MetroChat b6.2.2FIXUPDATE — «Новый год»: новый слой.
    Подключается последним в основном модуле. Все новые возможности работают
    локально (localStorage) и через уже существующие узлы Firebase.
    ========================================================================== */
 (function mc70(){
   'use strict';
-  const V70 = 'b6.2.1.2NEWYEAR2027UPDATE';
+  const V70 = 'b6.2.2FIXUPDATE';
   const $70 = id => document.getElementById(id);
   const E70 = v => { try { if (typeof esc === 'function') return esc(v); } catch (_) {} return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
   const T70 = (m, i) => { try { if (typeof toast === 'function') toast(m, i || 'ℹ️'); } catch (_) {} };
@@ -23823,7 +23828,7 @@ html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,18
 })();
 
 /* ============================================================================
-   MetroChat b6.2.1.2NEWYEAR2027UPDATE — Боты 2.0 (полностью новая система).
+   MetroChat b6.2.2FIXUPDATE — Боты 2.0 (полностью новая система).
    Хранятся в localStorage владельца. Не используют старый код ботов.
    ========================================================================== */
 (function mc70Bots(){
@@ -24251,6 +24256,947 @@ html[data-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,18
   console.info('MetroChat Bots 2.0 loaded');
 })();
 
+
+/* ============================================================================
+   MetroChat b6.2.2FIXUPDATE — слой исправлений и улучшений (mc80).
+   Подключается последним в основном модуле.
+   ========================================================================== */
+(function mc80(){
+  'use strict';
+  const V80 = 'b6.2.2FIXUPDATE';
+  const $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const me80 = () => (state && state.user && state.user.uid) || '';
+  const T = (m, i) => { try { toast(m, i || 'ℹ️'); } catch (_) {} };
+  const safeClose = id => { try { mcCloseSheet(id); } catch (_) {} };
+
+  try { document.title = 'MetroChat ' + V80; const t = document.querySelector('title'); if (t) t.textContent = 'MetroChat ' + V80; } catch (_) {}
+
+  /* =====================================================================
+     0. CSS
+     ===================================================================== */
+  const CSS80 = `
+/* ---------- 1. Нижняя навигация: один стеклянный прямоугольник, тема ---------- */
+.mobile-nav { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: visible !important; }
+.mobile-nav-inner { position: relative; overflow: visible !important; margin: 0 10px; border-radius: 24px !important; background: color-mix(in srgb, var(--surface) 62%, transparent) !important; border: 1px solid color-mix(in srgb, var(--mc-nav-c, var(--accent)) 34%, transparent) !important; box-shadow: 0 14px 40px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.14) !important; backdrop-filter: blur(28px) saturate(180%) !important; -webkit-backdrop-filter: blur(28px) saturate(180%) !important; touch-action: none; }
+html[data-theme="light"] .mobile-nav-inner { background: color-mix(in srgb, #ffffff 66%, transparent) !important; border-color: color-mix(in srgb, var(--mc-nav-c, var(--accent)) 30%, transparent) !important; box-shadow: 0 14px 36px rgba(32,54,100,.14), inset 0 1px rgba(255,255,255,.9) !important; }
+.mobile-nav-item { position: relative; z-index: 2; background: transparent !important; border-radius: 18px !important; color: color-mix(in srgb, var(--text) 70%, transparent) !important; }
+.mobile-nav-item.active { background: transparent !important; color: var(--mc-nav-c, var(--accent)) !important; font-weight: 800; }
+html[data-theme="light"] .mobile-nav-item.active { color: color-mix(in srgb, var(--mc-nav-c, var(--accent)) 82%, #000 18%) !important; }
+.mobile-nav-item::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 0; height: 3px; border-radius: 3px; transform: translateX(-50%); background: linear-gradient(90deg, var(--mc-nav-a, #27d8f2), var(--mc-nav-b, #8758f6)); transition: width .28s cubic-bezier(.22,1.4,.36,1), opacity .2s; opacity: 0; pointer-events: none; }
+.mobile-nav-item.active::after { width: 18px; opacity: .95; }
+.mc70-nav-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 20px; z-index: 8 !important; pointer-events: none; opacity: .9; background: linear-gradient(135deg, color-mix(in srgb, var(--mc-nav-a, #27d8f2) 42%, transparent), color-mix(in srgb, var(--mc-nav-b, #8758f6) 46%, transparent)) !important; border: 1px solid color-mix(in srgb, var(--mc-nav-a, #9ad8ff) 55%, white 15%) !important; box-shadow: 0 8px 22px color-mix(in srgb, var(--mc-nav-c, #3264eb) 32%, transparent), inset 0 1px rgba(255,255,255,.35) !important; backdrop-filter: blur(14px) saturate(190%) !important; -webkit-backdrop-filter: blur(14px) saturate(190%) !important; transition: transform .42s cubic-bezier(.22,1.35,.36,1), width .34s cubic-bezier(.22,1.35,.36,1), opacity .2s; will-change: transform, width; }
+.mc70-nav-pill.dragging { transition: none !important; opacity: 1; }
+html[data-theme="light"] .mc70-nav-pill { background: linear-gradient(135deg, color-mix(in srgb, var(--mc-nav-a, #38bdf8) 34%, transparent), color-mix(in srgb, var(--mc-nav-b, #6366f1) 30%, transparent)) !important; border-color: color-mix(in srgb, var(--mc-nav-c, #6366f1) 38%, white) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--mc-nav-c, #6366f1) 20%, transparent), inset 0 1px rgba(255,255,255,.7) !important; }
+html[data-glass="off"] .mobile-nav-inner { background: var(--surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ---------- 2. Истории: скрытый лист и стекло ---------- */
+.mc-sv-sheet[hidden] { display: none !important; }
+html[data-glass="on"] .mc-sv-sheet { background: color-mix(in srgb, var(--mc-card, #141c2c) 55%, transparent) !important; backdrop-filter: blur(28px) saturate(170%) !important; -webkit-backdrop-filter: blur(28px) saturate(170%) !important; border: 1px solid rgba(255,255,255,.18) !important; border-bottom: 0 !important; box-shadow: 0 -12px 40px rgba(0,0,0,.25) !important; }
+html[data-glass="on"] .mc-sv-frame { background: transparent !important; }
+html[data-glass="on"] .stories-panel { background: color-mix(in srgb, var(--surface) 42%, transparent) !important; border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); border-radius: 20px; margin: 0 10px 8px; backdrop-filter: blur(24px) saturate(165%) !important; -webkit-backdrop-filter: blur(24px) saturate(165%) !important; }
+html[data-theme="light"] .mc-sv-sheet { background: color-mix(in srgb, #ffffff 66%, transparent) !important; color: #14213a !important; border-color: rgba(40,70,130,.18) !important; }
+html[data-theme="light"] .mc-sv-sheet .mc-sv-sheet-head { color: #14213a !important; }
+html[data-theme="light"] .mc-sv-sheet .mc-sv-sheet-body, html[data-theme="light"] .mc-sv-sheet .mc-sv-row, html[data-theme="light"] .mc-sv-sheet b, html[data-theme="light"] .mc-sv-sheet p, html[data-theme="light"] .mc-sv-sheet small { color: #14213a !important; }
+.mc-sv-speed { font-size: 12px !important; font-weight: 850; letter-spacing: -.02em; }
+.mc-sv-sheet .mc-sv-ic { background: rgba(0,0,0,.28); color: #fff; }
+html[data-theme="light"] .mc-sv-sheet .mc-sv-ic { background: rgba(20,40,80,.10); color: #14213a; }
+
+/* ---------- 3. Новогодняя тема ---------- */
+html[data-mc-theme="newyear"] body, html[data-mc-theme="newyear"] #app { background: radial-gradient(1100px 700px at 15% -10%, rgba(56,189,248,.28), transparent 60%), radial-gradient(900px 620px at 95% 105%, rgba(99,102,241,.24), transparent 60%), linear-gradient(180deg,#03102a 0%,#06204a 46%,#0a2b5c 100%) !important; }
+html[data-mc-theme="newyear"] .sidebar, html[data-mc-theme="newyear"] .settings-header, html[data-mc-theme="newyear"] .sb-top { background: linear-gradient(180deg, rgba(6,33,78,.86), rgba(4,21,52,.84)) !important; border-color: rgba(125,211,252,.26) !important; }
+html[data-mc-theme="newyear"] .chat-header { background: linear-gradient(180deg, rgba(7,38,88,.88), rgba(5,25,62,.84)) !important; border-bottom-color: rgba(125,211,252,.34) !important; box-shadow: 0 10px 34px rgba(14,116,180,.22) !important; }
+html[data-mc-theme="newyear"] .chat-input-bar { background: linear-gradient(180deg, rgba(8,36,82,.82), rgba(5,24,58,.86)) !important; border: 1px solid rgba(125,211,252,.28) !important; box-shadow: 0 -8px 30px rgba(14,116,180,.20) !important; }
+html[data-mc-theme="newyear"] .chat-input { background: rgba(10,42,92,.78) !important; color: #eaf6ff !important; border-color: rgba(125,211,252,.3) !important; }
+html[data-mc-theme="newyear"] .chat-input::placeholder { color: #93c5e8 !important; }
+html[data-mc-theme="newyear"] .msg.in { background: linear-gradient(160deg, rgba(16,66,126,.88), rgba(10,45,92,.88)) !important; border: 1px solid rgba(125,211,252,.24) !important; color: #eaf6ff !important; }
+html[data-mc-theme="newyear"] .msg.out { background: linear-gradient(135deg,#0ea5e9,#2563eb 55%,#4f46e5) !important; color: #fff !important; box-shadow: 0 6px 22px rgba(14,116,214,.38) !important; }
+html[data-mc-theme="newyear"] .list-item { border-radius: 18px; }
+html[data-mc-theme="newyear"] .list-item:hover, html[data-mc-theme="newyear"] .list-item.active { background: rgba(56,189,248,.14) !important; }
+html[data-mc-theme="newyear"] .settings-group, html[data-mc-theme="newyear"] .mc11-card, html[data-mc-theme="newyear"] .mc70-box { background: rgba(8,40,88,.72) !important; border-color: rgba(125,211,252,.24) !important; }
+html[data-mc-theme="newyear"] .modal { background: linear-gradient(165deg, rgba(7,36,82,.94), rgba(4,20,50,.96)) !important; border-color: rgba(125,211,252,.32) !important; box-shadow: 0 26px 80px rgba(2,12,40,.55), 0 0 0 1px rgba(56,189,248,.10) inset !important; color: #eaf6ff; }
+html[data-mc-theme="newyear"] .chat-input-btn, html[data-mc-theme="newyear"] .chat-actions .chat-icon-btn { background: rgba(56,189,248,.16) !important; border-color: rgba(125,211,252,.34) !important; color: #dbeafe !important; }
+html[data-mc-theme="newyear"] .sb-tab.active { background: rgba(56,189,248,.16); color: #bae6fd; }
+html[data-mc-theme="newyear"] .mobile-nav-inner { background: color-mix(in srgb, #06214e 68%, transparent) !important; border-color: rgba(125,211,252,.38) !important; }
+#mc80NYDecor { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 9000; overflow: hidden; }
+body.mc80-ny-theme #mc80NYDecor { display: block; }
+.mc80-icicles { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; justify-content: space-around; align-items: flex-start; padding: 0 4px; overflow: hidden; filter: drop-shadow(0 4px 8px rgba(56,189,248,.35)); }
+.mc80-icicles i { display: block; width: 12px; background: linear-gradient(180deg, #e0f6ff 0%, #93d9ff 55%, rgba(147,217,255,.35) 100%); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: .92; animation: mc80Icicle 4.5s ease-in-out infinite alternate; }
+@keyframes mc80Icicle { 0% { transform: translateY(-2px); } 100% { transform: translateY(2px); } }
+.mc80-snowman { position: fixed; left: -90px; bottom: calc(86px + env(safe-area-inset-bottom, 6px)); font-size: 34px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(2,12,40,.45)); animation: mc80Walk 26s linear infinite; z-index: 45; pointer-events: none; }
+@keyframes mc80Walk { 0% { transform: translateX(0) rotate(-3deg); } 25% { transform: translateX(calc(25vw + 24px)) rotate(3deg); } 50% { transform: translateX(calc(50vw + 45px)) rotate(-3deg); } 75% { transform: translateX(calc(75vw + 68px)) rotate(3deg); } 100% { transform: translateX(calc(100vw + 100px)) rotate(-3deg); } }
+.mc80-garland { position: absolute; top: 0; left: 0; right: 0; height: 10px; background: repeating-linear-gradient(90deg, #38bdf8 0 10px, #f472b6 10px 20px, #fbbf24 20px 30px, #34d399 30px 40px); opacity: .65; mask-image: linear-gradient(#000, transparent); -webkit-mask-image: linear-gradient(#000, transparent); }
+@media (prefers-reduced-motion: reduce) { .mc80-snowman, .mc80-icicles i { animation: none !important; } }
+
+/* ---------- 4. Профиль: шапка, QR, оформление, подарки на фоне ---------- */
+#profileModal .mc61-phead .mc-qr-corner { position: static !important; margin-left: auto; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; top: auto; right: auto; }
+#profileModal .mc61-phead { gap: 8px; }
+#publicProfileContent { position: relative; overflow: hidden; border-radius: 20px; }
+#publicProfileContent.mc80-pstyled { padding: 14px 12px 12px; margin: -4px; }
+#publicProfileContent.mc80-pstyled > *:not(.mc15-gbg):not(.mc80-psnow) { position: relative; z-index: 2; }
+#publicProfileContent.mc80-pstyled h3, #publicProfileContent.mc80-pstyled p, #publicProfileContent.mc80-pstyled .modal-desc,
+#publicProfileContent.mc80-pstyled .settings-group, #publicProfileContent.mc80-pstyled .set-row, #publicProfileContent.mc80-pstyled .set-label,
+#publicProfileContent.mc80-pstyled .set-sub, #publicProfileContent.mc80-pstyled .set-arrow, #publicProfileContent.mc80-pstyled .profile-gift-chip,
+#publicProfileContent.mc80-pstyled .profile-gifts-grid, #publicProfileContent.mc80-pstyled button { color: var(--mc-pstyle-fg, #fff) !important; }
+#publicProfileContent.mc80-pstyled .settings-group { background: color-mix(in srgb, #000 22%, transparent) !important; border-color: color-mix(in srgb, var(--mc-pstyle-fg, #fff) 22%, transparent) !important; }
+#publicProfileContent.mc80-pstyled .profile-gift-chip { background: color-mix(in srgb, #000 22%, transparent) !important; border-color: color-mix(in srgb, var(--mc-pstyle-fg, #fff) 20%, transparent) !important; }
+#publicProfileContent.mc80-pstyled .btn-secondary { background: color-mix(in srgb, #000 26%, transparent) !important; color: var(--mc-pstyle-fg, #fff) !important; border-color: color-mix(in srgb, var(--mc-pstyle-fg, #fff) 30%, transparent) !important; }
+#publicProfileContent.mc80-pstyled .group-info-back, #publicProfileContent.mc80-pstyled .mc-qr-corner { background: color-mix(in srgb, #000 26%, transparent) !important; color: var(--mc-pstyle-fg, #fff) !important; border-color: color-mix(in srgb, var(--mc-pstyle-fg, #fff) 30%, transparent) !important; }
+.mc15-gbg { z-index: 0 !important; opacity: .26 !important; font-size: 42px !important; }
+.mc80-psnow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; border-radius: inherit; }
+.mc80-psnow i { position: absolute; top: -12px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 0 8px rgba(200,235,255,.9); animation: mc70SnowFall linear infinite; }
+
+.mc80-pstyle-editor { margin: 12px 0; padding: 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface-2); }
+.mc80-pstyle-editor .mc80-ps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mc80-pstyle-editor .mc80-ps-head b { font-size: 14px; }
+.mc80-pstyle-editor .mc80-ps-head button { border: 1px solid var(--border); background: transparent; color: var(--text-2); border-radius: 10px; padding: 6px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.mc80-ps-live { position: relative; height: 132px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid rgba(255,255,255,.18); text-align: center; background: linear-gradient(160deg, #4f8cff, #8b5cf6); color: #fff; transition: color .2s; }
+.mc80-ps-live b { font-size: 18px; text-shadow: 0 2px 10px rgba(0,0,0,.28); }
+.mc80-ps-live span { font-size: 12.5px; opacity: .9; }
+.mc80-ps-live small { position: absolute; bottom: 8px; font-size: 10px; opacity: .72; }
+.mc80-seg { display: flex; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; }
+.mc80-seg button { flex: 1 1 auto; min-width: 68px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 12px; font-weight: 750; cursor: pointer; }
+.mc80-seg button.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.mc80-ps-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.mc80-ps-row input[type=color] { width: 52px; height: 38px; border: 0; background: transparent; padding: 0; }
+.mc80-ps-row select { flex: 1; min-width: 110px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 8px; font-size: 12.5px; }
+.mc80-ps-row button { height: 38px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 750; cursor: pointer; }
+.mc80-ps-row img.mc80-ps-ico { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+.mc80-toggle-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.mc80-toggle-btn i { width: 38px; height: 22px; border-radius: 99px; background: #94a3b8; position: relative; display: inline-block; transition: background .2s; }
+.mc80-toggle-btn i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.mc80-toggle-btn.on i { background: var(--accent); }
+.mc80-toggle-btn.on i::after { transform: translateX(16px); }
+.mc80-ps-save { width: 100%; margin-top: 10px; height: 44px; border-radius: 13px; border: 0; background: linear-gradient(135deg,#24cde8,#397cff 56%,#8758f6); color: #fff; font-weight: 850; font-size: 14px; cursor: pointer; }
+
+/* ---------- 5. Меню аватара и GIF-пикер ---------- */
+.mc80-avatar-menu { position: fixed; z-index: 26200; width: 224px; padding: 8px; border-radius: 20px; background: var(--mc-glass, rgba(18,25,40,.92)); border: 1px solid var(--border); box-shadow: 0 22px 60px rgba(0,0,0,.42); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%); animation: mc80Pop .2s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes mc80Pop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+.mc80-avatar-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-radius: 13px; background: transparent; color: var(--text); font-size: 13.5px; font-weight: 750; text-align: left; cursor: pointer; }
+.mc80-avatar-menu button:hover { background: var(--surface-2); }
+.mc80-avatar-menu .x { justify-content: center; color: var(--text-2); font-size: 12px; margin-top: 2px; }
+.mc80-gif-sheet { display: flex; flex-direction: column; min-height: 68dvh; position: relative; }
+.mc80-gif-search { display: flex; gap: 8px; padding: 10px 14px 6px; }
+.mc80-gif-search input { flex: 1; min-width: 0; height: 42px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 12px; font-size: 14px; }
+.mc80-gif-search button { border: 0; border-radius: 13px; padding: 0 15px; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; }
+.mc80-gif-tabs { display: flex; gap: 7px; overflow-x: auto; padding: 6px 14px 8px; scrollbar-width: none; }
+.mc80-gif-tabs::-webkit-scrollbar { display: none; }
+.mc80-gif-tabs button { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 750; cursor: pointer; white-space: nowrap; }
+.mc80-gif-tabs button.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.mc80-gif-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 4px 12px 12px; overflow-y: auto; flex: 1; align-content: start; min-height: 200px; }
+.mc80-gif-grid button { border: 0; padding: 0; background: #0b1426; border-radius: 12px; overflow: hidden; aspect-ratio: 1; cursor: pointer; position: relative; }
+.mc80-gif-grid button.sel { outline: 3px solid var(--accent); outline-offset: -3px; }
+.mc80-gif-grid img { width: 100%; height: 100%; object-fit: contain; display: block; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.08), transparent 70%); }
+.mc80-gif-grid .sk { background: linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.05) 70%); background-size: 200% 100%; animation: mc80Sk 1.1s linear infinite; border-radius: 12px; aspect-ratio: 1; }
+@keyframes mc80Sk { to { background-position: -200% 0; } }
+.mc80-gif-empty { grid-column: 1 / -1; padding: 28px 12px; text-align: center; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+.mc80-gif-preview { position: sticky; bottom: 0; margin: 0 10px 10px; padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border); box-shadow: 0 -8px 28px rgba(0,0,0,.22); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: none; gap: 10px; align-items: center; }
+.mc80-gif-preview.on { display: flex; }
+.mc80-gif-preview img { width: 86px; height: 86px; object-fit: contain; border-radius: 12px; background: #0b1426; flex: none; }
+.mc80-gif-preview .meta { flex: 1; min-width: 0; }
+.mc80-gif-preview .meta b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc80-gif-preview .meta small { display: block; font-size: 11px; color: var(--text-2); margin-top: 3px; }
+.mc80-gif-preview button { flex: none; border: 0; border-radius: 12px; padding: 11px 14px; background: linear-gradient(135deg,#24cde8,#397cff 56%,#8758f6); color: #fff; font-size: 12.5px; font-weight: 850; cursor: pointer; }
+.mc80-gif-attr { padding: 8px 14px 12px; font-size: 11px; color: var(--text-2); text-align: center; border-top: 1px solid var(--border); }
+.mc80-gif-note { padding: 0 14px 6px; font-size: 11.5px; color: var(--text-2); }
+
+/* ---------- 6. Наборы стикеров ---------- */
+.mc80-pack-card { margin-top: 6px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--surface-2) 82%, transparent); border: 1px solid var(--border); max-width: 260px; }
+.mc80-pack-top { display: flex; gap: 9px; align-items: center; margin-bottom: 7px; }
+.mc80-pack-top .ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-light); font-size: 18px; flex: none; }
+.mc80-pack-top b { display: block; font-size: 12.5px; line-height: 1.25; }
+.mc80-pack-top small { display: block; font-size: 10.5px; color: var(--text-2); margin-top: 2px; }
+.mc80-pack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+.mc80-pack-grid img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 9px; background: rgba(0,0,0,.16); }
+.mc80-pack-add { width: 100%; border: 0; border-radius: 11px; padding: 9px; background: linear-gradient(135deg,#24cde8,#397cff 56%,#8758f6); color: #fff; font-size: 12px; font-weight: 850; cursor: pointer; }
+.mc80-pack-add:disabled { opacity: .7; }
+#mc80PackSheet .mc80-pack-list { display: flex; flex-direction: column; gap: 9px; padding: 4px 2px 12px; }
+#mc80PackSheet .mc80-pack-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+#mc80PackSheet .mc80-pack-item .pv { display: grid; grid-template-columns: repeat(2, 34px); gap: 3px; flex: none; }
+#mc80PackSheet .mc80-pack-item .pv img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: rgba(0,0,0,.14); }
+#mc80PackSheet .mc80-pack-item b { display: block; font-size: 13.5px; }
+#mc80PackSheet .mc80-pack-item small { display: block; font-size: 11px; color: var(--text-2); }
+.mc80-bot-packbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer; }
+#mc80PickChat .mc80-chat-list { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 12px; }
+#mc80PickChat .mc80-chat-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 15px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+#mc80PickChat .mc80-chat-item b { font-size: 13.5px; display: block; }
+#mc80PickChat .mc80-chat-item small { font-size: 11px; color: var(--text-2); }
+#mc80PickChat .mc80-chat-item .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-light); font-size: 18px; flex: none; overflow: hidden; }
+#mc80PickChat .mc80-chat-item .ic img { width: 100%; height: 100%; object-fit: cover; }
+`;
+  try {
+    if (!$('mc80-style')) {
+      const st = document.createElement('style'); st.id = 'mc80-style'; st.textContent = CSS80; document.head.appendChild(st);
+      const pre = document.createElement('link'); pre.rel = 'preconnect'; pre.href = 'https://api.giphy.com'; document.head.appendChild(pre);
+      const pre2 = document.createElement('link'); pre2.rel = 'preconnect'; pre2.href = 'https://media.giphy.com'; document.head.appendChild(pre2);
+    }
+  } catch (_) {}
+
+  /* =====================================================================
+     1. Тема: переменные навигации, новогодние украшения, снег
+     ===================================================================== */
+  let nyBuilt = false;
+  function buildNY() {
+    if (nyBuilt || !document.body) return;
+    nyBuilt = true;
+    const box = document.createElement('div'); box.id = 'mc80NYDecor'; box.setAttribute('aria-hidden', 'true');
+    let ic = '';
+    for (let i = 0; i < 46; i++) ic += `<i style="height:${10 + Math.round(Math.random() * 16)}px;animation-delay:${(Math.random() * 3).toFixed(2)}s"></i>`;
+    box.innerHTML = `<div class="mc80-garland"></div><div class="mc80-icicles">${ic}</div><div class="mc80-snowman">☃️</div>`;
+    document.body.appendChild(box);
+  }
+  function applyNY(on) {
+    try { buildNY(); document.body.classList.toggle('mc80-ny-theme', !!on); const el = $('mc80NYDecor'); if (el) el.style.display = on ? 'block' : 'none'; } catch (_) {}
+  }
+  function profileOpen80() { return ['profileModal', 'publicProfileModal'].some(id => { const el = $(id); return el && !el.classList.contains('hidden'); }); }
+  function applySnow80() {
+    try {
+      const s = state.settings || {};
+      const prof = profileOpen80();
+      const on = s.snow === true || (prof && (s.snowProfile === true || state.mc80ViewingSnow === true));
+      document.body.classList.toggle('mc70-snow', !!on);
+      paintProfileSnow();
+    } catch (_) {}
+  }
+  function paintProfileSnow() {
+    try {
+      const box = $('publicProfileContent'); if (!box) return;
+      box.querySelectorAll('.mc80-psnow').forEach(x => x.remove());
+      if (!(state.mc80ViewingSnow === true || (state.settings || {}).snowProfile === true)) return;
+      if (!$('publicProfileModal') || $('publicProfileModal').classList.contains('hidden')) return;
+      const d = document.createElement('div'); d.className = 'mc80-psnow'; d.setAttribute('aria-hidden', 'true');
+      let html = '';
+      for (let i = 0; i < 26; i++) {
+        const sz = 3 + Math.round(Math.random() * 5);
+        html += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${(0.5 + Math.random() * 0.45).toFixed(2)};--dx:${Math.round(Math.random() * 50 - 25)}px;animation-duration:${(6 + Math.random() * 7).toFixed(1)}s;animation-delay:${(-Math.random() * 12).toFixed(1)}s"></i>`;
+      }
+      d.innerHTML = html; box.appendChild(d);
+    } catch (_) {}
+  }
+  function apply80() {
+    const r = applyBase80.apply(this, arguments);
+    try {
+      const tid = (state.settings && state.settings.themeId) || 'crimson';
+      const t = (typeof getTheme === 'function') ? getTheme(tid) : null;
+      const d = document.documentElement;
+      d.dataset.mcTheme = tid;
+      if (t) { d.style.setProperty('--mc-nav-a', t.grad[0]); d.style.setProperty('--mc-nav-b', t.grad[1]); d.style.setProperty('--mc-nav-c', t.accent); }
+      applyNY(tid === 'newyear');
+      applySnow80();
+    } catch (_) {}
+    return r;
+  }
+  const applyBase80 = (typeof applySettings === 'function') ? applySettings : function () {};
+  applySettings = apply80;
+  try { window.applySettings = apply80; } catch (_) {}
+  try { apply80(); } catch (_) {}
+
+  const _opp80 = openPublicProfile;
+  openPublicProfile = async function (uid) {
+    const r = await _opp80.apply(this, arguments);
+    try {
+      state.mc80ViewingSnow = false;
+      if (uid) { try { const s = await get(ref(db, 'user_settings/' + uid + '/snowProfile')); state.mc80ViewingSnow = s.val() === true; } catch (_) {} }
+      paintProfileSnow(); applySnow80();
+      try { await applyPstyle80(uid); } catch (_) {}
+    } catch (_) {}
+    return r;
+  };
+  try { window.openPublicProfile = openPublicProfile; } catch (_) {}
+
+  /* =====================================================================
+     2. Нижняя навигация: «резиновый» выход за границы при перетаскивании
+     ===================================================================== */
+  function navElastic() {
+    try {
+      const nav = $('mobileNav'); if (!nav) return;
+      const inner = nav.querySelector('.mobile-nav-inner'); if (!inner) return;
+      let pointerId = null;
+      inner.addEventListener('pointerdown', e => { pointerId = e.pointerId; }, true);
+      inner.addEventListener('pointermove', e => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+        const p = inner.querySelector('.mc70-nav-pill'); if (!p || !p.classList.contains('dragging')) return;
+        const arr = Array.from(inner.querySelectorAll('.mobile-nav-item')); if (!arr.length) return;
+        const w = arr[0].offsetWidth || 60;
+        const r = inner.getBoundingClientRect();
+        const raw = e.clientX - r.left - w / 2;
+        const min = 0, max = Math.max(0, r.width - w);
+        let left = raw;
+        if (raw < min) left = min - Math.min(26, (min - raw) * 0.38);
+        else if (raw > max) left = max + Math.min(26, (raw - max) * 0.38);
+        p.style.width = w + 'px';
+        p.style.transform = 'translateX(' + left.toFixed(2) + 'px)';
+      }, { passive: true });
+      const end = () => { pointerId = null; };
+      inner.addEventListener('pointerup', end, true);
+      inner.addEventListener('pointercancel', end, true);
+    } catch (_) {}
+  }
+
+  /* =====================================================================
+     3. GIF-пикер: единый, с предпросмотром и кэшем
+     ===================================================================== */
+  const GIPHY80 = ['GlVGYHkr3WSBnllca54iNt0yFbjz7L65', 'sXpGFDGZs0Dv1mmNFvYaGUvYwKX0PWIh'];
+  const GIF80 = { cache: new Map(), seq: 0, items: [], sel: null };
+  async function gif80Load(q) {
+    const key = String(q || '').trim().toLowerCase();
+    if (GIF80.cache.has(key)) return GIF80.cache.get(key);
+    const enc = encodeURIComponent(key);
+    for (const apiKey of GIPHY80) {
+      try {
+        const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 7000);
+        let r;
+        try {
+          r = await fetch(`https://api.giphy.com/v1/gifs/${key ? 'search?q=' + enc + '&' : 'trending?'}api_key=${apiKey}&limit=24&rating=pg-13&lang=ru`, { signal: ctrl.signal, cache: 'force-cache' });
+        } finally { clearTimeout(tm); }
+        if (!r.ok) continue;
+        const j = await r.json();
+        const out = (j.data || []).map(x => {
+          const im = x.images || {};
+          const thumb = (im.fixed_width && im.fixed_width.url) || (im.fixed_width_still && im.fixed_width_still.url) || (im.downsized_still && im.downsized_still.url) || '';
+          const full = (im.downsized && im.downsized.url) || (im.fixed_height && im.fixed_height.url) || (im.original && im.original.url) || thumb;
+          return { thumb, full: full || thumb, title: x.title || 'GIF' };
+        }).filter(x => /^https:\/\//.test(x.thumb));
+        if (out.length) { GIF80.cache.set(key, out); return out; }
+      } catch (_) {}
+    }
+    return [];
+  }
+  function gifPicker80(onPick, opts = {}) {
+    const chips = ['Тренды', 'Привет', 'Смешно', 'Кошки', 'Собаки', 'Новый год', 'Любовь', 'Танцы', 'Кофе', 'Удивление'];
+    GIF80.items = []; GIF80.sel = null;
+    safeClose('mc70GifSheet'); safeClose('mc80GifSheet');
+    mcSheet('mc80GifSheet', `${mcSheetHead(opts.title || 'GIF', 'mc80GifSheet')}<div class="mc-sheet-body mc80-gif-sheet">
+      <div class="mc80-gif-search"><input id="mc80GifQ" type="search" placeholder="Поиск GIF: например, «кот»" autocomplete="off"><button type="button" id="mc80GifGo">Найти</button></div>
+      <div class="mc80-gif-tabs">${chips.map((c, i) => `<button type="button" data-q="${i === 0 ? '' : E(c)}" class="${i === 0 ? 'on' : ''}">${E(c)}</button>`).join('')}</div>
+      <div class="mc80-gif-note">Безопасный режим: GIPHY PG-13, 18+ отключён. Нажмите на GIF, чтобы увидеть предпросмотр.</div>
+      <div class="mc80-gif-grid" id="mc80GifGrid">${'<div class="sk"></div>'.repeat(9)}</div>
+      <div class="mc80-gif-preview" id="mc80GifPrev"><img id="mc80GifPrevImg" src="" alt=""><div class="meta"><b id="mc80GifPrevTitle">GIF</b><small>Нажмите «Выбрать», чтобы применить</small></div><button type="button" id="mc80GifPick">Выбрать</button></div>
+      <div class="mc80-gif-attr">GIF предоставлены GIPHY</div>
+    </div>`, { cls: 'mc80-gif-sheet-wrap' });
+    const grid = $('mc80GifGrid');
+    const prev = $('mc80GifPrev');
+    const showPreview = it => {
+      GIF80.sel = it;
+      $('mc80GifPrevImg').src = it.full || it.thumb;
+      $('mc80GifPrevTitle').textContent = it.title || 'GIF';
+      prev.classList.add('on');
+      grid.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.i === String(GIF80.items.indexOf(it))));
+    };
+    const draw = async q => {
+      const seq = ++GIF80.seq;
+      grid.innerHTML = '<div class="sk"></div>'.repeat(9);
+      prev.classList.remove('on');
+      const items = await gif80Load(q);
+      if (seq !== GIF80.seq) return;
+      GIF80.items = items;
+      if (!items.length) { grid.innerHTML = '<div class="mc80-gif-empty">Не удалось загрузить GIF.<br><small>Проверьте интернет или попробуйте другой запрос.</small></div>'; return; }
+      grid.innerHTML = items.map((it, i) => `<button type="button" data-i="${i}" aria-label="${E(it.title)}"><img src="${E(it.thumb)}" alt="${E(it.title)}" loading="lazy" decoding="async"></button>`).join('');
+      grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const it = items[Number(b.dataset.i)]; if (it) showPreview(it); }));
+    };
+    const pickNow = () => {
+      const it = GIF80.sel; if (!it) return;
+      safeClose('mc80GifSheet');
+      try { onPick(it.full || it.thumb, it); } catch (_) {}
+    };
+    $('mc80GifGo')?.addEventListener('click', () => draw($('mc80GifQ')?.value || ''));
+    $('mc80GifQ')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); draw(e.target.value || ''); } });
+    $('mc80GifPick')?.addEventListener('click', pickNow);
+    document.querySelectorAll('#mc80GifSheet .mc80-gif-tabs button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#mc80GifSheet .mc80-gif-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      const q = $('mc80GifQ'); if (q) q.value = b.dataset.q || '';
+      draw(b.dataset.q || '');
+    }));
+    draw('');
+  }
+  window.mc80GifPicker = gifPicker80;
+
+  window.mc70OpenGifPicker = function () {
+    if (!state.chat || !state.user) return T('Откройте чат', '⚠');
+    if (state.chat.type === 'channel' && typeof canPostToChannel === 'function' && !canPostToChannel(state.chat, state.user.uid)) return T('В канале публикуют только владелец и администраторы', '🔒');
+    gifPicker80((url) => {
+      state.pendingAttachment = { type: 'image', imageData: url, isGif: true };
+      try { sendMessage(); T('GIF отправляется', '🎬'); } catch (_) { T('Не удалось отправить GIF', '⚠'); }
+    }, { title: 'GIF' });
+  };
+
+  /* Меню вложений: заменяем старую кнопку GIF и добавляем «Набор стикеров» */
+  const _oam80 = openAttachmentMenu;
+  openAttachmentMenu = function (e) {
+    const r = _oam80.apply(this, arguments);
+    setTimeout(() => {
+      try {
+        const menu = $('attachMenu'); if (!menu) return;
+        const old = menu.querySelector('[data-mc70gif]');
+        if (old) {
+          const b = old.cloneNode(true); b.innerHTML = '<span class="mc-attach-ic">🎬</span><span>GIF</span>';
+          b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { closeAllMenus(); } catch (_) {} window.mc70OpenGifPicker(); });
+          old.replaceWith(b);
+        }
+        if (!menu.querySelector('[data-mc80pack]')) {
+          const b = document.createElement('button'); b.type = 'button'; b.dataset.mc80pack = '1';
+          if (menu.querySelector('.mc-attach-grid')) { b.className = 'mc-attach-item'; b.innerHTML = '<span class="mc-attach-ic">🎨</span><span>Набор стикеров</span>'; }
+          else { b.innerHTML = '🎨 Набор стикеров'; }
+          b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); try { closeAllMenus(); } catch (_) {} packPicker80(); });
+          const gr = menu.querySelector('.mc-attach-grid'); if (gr) gr.appendChild(b); else menu.appendChild(b);
+        }
+      } catch (_) {}
+    }, 0);
+    return r;
+  };
+  try { window.openAttachmentMenu = openAttachmentMenu; } catch (_) {}
+
+  /* =====================================================================
+     4. Профиль: меню фото/GIF, QR в шапке, оформление (фон, GIF, подарки)
+     ===================================================================== */
+  function avatarMenu80() {
+    try { document.getElementById('mc80AvatarMenu')?.remove(); } catch (_) {}
+    const av = $('profileAvatar'); if (!av) return;
+    const m = document.createElement('div'); m.id = 'mc80AvatarMenu'; m.className = 'mc80-avatar-menu';
+    m.innerHTML = '<button type="button" data-a="photo">🖼️ Загрузить фото</button><button type="button" data-a="gif">🎬 Загрузить GIF</button><button type="button" data-a="x" class="x">Отмена</button>';
+    document.body.appendChild(m);
+    const r = av.getBoundingClientRect(); const mr = m.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(window.innerWidth - mr.width - 8, r.left + r.width / 2 - mr.width / 2)) + 'px';
+    m.style.top = Math.max(8, Math.min(window.innerHeight - mr.height - 8, r.bottom + 8)) + 'px';
+    m.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-a]'); if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const a = b.dataset.a;
+      if (a === 'x') { m.remove(); return; }
+      if (a === 'photo') { m.remove(); $('profileAvatarInput')?.click(); return; }
+      if (a === 'gif') {
+        m.remove();
+        gifPicker80((url) => {
+          const av2 = $('profileAvatar'); if (!av2) return;
+          av2.style.background = `url('${url}') center/cover`;
+          av2.textContent = ''; av2.dataset.newAvatar = url;
+          T('GIF выбран — нажмите «Сохранить»', '🎬');
+        }, { title: 'GIF на фото профиля' });
+      }
+    });
+    setTimeout(() => {
+      const out = ev => { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', out, true); } };
+      document.addEventListener('pointerdown', out, true);
+    }, 0);
+  }
+  window.mc80AvatarMenu = avatarMenu80;
+
+  function fixProfileHeader80() {
+    try {
+      const modal = document.querySelector('#profileModal .modal'); if (!modal) return;
+      const head = modal.querySelector('.mc61-phead'); const qr = modal.querySelector('.mc-qr-corner');
+      if (head && qr && qr.parentElement !== head) head.appendChild(qr);
+      if (qr) { qr.classList.add('mc80-qr-in-head'); qr.style.position = 'static'; qr.style.marginLeft = 'auto'; }
+    } catch (_) {}
+  }
+
+  function pstyleState80(v) {
+    v = v || {};
+    const type = v.bgType || (v.url ? 'image' : (v.bg ? 'solid' : 'gradient'));
+    return { type, c1: v.c1 || '#4f8cff', c2: v.c2 || '#8b5cf6', ang: Number(v.ang) || 160, bg: v.bg || '#4f8cff', url: v.url || '', gifts: v.gifts !== false };
+  }
+  function lum80(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 0.5;
+    const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  function fgForType80(st, base) {
+    if (st.type === 'image') return '#ffffff';
+    const col = st.type === 'solid' ? st.bg : st.c1;
+    return lum80(col) > 0.6 ? '#0f172a' : '#ffffff';
+  }
+  function bgCss80(st) {
+    if (st.type === 'image' && st.url) {
+      return `linear-gradient(rgba(6,12,26,.34), rgba(6,12,26,.42)), url('${String(st.url).replace(/'/g, '%27')}') center/cover no-repeat`;
+    }
+    if (st.type === 'solid') return st.bg;
+    return `linear-gradient(${Number(st.ang) || 160}deg, ${st.c1}, ${st.c2})`;
+  }
+  async function applyPstyle80(uid) {
+    const box = $('publicProfileContent'); if (!box) return;
+    box.classList.remove('mc80-pstyled');
+    box.style.background = ''; box.style.backgroundImage = ''; box.style.color = ''; box.style.removeProperty('--mc-pstyle-fg');
+    box.querySelectorAll('.mc15-gbg').forEach(x => x.remove());
+    if (!uid) return;
+    let v = null;
+    try { v = (await get(ref(db, 'users/' + uid + '/pstyle'))).val(); } catch (_) { v = null; }
+    if (!v) return;
+    const st = pstyleState80(v);
+    const fg = fgForType80(st);
+    box.classList.add('mc80-pstyled');
+    box.style.background = bgCss80(st);
+    box.style.setProperty('--mc-pstyle-fg', fg);
+    box.style.color = fg;
+    if (st.gifts) {
+      try {
+        const gs = await get(ref(db, 'gift_inventory/' + uid));
+        const gifts = Object.values(gs.val() || {}).filter(x => x && !x.hidden).slice(0, 16);
+        if (gifts.length) {
+          const d = document.createElement('div'); d.className = 'mc15-gbg'; d.setAttribute('aria-hidden', 'true');
+          d.innerHTML = gifts.map((x, i) => `<span style="left:${(i * 31 + 7) % 88}%;top:${(i * 47 + 5) % 86}%;transform:rotate(${(i * 29) % 50 - 25}deg)">${E(x.emoji || '🎁')}</span>`).join('');
+          box.prepend(d);
+        }
+      } catch (_) {}
+    }
+    paintProfileSnow();
+  }
+  window.mc80ApplyPstyle = applyPstyle80;
+
+  async function pstyleEditor80() {
+    try {
+      const bio = $('profileBio'); if (!bio || $('mc80PStyle')) return;
+      const uid = me80(); if (!uid) return;
+      let v = {}; try { v = (await get(ref(db, 'users/' + uid + '/pstyle'))).val() || {}; } catch (_) {}
+      const st = pstyleState80(v);
+      const d = document.createElement('div'); d.id = 'mc80PStyle'; d.className = 'mc80-pstyle-editor';
+      d.innerHTML = `<div class="mc80-ps-head"><b>🎨 Оформление профиля</b><button type="button" id="psReset">Сбросить</button></div>
+        <div class="mc80-ps-live" id="mc80PsLive"><b id="mc80PsName">Имя</b><span id="mc80PsUser">@username</span><small>Так оформление увидят друзья</small></div>
+        <div class="mc80-seg" id="psType"><button type="button" data-t="gradient">Градиент</button><button type="button" data-t="solid">Цвет</button><button type="button" data-t="image">Фото / GIF</button></div>
+        <div id="psGradRow" class="mc80-ps-row"><input type="color" id="psA" value="${st.c1}"><input type="color" id="psB" value="${st.c2}"><select id="psG" aria-label="Направление градиента"><option value="160">Сверху вниз</option><option value="90">Слева направо</option><option value="225">По диагонали</option><option value="0">Снизу вверх</option></select></div>
+        <div id="psSolidRow" class="mc80-ps-row"><input type="color" id="psSolid" value="${st.bg || '#4f8cff'}"><span style="font-size:12px;color:var(--text-2)">Цвет фона профиля</span></div>
+        <div id="psImageRow" class="mc80-ps-row"><img id="mc80PsIco" class="mc80-ps-ico" alt="" src="${E(st.url)}" style="${st.url ? '' : 'display:none'}"><button type="button" id="psPhoto">🖼 Фото</button><button type="button" id="psGif">🎬 GIF из GIPHY</button><button type="button" id="psImgClear">✕</button></div>
+        <button type="button" class="mc80-toggle-btn ${st.gifts ? 'on' : ''}" id="psGifts"><span>🎁 Подарки на фоне профиля</span><i></i></button>
+        <button type="button" class="mc80-ps-save" id="psSave">Сохранить оформление</button>`;
+      const anchor = bio.closest('.auth-field') || bio.closest('.form-group') || bio.parentElement;
+      anchor.insertAdjacentElement('afterend', d);
+      d.querySelector('#psG').value = String(st.ang);
+      const live = d.querySelector('#mc80PsLive');
+      const upd = () => {
+        d.querySelectorAll('#psType button').forEach(b => b.classList.toggle('on', b.dataset.t === st.type));
+        d.querySelector('#psGradRow').style.display = st.type === 'gradient' ? 'flex' : 'none';
+        d.querySelector('#psSolidRow').style.display = st.type === 'solid' ? 'flex' : 'none';
+        d.querySelector('#psImageRow').style.display = st.type === 'image' ? 'flex' : 'none';
+        const fg = fgForType80(st);
+        live.style.background = bgCss80(st);
+        live.style.color = fg;
+        const ico = d.querySelector('#mc80PsIco'); if (ico) { if (st.url) { ico.src = st.url; ico.style.display = ''; } else ico.style.display = 'none'; }
+        const gifts = d.querySelector('#psGifts'); if (gifts) gifts.classList.toggle('on', !!st.gifts);
+      };
+      const updText = () => {
+        const nm = ($('profileFirstName')?.value || '').trim() + ' ' + ($('profileLastName')?.value || '').trim();
+        d.querySelector('#mc80PsName').textContent = nm.trim() || 'Имя';
+        d.querySelector('#mc80PsUser').textContent = '@' + (normalizeUsername($('profileUsername')?.value || '') || 'username');
+      };
+      d.querySelector('#psType').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; st.type = b.dataset.t; upd(); });
+      d.querySelector('#psA').addEventListener('input', e => { st.c1 = e.target.value; upd(); });
+      d.querySelector('#psB').addEventListener('input', e => { st.c2 = e.target.value; upd(); });
+      d.querySelector('#psG').addEventListener('change', e => { st.ang = +e.target.value; upd(); });
+      d.querySelector('#psSolid').addEventListener('input', e => { st.bg = e.target.value; upd(); });
+      d.querySelector('#psPhoto').addEventListener('click', () => {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0]; if (!f) return;
+          if (!f.type.startsWith('image/')) return T('Выберите изображение', '⚠');
+          if (f.size > 8 * 1024 * 1024) return T('Фото до 8 МБ', '⚠');
+          try { const data = await compressImage(f, 260 * 1024, 1280); if (!data) throw 0; st.url = data; st.type = 'image'; upd(); T('Фон выбран', '🖼'); } catch (_) { T('Не удалось обработать фото', '⚠'); }
+        };
+        inp.click();
+      });
+      d.querySelector('#psGif').addEventListener('click', () => gifPicker80((url) => { st.url = url; st.type = 'image'; upd(); T('GIF выбран', '🎬'); }, { title: 'GIF на фон профиля' }));
+      d.querySelector('#psImgClear').addEventListener('click', () => { st.url = ''; if (st.type === 'image') st.type = 'gradient'; upd(); });
+      d.querySelector('#psGifts').addEventListener('click', () => { st.gifts = !st.gifts; upd(); });
+      ['profileFirstName', 'profileLastName', 'profileUsername'].forEach(id => $(id)?.addEventListener('input', updText));
+      d.querySelector('#psReset').addEventListener('click', async () => {
+        try { await remove(ref(db, 'users/' + uid + '/pstyle')); } catch (_) {}
+        Object.assign(st, pstyleState80({})); st.gifts = true; upd(); T('Оформление сброшено', '✓');
+      });
+      d.querySelector('#psSave').addEventListener('click', async () => {
+        const payload = { bgType: st.type, c1: st.c1, c2: st.c2, ang: st.ang, bg: st.bg, url: st.url, gifts: !!st.gifts };
+        try {
+          await set(ref(db, 'users/' + uid + '/pstyle'), payload);
+          T('Оформление профиля сохранено', '🎨');
+        } catch (_) { T('Не удалось сохранить оформление', '⚠'); }
+      });
+      updText(); upd();
+    } catch (e) { console.warn('pstyle80', e); }
+  }
+
+  const _opm80 = openProfileModal;
+  openProfileModal = function () {
+    const r = _opm80.apply(this, arguments);
+    try {
+      const av = $('profileAvatar');
+      if (av) av.onclick = function (e) { e.preventDefault(); e.stopPropagation(); avatarMenu80(); };
+    } catch (_) {}
+    setTimeout(() => { try { fixProfileHeader80(); pstyleEditor80(); } catch (_) {} }, 90);
+    setTimeout(() => { try { fixProfileHeader80(); } catch (_) {} }, 320);
+    return r;
+  };
+  try { window.openProfileModal = openProfileModal; } catch (_) {}
+  try { fixProfileHeader80(); } catch (_) {}
+
+  /* =====================================================================
+     5. Создатель смайликов: выбор чата вместо последнего открытого
+     ===================================================================== */
+  function chatPick80(onPick) {
+    const list = (typeof getAllChatsList === 'function' ? getAllChatsList() : []).filter(x => x && ['dm', 'group', 'channel'].includes(x.type));
+    if (!list.length) return T('Сначала начните хотя бы один чат', '💬');
+    mcSheet('mc80PickChat', `${mcSheetHead('Отправить смайлик в чат', 'mc80PickChat')}<div class="mc-sheet-body"><div class="mc80-chat-list">${list.map(c => {
+      const ic = c.avatar ? `<img src="${E(c.avatar)}" alt="">` : (c.type === 'group' ? '👥' : c.type === 'channel' ? '📢' : '💬');
+      return `<button type="button" class="mc80-chat-item" data-id="${E(c.id)}" data-type="${E(c.type)}"><span class="ic">${ic}</span><span><b>${E(c.name || 'Чат')}</b><small>${c.type === 'group' ? 'Группа' : c.type === 'channel' ? 'Канал' : 'Личный чат'}</small></span></button>`;
+    }).join('')}</div></div>`);
+    $('mc80PickChat')?.querySelectorAll('.mc80-chat-item').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.id, type = b.dataset.type;
+      safeClose('mc80PickChat');
+      onPick({ id, type });
+    }));
+  }
+  window.mc70EmojiSend = function () {
+    const url = window.__mc70EmoCur; if (!url) return;
+    if (!state.user || !me80()) return T('Войдите в аккаунт', '⚠');
+    chatPick80(async ({ id, type }) => {
+      try { safeClose('mc70EmojiSheet'); } catch (_) {}
+      try {
+        if (typeof openChat === 'function') await openChat(id, type);
+        setTimeout(() => {
+          try {
+            state.pendingAttachment = { type: 'image', imageData: url, isGif: /^data:image\/gif/i.test(url) };
+            sendMessage();
+            T('Смайлик отправлен', '😀');
+          } catch (_) { T('Не удалось отправить смайлик', '⚠'); }
+        }, 380);
+      } catch (_) { T('Не удалось открыть чат', '⚠'); }
+    });
+  };
+
+  /* =====================================================================
+     6. Наборы стикеров: отправка в чаты, группы, каналы и боты
+     ===================================================================== */
+  function packsGet80() { try { const a = JSON.parse(localStorage.getItem('mc70_emoji_packs_' + (me80() || 'guest')) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function packsSave80(a) { try { localStorage.setItem('mc70_emoji_packs_' + (me80() || 'guest'), JSON.stringify(a)); return true; } catch (_) { T('Недостаточно места для набора', '⚠'); return false; } }
+  function packAddObject80(pack, btn) {
+    if (!pack || !Array.isArray(pack.items)) return;
+    const list = packsGet80();
+    let p = list.find(x => x && x.name === (pack.name || 'Набор'));
+    if (!p) { p = { id: 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: String(pack.name || 'Набор').slice(0, 40), createdAt: Date.now(), items: [] }; list.push(p); }
+    p.items = p.items || [];
+    const have = new Set(p.items.map(i => i.url));
+    pack.items.slice(0, 40).forEach(it => { if (it && it.url && !have.has(it.url)) { p.items.push({ id: 'e_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url: it.url, at: Date.now() }); have.add(it.url); } });
+    if (packsSave80(list)) {
+      T('Набор добавлен в «Создать Emoji»', '🎨');
+      if (btn) { btn.textContent = '✓ Добавлено'; btn.disabled = true; }
+      try { window.__mc70Emo && 0; } catch (_) {}
+    }
+  }
+  window.mc80PackCardHtml = function (m) {
+    const p = (m && m.stickerPack) || {}; const items = Array.isArray(p.items) ? p.items.slice(0, 8) : [];
+    return `<div class="mc80-pack-card"><div class="mc80-pack-top"><span class="ico">🎨</span><div><b>Набор стикеров «${E(p.name || 'Набор')}»</b><small>${(p.items || []).length} шт. · добавьте к себе и ставьте реакции</small></div></div><div class="mc80-pack-grid">${items.map(it => `<img src="${E(it.url)}" alt="" loading="lazy">`).join('')}</div><button type="button" class="mc80-pack-add" onclick="event.stopPropagation();mc80AddPack('${E(m.id)}',this)">＋ Добавить набор</button></div>`;
+  };
+  window.mc80AddPack = function (msgId, btn) {
+    const m = (state.messages || []).find(x => x.id === msgId);
+    if (!m || !m.stickerPack) return T('Набор не найден', '⚠');
+    packAddObject80(m.stickerPack, btn);
+  };
+  function sendPack80(pack) {
+    if (!pack || !(pack.items || []).length) return T('В наборе нет стикеров', '⚠');
+    if (!state.chat || !state.user) return T('Откройте чат', '⚠');
+    if (state.chat.type === 'channel' && typeof canPostToChannel === 'function' && !canPostToChannel(state.chat, state.user.uid)) return T('В канале публикуют только владелец и администраторы', '🔒');
+    const items = (pack.items || []).slice(0, 12).map(it => ({ url: it.url }));
+    state.pendingAttachment = { type: 'sticker_pack', stickerPack: { name: String(pack.name || 'Мой набор').slice(0, 40), items } };
+    try { sendMessage(); T('Набор стикеров отправлен', '🎨'); } catch (_) { T('Не удалось отправить набор', '⚠'); }
+  }
+  function packPicker80(target, botId) {
+    const packs = packsGet80().filter(p => p && (p.items || []).length);
+    mcSheet('mc80PackSheet', `${mcSheetHead(target === 'bot' ? 'Набор стикеров боту' : 'Набор стикеров', 'mc80PackSheet')}<div class="mc-sheet-body"><div class="mc80-pack-list">${packs.length ? packs.map((p, i) => {
+      const pv = (p.items || []).slice(0, 4).map(it => `<img src="${E(it.url)}" alt="">`).join('');
+      return `<button type="button" class="mc80-pack-item" data-i="${i}"><span class="pv">${pv}</span><span><b>${E(p.name || 'Набор')}</b><small>${(p.items || []).length} стикеров · нажмите, чтобы отправить</small></span></button>`;
+    }).join('') : '<p class="set-sub" style="padding:16px 8px">У вас пока нет наборов. Создайте их в «Прочее → Создать Emoji».</p>'}</div></div>`);
+    $('mc80PackSheet')?.querySelectorAll('.mc80-pack-item').forEach(b => b.addEventListener('click', () => {
+      const p = packs[b.dataset.i]; safeClose('mc80PackSheet'); if (!p) return;
+      if (target === 'bot') {
+        const id = botId || botFromView80();
+        if (!id || typeof window.mc70BotSend !== 'function') return T('Чат с ботом не найден', '⚠');
+        botPackPending80 = { id: id, text: '🎨 Набор стикеров «' + (p.name || 'Набор') + '»', pack: { name: p.name || 'Набор', items: (p.items || []).slice(0, 12).map(it => ({ url: it.url })) } };
+        window.mc70BotSend(id, botPackPending80.text);
+        setTimeout(() => { try { decorateBot80(); } catch (_) {} }, 120);
+      } else sendPack80(p);
+    }));
+  }
+  window.mc80PackPicker = packPicker80;
+
+  /* Боты: кнопка набора в чате и карточка в сообщении */
+  let botPackPending80 = null;
+  function botFromView80() {
+    try { const s = $('mc70BotView')?.querySelector('.mc70-bv-title small')?.textContent || ''; const m = s.match(/@([a-z0-9_]+)/i); return m ? m[1] : ''; } catch (_) { return ''; }
+  }
+  function decorateBot80() {
+    try {
+      if (!botPackPending80) return;
+      if (botPackPending80.id && botFromView80() !== botPackPending80.id) return;
+      const box = $('mc70BvMsgs'); if (!box) return;
+      const nodes = Array.from(box.querySelectorAll('.mc70-bv-msg.u')).reverse();
+      const node = nodes.find(n => (n.textContent || '').includes(botPackPending80.text) && !n.querySelector('.mc80-pack-card'));
+      if (!node) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = window.mc80PackCardHtml({ id: '_bot', stickerPack: botPackPending80.pack });
+      const card = tmp.firstElementChild;
+      const btn = card.querySelector('.mc80-pack-add');
+      const p = botPackPending80.pack;
+      if (btn) btn.onclick = () => packAddObject80(p, btn);
+      node.appendChild(card);
+    } catch (_) {}
+  }
+  try {
+    const obs80 = new MutationObserver(() => {
+      try {
+        const v = $('mc70BotView');
+        if (v && !v.dataset.mc80) {
+          v.dataset.mc80 = '1';
+          const sendBtn = v.querySelector('#mc70BvSend'); const inp = v.querySelector('.mc70-bv-in');
+          if (inp && sendBtn && !v.querySelector('#mc80BotPackBtn')) {
+            const b = document.createElement('button'); b.type = 'button'; b.id = 'mc80BotPackBtn'; b.className = 'mc80-bot-packbtn'; b.title = 'Отправить набор стикеров'; b.textContent = '🎨';
+            b.onclick = () => packPicker80('bot', botFromView80());
+            inp.insertBefore(b, sendBtn);
+          }
+        }
+        if (botPackPending80) decorateBot80();
+      } catch (_) {}
+    });
+    obs80.observe(document.body, { childList: true, subtree: true });
+  } catch (_) {}
+
+  /* =====================================================================
+     7. Истории: скорость, закрытие листа, комментарии и лайки
+     ===================================================================== */
+  try {
+    window.mcSV = mcSV;
+    window.mcSvPause = mcSvPause;
+    window.mcSvSheetClose = mcSvSheetClose;
+    window.mcStoryViewerClose = mcStoryViewerClose;
+    window.mcSvStep = mcSvStep;
+    if (mcSV.speed == null) mcSV.speed = 1;
+    mcSvTick = function mc80SvTick() {
+      cancelAnimationFrame(mcSV.raf);
+      const loop = () => {
+        const bar = document.querySelector('#mcStoryViewer .mc-sv-bar.cur i'); if (!bar) return;
+        const speed = Math.max(1, Number(mcSV.speed) || 1);
+        const t = (mcSV.paused || mcSV.loading) ? mcSV.elapsed : mcSV.elapsed + (Date.now() - mcSV.start) * speed;
+        const k = Math.min(1, t / Math.max(1, mcSV.dur)); bar.style.transform = 'scaleX(' + k + ')';
+        if (k >= 1) return mcSvStep(1);
+        mcSV.raf = requestAnimationFrame(loop);
+      };
+      mcSV.raf = requestAnimationFrame(loop);
+    };
+    try { window.mcSvTick = mcSvTick; } catch (_) {}
+    const _svShow80 = mcSvShow;
+    mcSvShow = function () {
+      const r = _svShow80.apply(this, arguments);
+      try {
+        const head = document.querySelector('#mcStoryViewer .mc-sv-head');
+        if (head) {
+          const btn = head.querySelector('button[title="Пауза"]');
+          if (btn) {
+            btn.textContent = (Number(mcSV.speed) || 1) + '×';
+            btn.title = 'Скорость историй (нажмите для переключения)';
+            btn.classList.add('mc-sv-speed');
+            btn.setAttribute('onclick', 'mc80StorySpeed()');
+          }
+        }
+        try { mc60StoryPills && 0; } catch (_) {}
+      } catch (_) {}
+      return r;
+    };
+    try { window.mcSvShow = mcSvShow; } catch (_) {}
+    window.mc80StorySpeed = function () {
+      const old = Number(mcSV.speed) || 1;
+      const next = old >= 3 ? 1 : old + 1;
+      if (!mcSV.paused && !mcSV.loading) { mcSV.elapsed += (Date.now() - mcSV.start) * old; mcSV.start = Date.now(); }
+      mcSV.speed = next;
+      try { mcSvTick(); } catch (_) {}
+      const b = document.querySelector('#mcStoryViewer .mc-sv-speed'); if (b) b.textContent = next + '×';
+      T('Скорость историй: ' + next + '×', '⏩');
+    };
+  } catch (e) { console.warn('mc80 stories', e); }
+
+  /* Комментарии историй: надёжные глобальные обработчики (как в mc60, но доступные из разметки) */
+  try {
+    window.mc60StReply = function (key, name) {
+      window.__mc80StReply = { key: key, name: name || '' };
+      const sh = document.querySelector('#mcStoryViewer .mc-sv-sheet');
+      if (!sh) return;
+      const inp = sh.querySelector('#mcSvCommentInput');
+      if (inp) { inp.placeholder = 'Ответ ' + (name || '') + '…'; inp.focus(); }
+      T('Ответ на комментарий', '↩️');
+    };
+    window.mc60StReplyCancel = function () {
+      window.__mc80StReply = null;
+      const inp = document.querySelector('#mcStoryViewer #mcSvCommentInput'); if (inp) inp.placeholder = 'Комментарий…';
+    };
+    window.mc60StSend = async function () {
+      const id = window.__mc80StoryId;
+      const inp = document.querySelector('#mcStoryViewer #mcSvCommentInput');
+      const text = (inp && inp.value || '').trim();
+      const uid = me80();
+      if (!id || !text || !uid) return;
+      try {
+        const p = { uid: uid, name: (state.profile && (state.profile.displayName || state.profile.username)) || 'Пользователь', text: text.slice(0, 600), createdAt: Date.now() };
+        if (window.__mc80StReply) { p.replyTo = window.__mc80StReply.key; p.replyName = String(window.__mc80StReply.name || '').slice(0, 80); }
+        await set(push(ref(db, 'story_comments/' + id)), p);
+        try { await runTransaction(ref(db, 'story_stats/' + id + '/cc'), v => (Number(v) || 0) + 1); } catch (_) {}
+        if (inp) inp.value = '';
+        window.__mc80StReply = null;
+      } catch (e) { T('Комментарий не отправлен: проверьте правила story_comments', '⚠'); }
+    };
+    window.mc60StLike = async function (key) {
+      const id = window.__mc80StoryId, uid = me80();
+      if (!id || !uid || !key) return;
+      const path = 'story_comment_likes/' + id + '/' + key + '/' + uid;
+      try {
+        const s = await get(ref(db, path));
+        if (s.exists()) await remove(ref(db, path)); else await set(ref(db, path), true);
+      } catch (e) { T('Не удалось поставить лайк', '⚠'); }
+    };
+    window.mc60StDel = async function (key) {
+      const id = window.__mc80StoryId; if (!id || !key) return;
+      try {
+        let ok = true;
+        if (typeof mcConfirm === 'function') ok = await mcConfirm('Удалить комментарий?', '', { danger: true, okText: 'Удалить' });
+        if (!ok) return;
+        await remove(ref(db, 'story_comments/' + id + '/' + key));
+        try { await remove(ref(db, 'story_comment_likes/' + id + '/' + key)); } catch (_) {}
+      } catch (e) { T('Не удалось удалить комментарий', '⚠'); }
+    };
+    const _osc80 = window.openStoryComments;
+    window.openStoryComments = async function (id) {
+      window.__mc80StoryId = id;
+      window.__mc80StReply = null;
+      const r = typeof _osc80 === 'function' ? await _osc80.apply(this, arguments) : null;
+      try {
+        const sh = document.querySelector('#mcStoryViewer .mc-sv-sheet');
+        if (sh) {
+          const backBtn = sh.querySelector('.mc-sv-sheet-head .mc-sv-ic');
+          if (backBtn) { backBtn.setAttribute('onclick', 'mcSvSheetClose()'); backBtn.textContent = '✕'; }
+        }
+      } catch (_) {}
+      return r;
+    };
+    const _msc80 = mcSvSheetClose;
+    mcSvSheetClose = function () {
+      const sh = document.querySelector('#mcStoryViewer .mc-sv-sheet'); if (sh) sh.hidden = true;
+      try { _msc80.apply(this, arguments); } catch (_) {}
+    };
+  } catch (e) { console.warn('mc80 story comments', e); }
+
+  /* =====================================================================
+     8. Старт из кэша, убираем лишний градиент/заставку
+     ===================================================================== */
+  let hasCache80 = false;
+  function detectCache80() {
+    try {
+      const uid = me80() || localStorage.getItem('mc70_last_uid');
+      if (uid && localStorage.getItem('metrochat_boot_v2_' + uid)) hasCache80 = true;
+      if (uid && !Object.keys(state.chats || {}).length) {
+        const raw = localStorage.getItem('mc70_chats_' + uid);
+        if (raw) { const c = JSON.parse(raw); if (c && typeof c === 'object' && Object.keys(c).length) { state.chats = c; hasCache80 = true; } }
+      }
+    } catch (_) {}
+    return hasCache80;
+  }
+  try {
+    const _welcome80 = showPersonalWelcome;
+    showPersonalWelcome = function () {
+      if (detectCache80()) { try { hideSplash(); } catch (_) {} return; }
+      try { return _welcome80.apply(this, arguments); } catch (_) {}
+    };
+    try { window.showPersonalWelcome = showPersonalWelcome; } catch (_) {}
+    const _start80 = startApp;
+    startApp = function () {
+      try {
+        if (detectCache80()) { hideSplash(); const sp = $('splash'); if (sp) sp.style.display = 'none'; }
+      } catch (_) {}
+      const r = _start80.apply(this, arguments);
+      try { if (hasCache80) renderList(); applySnow80(); } catch (_) {}
+      return r;
+    };
+    try { window.startApp = startApp; } catch (_) {}
+    detectCache80();
+  } catch (e) { console.warn('mc80 boot', e); }
+  /* Редкий сбой инициализации: один раз перезагружаем страницу, если есть кэш входа */
+  setTimeout(() => {
+    try {
+      if (state.booted || window.__metroAuthResolved) return;
+      const uid = localStorage.getItem('mc70_last_uid');
+      if (uid && localStorage.getItem('metrochat_boot_v2_' + uid) && !sessionStorage.getItem('mc80_boot_retry')) {
+        sessionStorage.setItem('mc80_boot_retry', '1');
+        location.reload();
+      }
+    } catch (_) {}
+  }, 4500);
+
+  /* =====================================================================
+     9. Возврат из бизнеса и других разделов «Прочего» — туда, откуда пришли
+     ===================================================================== */
+  try {
+    const _go80 = mcSetGo;
+    const stack80 = [];
+    mcSetGo = function (p) {
+      try {
+        if (state.tab === 'settings' && p && p !== mcSetPage && p !== '__back') {
+          stack80.push(mcSetPage); if (stack80.length > 30) stack80.shift();
+        }
+      } catch (_) {}
+      return _go80.apply(this, arguments);
+    };
+    try { window.mcSetGo = mcSetGo; } catch (_) {}
+    document.addEventListener('click', function (e) {
+      try {
+        const b = e.target && e.target.closest && e.target.closest('.settings-back-btn'); if (!b) return;
+        const oc = b.getAttribute('onclick') || '';
+        const otherView = window.__mcOtherView;
+        const inOther = otherView && otherView !== 'home' && otherView !== 'bots';
+        if (oc.includes("switchTab('settings')") && inOther) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          try { if (typeof renderOtherHome === 'function') renderOtherHome(); } catch (_) {}
+          return;
+        }
+        if (state.tab === 'settings' && oc.includes("mcSetGo('main')") && stack80.length) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const prev = stack80.pop() || 'main';
+          try { mcSetGo(prev); } catch (_) {}
+        }
+      } catch (_) {}
+    }, true);
+  } catch (e) { console.warn('mc80 nav back', e); }
+
+  /* =====================================================================
+     10. Виброотклик на каждое действие — выключен
+     ===================================================================== */
+  try {
+    mcHaptic = function () {};
+    try { window.mcHaptic = mcHaptic; } catch (_) {}
+  } catch (_) {}
+
+  /* =====================================================================
+     11. Мелкие исправления
+     ===================================================================== */
+  try { navElastic(); } catch (_) {}
+  try {
+    if (typeof MC_PREVIEW_MAP === 'object' && MC_PREVIEW_MAP) MC_PREVIEW_MAP.sticker_pack = '🎨 Набор стикеров';
+  } catch (_) {}
+  try {
+    const _rm80 = renderMessages;
+    renderMessages = function () {
+      const r = _rm80.apply(this, arguments);
+      try {
+        document.querySelectorAll('#messages .msg').forEach(el => {
+          const id = String(el.id || '').replace(/^msg-/, '');
+          const m = (state.messages || []).find(x => x.id === id);
+          if (m && m.type === 'sticker_pack' && m.stickerPack && !el.querySelector('.mc80-pack-card') && typeof window.mc80PackCardHtml === 'function') {
+            const t = el.querySelector('.time');
+            const wrap = document.createElement('div'); wrap.innerHTML = window.mc80PackCardHtml(m);
+            const card = wrap.firstElementChild;
+            if (card) el.insertBefore(card, t || null);
+          }
+        });
+      } catch (_) {}
+      return r;
+    };
+    try { window.renderMessages = renderMessages; } catch (_) {}
+  } catch (_) {}
+
+  window.mc80 = { version: V80, gif: gifPicker80, pstyle: applyPstyle80, pack: packPicker80 };
+  console.info('MetroChat ' + V80 + ' fix layer loaded');
+})();
 
 </script>
 

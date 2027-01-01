@@ -1,5 +1,5 @@
 // MetroChat service worker — офлайн-оболочка и внедрение фильтра слов.
-const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20261231b';
+const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20270101a';
 const MC_SHELL_CACHE = 'metrochat-shell-' + MC_SW_BUILD;
 const MC_RUNTIME_CACHE = 'metrochat-runtime-' + MC_SW_BUILD;
 const MC_SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './metro-guard.js'];

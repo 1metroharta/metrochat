@@ -152,6 +152,7 @@
       ".write": "auth != null",
       "$storyId": {
         ".indexOn": [
+          "createdAt",
           "at"
         ]
       }
