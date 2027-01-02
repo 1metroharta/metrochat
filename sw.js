@@ -1,8 +1,9 @@
 // MetroChat service worker — офлайн-оболочка и внедрение фильтра слов.
-const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20270102a';
+const MC_SW_VER = (new URL(self.location.href).searchParams.get('v') || 'dev');
+const MC_SW_BUILD = MC_SW_VER + '-20270102b';
 const MC_SHELL_CACHE = 'metrochat-shell-' + MC_SW_BUILD;
 const MC_RUNTIME_CACHE = 'metrochat-runtime-' + MC_SW_BUILD;
-const MC_SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './metro-guard.js'];
+const MC_SHELL_ASSETS = ['./', './index.html', './styles.css?v=' + MC_SW_VER, './app.js?v=' + MC_SW_VER, './manifest.json', './icon-192.png', './metro-guard.js'];
 const MC_NETWORK_ONLY = [
   'firebaseio.com', 'firebasedatabase.app', 'googleapis.com', 'firebaseapp.com',
   'identitytoolkit', 'securetoken', 'api.openai.com'
@@ -66,16 +67,31 @@ async function mcWithGuard(response) {
 
 async function mcNetworkFirst(request) {
   const cache = await caches.open(MC_SHELL_CACHE);
-  try {
-    const fresh = await fetch(request, { cache: 'no-store' });
-    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
-    return await mcWithGuard(fresh);
-  } catch (_) {
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return await mcWithGuard(cached);
-    const shell = await cache.match('./index.html');
-    if (shell) return await mcWithGuard(shell);
-    return new Response(
+  const shellUrl = new URL('./index.html', self.registration.scope).href;
+  // 1. Отдаём оболочку из кэша сразу: мгновенный старт и почти нулевой трафик.
+  const cached = (await cache.match('./index.html')) || (await cache.match(request, { ignoreSearch: true }));
+  // 2. Параллельно проверяем обновление в сети (браузер сам сделает 304, если файл не менялся).
+  const refresh = (async () => {
+    try {
+      const fresh = await fetch(request, { cache: 'no-cache' });
+      if (fresh && fresh.ok) {
+        const type = fresh.headers.get('content-type') || '';
+        const copy = fresh.clone();
+        if (type.indexOf('text/html') !== -1) cache.put(shellUrl, copy).catch(() => {});
+        return fresh;
+      }
+      return null;
+    } catch (_) { return null; }
+  })();
+  if (cached) {
+    refresh.catch(() => {});
+    return await mcWithGuard(cached);
+  }
+  const fresh = await refresh;
+  if (fresh) return await mcWithGuard(fresh);
+  const shell = await cache.match('./index.html');
+  if (shell) return await mcWithGuard(shell);
+  return new Response(
       '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>MetroChat — нет сети</title>' +
       '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#e6edf7;font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px">' +
@@ -84,7 +100,6 @@ async function mcNetworkFirst(request) {
       '<button onclick="location.reload()" style="border:0;border-radius:12px;padding:12px 20px;background:#e63946;color:#fff;font:inherit;font-weight:600">Повторить</button></div>',
       { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
-  }
 }
 
 async function mcCacheFirst(request) {
@@ -96,14 +111,22 @@ async function mcCacheFirst(request) {
   return fresh;
 }
 
+function mcRevalidate(request, runtime) {
+  try { fetch(request).then(response => { if (response && response.ok) runtime.put(request, response.clone()).catch(() => {}); }).catch(() => {}); } catch (_) {}
+}
 async function mcStaleWhileRevalidate(request) {
-  const cache = await caches.open(MC_RUNTIME_CACHE);
-  const cached = await cache.match(request);
+  const runtime = await caches.open(MC_RUNTIME_CACHE);
+  let cached = await runtime.match(request);
+  if (!cached) {
+    const shell = await caches.open(MC_SHELL_CACHE);
+    cached = await shell.match(request);
+  }
+  if (cached) { mcRevalidate(request, runtime); return cached; }
   const network = fetch(request).then(response => {
-    if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+    if (response && response.ok) runtime.put(request, response.clone()).catch(() => {});
     return response;
   }).catch(() => null);
-  return cached || (await network) || Response.error();
+  return (await network) || Response.error();
 }
 
 self.addEventListener('fetch', event => {

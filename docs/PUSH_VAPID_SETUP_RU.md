@@ -29,7 +29,7 @@
 ## Шаг 1. Создать Worker в Cloudflare
 
 1. Войдите в <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Create Worker**.
-2. Название: `metrochat-push`. Нажмите **Deploy**.
+2. Название: `shiny-heart-cf3a` (уже создан; адрес `https://shiny-heart-cf3a.1metroharta.workers.dev`). Нажмите **Deploy**.
 3. Нажмите **Edit code**, удалите весь шаблон и вставьте содержимое файла
    [`push-worker/worker.js`](../push-worker/worker.js) из репозитория.
 4. Нажмите **Deploy** (кнопка справа сверху).
@@ -52,14 +52,14 @@
    и сохранит её в Firebase в узле `push_secrets/vapid` (он закрыт правилами).
    Если хотите свои ключи — добавьте ещё два Secret: `VAPID_PUBLIC_KEY` и `VAPID_PRIVATE_KEY`.
 7. Скопируйте адрес Worker: он показан вверху страницы Worker, вид
-   `https://metrochat-push.<ваш-поддомен>.workers.dev`.
+   `https://shiny-heart-cf3a.1metroharta.workers.dev`.
 
 ## Шаг 2. Указать адрес Worker в Firebase
 
 1. Откройте <https://console.firebase.google.com> → проект `metrochatmetroharta-i89op` → **Realtime Database → Data**.
 2. В узле `app_config` добавьте дочерний узел:
    - ключ: `pushWorkerUrl`
-   - значение: скопированный адрес `https://metrochat-push....workers.dev` (без `/` в конце).
+   - значение: `https://shiny-heart-cf3a.1metroharta.workers.dev` (без `/` в конце).
 3. Нажмите **Add**.
 
 После этого у всех пользователей в «Настройки → Уведомления» появится пункт
@@ -104,5 +104,6 @@ npx wrangler secret put FIREBASE_PRIVATE_KEY
 | `push-worker/worker.js` | Cloudflare Worker: подписка, отписка, рассылка Web Push с VAPID |
 | `push-worker/wrangler.toml` | Конфигурация Worker (переменные окружения) |
 | `sw.js` | Показ уведомления по событию `push`, клик открывает нужный чат |
-| `index.html` | Слой `mc84`: подписка на push, кнопка в настройках, вызов `/notify` после отправки |
+| `app.js` (ранее внутри `index.html`) | Слой `mc84`: подписка на push, кнопка в настройках, вызов `/notify` после отправки |
+| `styles.css` | Стили приложения (вынесены из `index.html`) |
 | `database.rules.json` | Закрытые узлы `push_subs` и `push_secrets` |
