@@ -1,5 +1,5 @@
 // MetroChat service worker — офлайн-оболочка и внедрение фильтра слов.
-const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20270101a';
+const MC_SW_BUILD = (new URL(self.location.href).searchParams.get('v') || 'dev') + '-20270102a';
 const MC_SHELL_CACHE = 'metrochat-shell-' + MC_SW_BUILD;
 const MC_RUNTIME_CACHE = 'metrochat-runtime-' + MC_SW_BUILD;
 const MC_SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './metro-guard.js'];
@@ -125,6 +125,31 @@ self.addEventListener('fetch', event => {
   }
 });
 
+/* Web Push (VAPID): уведомление от Cloudflare Worker. */
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {
+    try { data = { body: event.data ? event.data.text() : '' }; } catch (__) { data = {}; }
+  }
+  event.waitUntil((async () => {
+    let list = [];
+    try { list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); } catch (_) {}
+    const visible = list.some(c => c.visibilityState === 'visible');
+    if (visible) {
+      list.forEach(c => { try { c.postMessage({ type: 'mc-push', data }); } catch (_) {} });
+      return;
+    }
+    await self.registration.showNotification(data.title || 'MetroChat', {
+      body: data.body || 'Новое сообщение',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: data.tag || 'metrochat',
+      renotify: true,
+      data: { chatId: data.chatId || '', msgId: data.msgId || '', url: data.url || './' }
+    });
+  })());
+});
+
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const data = event.notification.data || {};
@@ -135,6 +160,6 @@ self.addEventListener('notificationclick', event => {
     const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const client = clientsList.find(item => 'focus' in item) || clientsList[0];
     if (client) { await client.focus(); client.postMessage(message); }
-    else await self.clients.openWindow('./');
+    else await self.clients.openWindow(data.chatId ? './?chat=' + encodeURIComponent(data.chatId) : './');
   })());
 });

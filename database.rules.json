@@ -347,6 +347,14 @@
           ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('ua').exists() || newData.child('ua').isString()) && (!newData.child('platform').exists() || newData.child('platform').isString())"
         }
       }
+    },
+    "push_subs": {
+      ".read": false,
+      ".write": false
+    },
+    "push_secrets": {
+      ".read": false,
+      ".write": false
     }
   }
 }

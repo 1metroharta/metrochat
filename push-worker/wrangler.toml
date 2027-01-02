@@ -1,0 +1,14 @@
+name = "metrochat-push"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Открытые параметры (не секреты). Можно вписать и в Cloudflare Dashboard → Settings → Variables.
+[vars]
+FIREBASE_PROJECT_ID = "metrochatmetroharta-i89op"
+FIREBASE_DB_URL = "https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com"
+FIREBASE_CLIENT_EMAIL = "firebase-adminsdk-fbsvc@metrochatmetroharta-i89op.iam.gserviceaccount.com"
+VAPID_SUBJECT = "https://1metroharta.github.io/metrochat/"
+
+# Секреты задаются командой: npx wrangler secret put FIREBASE_PRIVATE_KEY
+# (или в Dashboard → Settings → Variables and Secrets → Add secret).
+# VAPID-ключи создаются автоматически и хранятся в Firebase: push_secrets/vapid.

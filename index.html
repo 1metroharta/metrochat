@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MetroChat">
-<title>MetroChat b6.2.2FIXUPDATE</title>
+<title>MetroChat b6.2.3PUSH</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://metrochatmetroharta-i89op-default-rtdb.firebaseio.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -9057,7 +9057,7 @@ async function mcOpenTableViewer(msgId) {
 // Round 3 · Поддержка на входе, обои тем, музыка в историях,
 // «Что нового» от MetroChat
 // =====================================================================
-const MC_VERSION = 'b6.2.2FIXUPDATE';
+const MC_VERSION = 'b6.2.3PUSH';
 
 /* b5.0.3: единый экран ошибки вместо молчания. Показываем только неожиданные сбои,
    сетевые и permission-ошибки Firebase остаются в консоли и обрабатываются точечно. */
@@ -25196,6 +25196,233 @@ body.mc80-ny-theme #mc80NYDecor { display: block; }
 
   window.mc80 = { version: V80, gif: gifPicker80, pstyle: applyPstyle80, pack: packPicker80 };
   console.info('MetroChat ' + V80 + ' fix layer loaded');
+})();
+
+/* ============================================================================
+   MetroChat b6.2.3PUSH — Web Push (VAPID) через Cloudflare Worker.
+   Клиент подписывается на push, сохраняет подписку на сервере (Worker) и
+   просит Worker разослать уведомление после отправки сообщения.
+   Адрес Worker хранится в базе: app_config/pushWorkerUrl (или window.MC_PUSH_URL).
+   ========================================================================== */
+(function mc84(){
+  'use strict';
+  let pushUrl = String(window.MC_PUSH_URL || '').trim().replace(/\/+$/, '');
+  let vapidKey = String(window.MC_PUSH_VAPID || '').trim();
+  let urlChecked = !!pushUrl;
+  const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && !!window.isSecureContext;
+  const pushState = { supported, configured: !!pushUrl, subscribed: false, pending: false };
+  try { pushState.subscribed = localStorage.getItem('mc_push_subscribed') === '1'; } catch (_) {}
+
+  async function pushToken() {
+    try { if (typeof auth !== 'undefined' && auth && auth.currentUser) return await auth.currentUser.getIdToken(); } catch (_) {}
+    try { if (state && state.user && typeof state.user.getIdToken === 'function') return await state.user.getIdToken(); } catch (_) {}
+    return '';
+  }
+  async function pushResolveUrl() {
+    if (urlChecked) return pushUrl;
+    urlChecked = true;
+    try {
+      const snap = await get(ref(db, 'app_config/pushWorkerUrl'));
+      const v = snap && snap.val();
+      if (typeof v === 'string' && /^https:\/\//.test(v.trim())) pushUrl = v.trim().replace(/\/+$/, '');
+    } catch (_) {}
+    pushState.configured = !!pushUrl;
+    return pushUrl;
+  }
+  async function pushFetch(path, opts = {}) {
+    const base = await pushResolveUrl();
+    if (!base) throw new Error('push not configured');
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (opts.auth !== false) {
+      const tok = await pushToken();
+      if (!tok) throw new Error('no auth token');
+      headers.Authorization = 'Bearer ' + tok;
+    }
+    const res = await fetch(base + path, Object.assign({}, opts, { headers }));
+    if (!res.ok) {
+      let msg = ''; try { msg = await res.text(); } catch (_) {}
+      throw new Error('push ' + res.status + (msg ? ' ' + msg.slice(0, 120) : ''));
+    }
+    const txt = await res.text();
+    try { return txt ? JSON.parse(txt) : null; } catch (_) { return txt; }
+  }
+  function keyBytes(b64u) {
+    const s = String(b64u).replace(/-/g, '+').replace(/_/g, '/');
+    const pad = s + '==='.slice((s.length + 3) % 4);
+    const bin = atob(pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function pushGetConfig() {
+    if (vapidKey) return vapidKey;
+    const cfg = await pushFetch('/config', { auth: false });
+    if (cfg && typeof cfg.vapidPublicKey === 'string') vapidKey = cfg.vapidPublicKey.trim();
+    return vapidKey;
+  }
+  async function pushReg() {
+    try { if (typeof mcSwReg !== 'undefined' && mcSwReg) return mcSwReg; } catch (_) {}
+    if (!('serviceWorker' in navigator)) return null;
+    try {
+      const ver = (typeof MC_VERSION !== 'undefined') ? MC_VERSION : '1';
+      const reg = await navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(ver), { scope: './' });
+      await navigator.serviceWorker.ready;
+      return reg;
+    } catch (_) { return null; }
+  }
+  async function pushSubscribe() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    if (!supported) return false;
+    const url = await pushResolveUrl(); if (!url) return false;
+    const reg = await pushReg(); if (!reg || !reg.pushManager) return false;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const key = await pushGetConfig();
+      if (!key) throw new Error('no vapid key');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+    }
+    await pushFetch('/subscribe', { method: 'POST', body: JSON.stringify(sub) });
+    pushState.subscribed = true;
+    try { localStorage.setItem('mc_push_subscribed', '1'); } catch (_) {}
+    return true;
+  }
+  async function pushUnsubscribe() {
+    try {
+      const reg = await pushReg();
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      if (sub) {
+        const endpoint = sub.endpoint;
+        try { await sub.unsubscribe(); } catch (_) {}
+        try { await pushFetch('/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) }); } catch (_) {}
+      }
+    } catch (_) {}
+    pushState.subscribed = false;
+    try { localStorage.removeItem('mc_push_subscribed'); } catch (_) {}
+  }
+  async function pushSync() {
+    try {
+      await pushResolveUrl();
+      if (!pushUrl) return false;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      if (pushState.pending) return false;
+      pushState.pending = true;
+      return await pushSubscribe();
+    } catch (e) {
+      console.warn('push sync', e);
+      return false;
+    } finally {
+      pushState.pending = false;
+    }
+  }
+
+  window.mcPushToggle = async function () {
+    try {
+      await pushResolveUrl();
+      if (!pushUrl) { toast('Push-сервер ещё не указан', '⚠'); return; }
+      if (!supported) { toast('Браузер не поддерживает push-уведомления', '⚠'); return; }
+      if (pushState.pending) return;
+      pushState.pending = true;
+      if (pushState.subscribed) {
+        await pushUnsubscribe();
+        toast('Push-уведомления выключены на этом устройстве', '🔕');
+      } else {
+        if (!('Notification' in window)) { toast('Браузер не поддерживает уведомления', '⚠'); return; }
+        if (Notification.permission !== 'granted') {
+          const p = await Notification.requestPermission().catch(() => 'denied');
+          if (p !== 'granted') { toast('Разрешите уведомления в браузере', '⚠'); return; }
+        }
+        await pushSubscribe();
+        toast('Push-уведомления включены — придут даже при закрытой вкладке', '🔔');
+      }
+    } catch (e) {
+      console.warn('push toggle', e);
+      toast('Не удалось включить push: ' + (e && e.message ? e.message : 'ошибка'), '⚠');
+    } finally {
+      pushState.pending = false;
+      try { if (state.tab === 'settings' && typeof mcSetPage !== 'undefined' && mcSetPage === 'notif') renderSettings(); } catch (_) {}
+    }
+  };
+
+  /* Карточка в «Настройки → Уведомления» */
+  try {
+    const _mcSetNotif84 = mcSetNotif;
+    mcSetNotif = function () {
+      let html = _mcSetNotif84.apply(this, arguments);
+      let sub = '';
+      if (!supported) sub = 'Браузер не поддерживает Web Push (нужен HTTPS и Chrome, Edge, Firefox или PWA на iPhone)';
+      else if (!pushUrl) sub = 'Сервер push ещё не подключён';
+      else if (pushState.subscribed) sub = 'Приходят, даже когда вкладка закрыта';
+      else sub = 'Включить на этом устройстве — придут, даже когда вкладка закрыта';
+      const block = sGroup('Push-уведомления', [
+        sRow({ ico: '📲', c: '#22c55e', label: 'Уведомления в закрытой вкладке', sub: esc(sub), on: !!pushState.subscribed, act: 'mcPushToggle()' })
+      ], pushState.subscribed ? 'Подписка сохранена на сервере MetroChat. Отключить можно этой же кнопкой.' : 'Работают через сервер MetroChat и ключи VAPID. Ваша подписка хранится в Firebase и не видна другим пользователям.');
+      const i = html.lastIndexOf('</div>');
+      if (i >= 0) html = html.slice(0, i) + block + html.slice(i);
+      return html;
+    };
+    try { window.mcSetNotif = mcSetNotif; } catch (_) {}
+  } catch (e) { console.warn('mc84 notif card', e); }
+
+  /* После разрешения уведомлений — сразу подписаться на push */
+  try {
+    const _mcAskNotif84 = mcAskNotif;
+    mcAskNotif = async function () {
+      const r = await _mcAskNotif84.apply(this, arguments);
+      try { if (Notification.permission === 'granted') await pushSync(); } catch (_) {}
+      return r;
+    };
+    try { window.mcAskNotif = mcAskNotif; } catch (_) {}
+  } catch (_) {}
+
+  /* При старте приложения — восстановить/обновить подписку */
+  try {
+    const _startApp84 = startApp;
+    startApp = function () {
+      const r = _startApp84.apply(this, arguments);
+      setTimeout(() => { try { pushSync(); } catch (_) {} }, 3500);
+      return r;
+    };
+    try { window.startApp = startApp; } catch (_) {}
+  } catch (_) {}
+  setTimeout(() => { try { pushSync(); } catch (_) {} }, 6000);
+
+  /* Рассылка push после отправки сообщения */
+  async function pushNotify(chatId, info) {
+    try {
+      const url = await pushResolveUrl();
+      if (!url || !chatId) return;
+      const tok = await pushToken();
+      if (!tok) return;
+      await fetch(url + '/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+        body: JSON.stringify({
+          chatId,
+          msgId: (info && info.msgId) || '',
+          text: String((info && info.text) || '').slice(0, 180),
+          type: (info && info.type) || 'text'
+        })
+      });
+    } catch (e) { console.warn('push notify', e); }
+  }
+  try {
+    const _mcPushMessage84 = mcPushMessage;
+    mcPushMessage = async function (chatId, msgIn, extraHeavy) {
+      const r = await _mcPushMessage84.apply(this, arguments);
+      try {
+        const m = msgIn || {};
+        if (!m.system && !m.silent && chatId && state.user) {
+          const preview = (typeof mcStripFmt === 'function') ? mcStripFmt(m.text || '') : (m.text || '');
+          pushNotify(chatId, { msgId: (r && r.key) || '', text: preview, type: m.type || 'text' });
+        }
+      } catch (_) {}
+      return r;
+    };
+    try { window.mcPushMessage = mcPushMessage; } catch (_) {}
+  } catch (e) { console.warn('mc84 push hook', e); }
+
+  window.mc84 = { version: 'b6.2.3PUSH', sync: pushSync, toggle: window.mcPushToggle, notify: pushNotify };
+  console.info('MetroChat push layer loaded');
 })();
 
 </script>
